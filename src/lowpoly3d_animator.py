@@ -2931,11 +2931,39 @@ def _evaluate_character_world_state(
     explicit_pos = inst.spec.get("pos")
 
     if _is_protagonist_inst(inst):
-        if explicit_pos and len(explicit_pos) >= 3:
+        if anim in ("lying_bed", "lying_sofa"):
+            if scene.environment_type in ("bedroom", "bedroom_night") and "bed" in scene.prop_anchors:
+                bed_pt = scene.prop_anchors["bed"]
+                root_pos = np.array([float(bed_pt[0]), 0.48, float(bed_pt[2])], dtype=np.float32)
+                yaw = math.pi
+            else:
+                # Nunca deitar no chão fora da cama: converte para pose vertical segura
+                anim = "idle_nervous"
+                pz = scene.z_start - 1.2
+                px, py = scene.path_fn(pz)
+                lx, _ = scene.path_fn(pz - 2.5)
+                yaw = math.atan2(-(lx - px), -(-2.5))
+                root_pos = np.array([_clamp_x_corridor(px, scene.corridor_half_width), py, pz], dtype=np.float32)
+        elif anim in ("sitting_couch", "sitting_stare"):
+            if "sofa" in scene.prop_anchors:
+                sofa_pt = scene.prop_anchors["sofa"]
+                root_pos = np.array([float(sofa_pt[0]), 0.0, float(sofa_pt[2]) + 0.12], dtype=np.float32)
+                yaw = math.pi
+            else:
+                anim = "idle_nervous"
+                pz = scene.z_start - 1.2
+                px, py = scene.path_fn(pz)
+                lx, _ = scene.path_fn(pz - 2.5)
+                yaw = math.atan2(-(lx - px), -(-2.5))
+                root_pos = np.array([_clamp_x_corridor(px, scene.corridor_half_width), py, pz], dtype=np.float32)
+        elif explicit_pos and len(explicit_pos) >= 3:
             pz = float(explicit_pos[2])
             px, py = float(explicit_pos[0]), float(explicit_pos[1])
             if abs(py) < 1e-4:
                 _, py = scene.path_fn(pz)
+            lx, _ = scene.path_fn(pz - 2.5)
+            yaw = math.atan2(-(lx - px), -(-2.5))
+            root_pos = np.array([_clamp_x_corridor(px, scene.corridor_half_width), py, pz], dtype=np.float32)
         else:
             prot_act = "panic_run" if anim in ("sprint_charge", "panic_run") else (
                 "look_around" if anim in ("idle_nervous", "holding_phone") else camera_action
@@ -2943,10 +2971,10 @@ def _evaluate_character_world_state(
             end_z = _compute_camera_end_z(prot_act, dur, scene.z_start, scene.z_min_bound)
             pz = scene.z_start + (end_z - scene.z_start) * prog
             px, py = scene.path_fn(pz)
+            lx, _ = scene.path_fn(pz - 2.5)
+            yaw = math.atan2(-(lx - px), -(-2.5))
+            root_pos = np.array([_clamp_x_corridor(px, scene.corridor_half_width), py, pz], dtype=np.float32)
 
-        lx, _ = scene.path_fn(pz - 2.5)
-        yaw = math.atan2(-(lx - px), -(-2.5))
-        root_pos = np.array([_clamp_x_corridor(px, scene.corridor_half_width), py, pz], dtype=np.float32)
         pose = evaluate_entity_pose(
             entity_type=ctype,
             anim=anim,

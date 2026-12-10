@@ -217,7 +217,7 @@ def run_long_pipeline(
 
 
 def run_pipeline(
-    channel_key: str = "relatos",
+    channel_key: str = "terror",
     visual_style: str = "lowpoly3d",
     mode: str = "short",
     subreddit: str | None = None,
@@ -442,15 +442,15 @@ def _print_series_status() -> None:
         )
 
 
-def main() -> None:
+def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Estúdio Automatizado de 4 Canais Dark (Flat Design 2.5D + Puppet Rigging & Estilo Lego)"
     )
     parser.add_argument(
         "--channel",
         choices=list(CHANNELS.keys()),
-        default="relatos",
-        help="Canal alvo: relatos | terror | lendas | apocalipse",
+        default="terror",
+        help="Canal alvo: terror (padrão: Historinhas Assombradas) | relatos | lendas | apocalipse",
     )
     parser.add_argument(
         "--style",
@@ -600,7 +600,11 @@ def main() -> None:
         action="store_true",
         help="Força escolher/autenticar novamente a conta do YouTube para este canal",
     )
+    return parser
 
+
+def main() -> None:
+    parser = build_arg_parser()
     args = parser.parse_args()
     if args.list_series:
         _print_series_status()

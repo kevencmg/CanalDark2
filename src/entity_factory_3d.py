@@ -437,6 +437,24 @@ def evaluate_entity_pose(
     """Avalia qualquer animação das 4 famílias (suportando novos ciclos e aliases legados)."""
     raw_anim = (anim or "idle_nervous").strip()
 
+    if raw_anim == "lying_bed":
+        state = AnimationState()
+        breath = math.sin(t * 2.0)
+        head_turn = math.sin(t * 1.1) * 0.22
+        # Deitado de costas sobre o colchão (com yaw=pi no mundo: cabeça no travesseiro, rosto para cima)
+        state.pelvis_offset = (0.0, -0.78, 0.0)
+        state.joint_rotations["pelvis"] = (1.48, 0.0, 0.0)
+        state.joint_rotations["torso"] = (0.04 + breath * 0.02, 0.0, 0.0)
+        state.joint_rotations["neck"] = (-0.12, head_turn * 0.5, 0.0)
+        state.joint_rotations["head"] = (-0.18, head_turn, 0.0)
+        state.joint_rotations["l_shoulder"] = (0.12, 0.0, 0.16)
+        state.joint_rotations["r_shoulder"] = (0.14, 0.0, -0.16)
+        state.joint_rotations["l_elbow"] = (0.18, 0.0, 0.0)
+        state.joint_rotations["r_elbow"] = (0.20, 0.0, 0.0)
+        state.joint_rotations["l_hip"] = (-0.06, 0.0, 0.05)
+        state.joint_rotations["r_hip"] = (-0.06, 0.0, -0.05)
+        return state
+
     if raw_anim == "holding_phone":
         state = evaluate_animation_pose(
             char_type="protagonist",

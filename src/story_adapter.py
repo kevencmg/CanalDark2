@@ -1234,7 +1234,7 @@ def assign_3d_scene_metadata(
             "",
         )
 
-    metas = plan_3d_directives_for_script(script, channel_key=channel_key)
+    metas = plan_3d_directives_for_script(script, channel_key=channel_key, force_gemini=True)
     for sc, meta in zip(script.scenes, metas):
         existing_cfg = dict(sc.shot_config) if isinstance(sc.shot_config, dict) else {}
         existing_cfg.update(meta)

@@ -30,7 +30,8 @@
         "has_exit_sign": true,
         "npc_count": 0,
         "group_mode": false,
-        "characters": []
+        "characters": [],
+        "storyboard_source": "offline_fallback"
       }
     },
     {
@@ -57,7 +58,8 @@
         "has_exit_sign": true,
         "npc_count": 0,
         "group_mode": false,
-        "characters": []
+        "characters": [],
+        "storyboard_source": "offline_fallback"
       }
     },
     {
@@ -94,7 +96,8 @@
             "has_backpack": true,
             "has_flashlight": true
           }
-        ]
+        ],
+        "storyboard_source": "offline_fallback"
       }
     },
     {
@@ -131,7 +134,8 @@
             "has_backpack": true,
             "has_flashlight": true
           }
-        ]
+        ],
+        "storyboard_source": "offline_fallback"
       }
     },
     {
@@ -163,7 +167,8 @@
             "type": "masked_intruder",
             "anim": "knock_window_door"
           }
-        ]
+        ],
+        "storyboard_source": "offline_fallback"
       }
     },
     {
@@ -199,7 +204,8 @@
             "has_backpack": true,
             "has_flashlight": true
           }
-        ]
+        ],
+        "storyboard_source": "offline_fallback"
       }
     },
     {
@@ -236,6 +242,7 @@
             "has_flashlight": false
           }
         ],
+        "storyboard_source": "offline_fallback",
         "has_flashlight": false
       }
     }

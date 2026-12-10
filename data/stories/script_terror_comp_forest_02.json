@@ -40,7 +40,8 @@
             "has_backpack": true,
             "has_flashlight": true
           }
-        ]
+        ],
+        "storyboard_source": "offline_fallback"
       }
     },
     {
@@ -77,7 +78,8 @@
             "has_backpack": true,
             "has_flashlight": true
           }
-        ]
+        ],
+        "storyboard_source": "offline_fallback"
       }
     },
     {
@@ -115,7 +117,8 @@
             "has_backpack": true,
             "has_flashlight": true
           }
-        ]
+        ],
+        "storyboard_source": "offline_fallback"
       }
     },
     {
@@ -147,7 +150,8 @@
             "anim": "lurk_peek",
             "has_antlers": true
           }
-        ]
+        ],
+        "storyboard_source": "offline_fallback"
       }
     },
     {
@@ -174,7 +178,8 @@
         "has_exit_sign": false,
         "npc_count": 0,
         "group_mode": false,
-        "characters": []
+        "characters": [],
+        "storyboard_source": "offline_fallback"
       }
     },
     {
@@ -205,7 +210,8 @@
             "type": "mirror_reflection_entity",
             "anim": "float_hover"
           }
-        ]
+        ],
+        "storyboard_source": "offline_fallback"
       }
     },
     {
@@ -241,7 +247,8 @@
             "has_backpack": true,
             "has_flashlight": true
           }
-        ]
+        ],
+        "storyboard_source": "offline_fallback"
       }
     }
   ],

@@ -1,6 +1,34 @@
 {
   "version": 1,
   "assets": {
+    "grandfather_clock": {
+      "asset_id": "grandfather_clock",
+      "kind": "prop",
+      "module_path": "grandfather_clock.py",
+      "description": "Low-poly 3D prop 'grandfather_clock' referenced in scene narration: De repente, o antigo relógio de pêndulo começou a badalar sozinho sem ninguém por perto na sala.",
+      "fallback_native": "cardboard_box_stack",
+      "biome_tags": [
+        "living_room"
+      ],
+      "source_mode": "procedural",
+      "vertex_count": 474,
+      "parts_count": 3
+    },
+    "mothman_winged": {
+      "asset_id": "mothman_winged",
+      "kind": "entity",
+      "module_path": "mothman_winged.py",
+      "description": "Tall dark winged cryptid entity (2.2m tall) with articulated folded/flapping moth wings and bright glowing red eyes.",
+      "fallback_native": "skinwalker_biped",
+      "biome_tags": [
+        "forest_trail_night",
+        "empty_highway",
+        "campsite_forest"
+      ],
+      "source_mode": "procedural",
+      "vertex_count": 540,
+      "parts_count": 9
+    },
     "rusty_wheelchair": {
       "asset_id": "rusty_wheelchair",
       "kind": "prop",
@@ -30,34 +58,6 @@
       "source_mode": "procedural",
       "vertex_count": 144,
       "parts_count": 2
-    },
-    "grandfather_clock": {
-      "asset_id": "grandfather_clock",
-      "kind": "prop",
-      "module_path": "grandfather_clock.py",
-      "description": "Low-poly 3D prop 'grandfather_clock' referenced in scene narration: De repente, o antigo relógio de pêndulo começou a badalar sozinho sem ninguém por perto na sala.",
-      "fallback_native": "cardboard_box_stack",
-      "biome_tags": [
-        "living_room"
-      ],
-      "source_mode": "procedural",
-      "vertex_count": 474,
-      "parts_count": 3
-    },
-    "mothman_winged": {
-      "asset_id": "mothman_winged",
-      "kind": "entity",
-      "module_path": "mothman_winged.py",
-      "description": "Tall dark winged cryptid entity (2.2m tall) with articulated folded/flapping moth wings and bright glowing red eyes.",
-      "fallback_native": "skinwalker_biped",
-      "biome_tags": [
-        "forest_trail_night",
-        "empty_highway",
-        "campsite_forest"
-      ],
-      "source_mode": "procedural",
-      "vertex_count": 540,
-      "parts_count": 9
     }
   }
 }

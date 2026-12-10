@@ -4959,6 +4959,13 @@ def _extract_required_props(narration: str) -> list[str]:
     return props
 
 
+_EXPLICIT_LYING_IN_BED_RE = re.compile(
+    r"\b(?:deitad[oa]\s+na\s+cama|estava\s+deitad[oa]|fiquei\s+deitad[oa]|"
+    r"dormindo\s+na\s+cama|debaixo\s+do\s+cobertor|enrolad[oa]\s+no\s+cobertor|"
+    r"na\s+cama\s+tentando\s+dormir)\b",
+    re.I,
+)
+
 SCENE_TEMPLATES: dict[str, dict[str, object]] = {
     "protagonist_in_bed_hearing_noise": {
         "location_context": "bedroom_night",
@@ -4967,7 +4974,7 @@ SCENE_TEMPLATES: dict[str, dict[str, object]] = {
         "focus_prop": "bed",
         "prop_action": "idle_subtle",
         "character_outfit": "casual_home",
-        "default_anim": "lying_bed",
+        "default_anim": "idle_nervous",
         "allow_entity": False,
     },
     "looking_out_window_at_yard": {
@@ -5678,7 +5685,7 @@ def plan_3d_scene_metadata(
         if cam_shot in ("prop_closeup", "action_focus") and prop_action in ("handle_shake", "vibrate_object", "vibrate_shake"):
             prot_anim = "recoil_fear"
         elif cam_shot == "medium_character":
-            if loc_ctx in ("bedroom", "bedroom_night") and re.search(r"\b(?:cama|deitad\w*|dormindo|acordei|travesseiro|cobertor)\b", low) and not re.search(r"\b(?:janela|olhei\s+para\s+fora|levantei)\b", low):
+            if loc_ctx in ("bedroom", "bedroom_night") and _EXPLICIT_LYING_IN_BED_RE.search(low) and not re.search(r"\b(?:janela|olhei\s+para\s+fora|levantei)\b", low):
                 prot_anim = "lying_bed"
             elif re.search(r"\b(?:atr[áa]s|virei|olhei\s+para\s+tr[áa]s|passos|cham\w+)\b", low):
                 prot_anim = "look_back"
@@ -5689,7 +5696,8 @@ def plan_3d_scene_metadata(
             elif loc_ctx in ("living_room", "living_room_cozy") and re.search(r"\b(?:sof[áa]|sentad\w*)\b", low):
                 prot_anim = "sitting_couch"
             else:
-                prot_anim = str(tpl_spec.get("default_anim", "idle_nervous"))
+                cand_def = str(tpl_spec.get("default_anim", "idle_nervous"))
+                prot_anim = "idle_nervous" if cand_def in ("lying_bed", "lying_sofa") else cand_def
         elif cam_action == "panic_run":
             prot_anim = "panic_run"
         elif cam_action == "creep_zoom":
@@ -5997,6 +6005,7 @@ def validate_scene_cohesion(
             m_ex["environment_type"] = new_env
 
     prev_shot = ""
+    prev_cam_action = ""
     prev_loc_canon = ""
     same_loc_run = 0
     prev_prot_anim = ""
@@ -6133,6 +6142,15 @@ def validate_scene_cohesion(
             meta["camera_mode"] = shot
         prev_shot = shot
 
+        cam_act_cur = str(meta.get("camera_action", "look_around") or "look_around")
+        if auto_fix and prev_cam_action and cam_act_cur == prev_cam_action and cam_act_cur != "panic_run":
+            for cand_act in ("look_around", "creep_zoom", "walk_forward"):
+                if cand_act != prev_cam_action:
+                    cam_act_cur = cand_act
+                    meta["camera_action"] = cand_act
+                    break
+        prev_cam_action = cam_act_cur
+
         # 3. Todo substantivo-chave da narração deve constar em required_props
         if narr:
             needed = _extract_required_props(narr)
@@ -6148,7 +6166,7 @@ def validate_scene_cohesion(
             if "door_handle" in cur_props and not meta.get("prop_action"):
                 meta["prop_action"] = "vibrate_object"
 
-        # 4. Variedade de animação do protagonista (evitar loop contínuo em walk_cautious / idle_nervous)
+        # 4. Variedade de animação do protagonista e bloqueio de pose deitada fora da cama
         chars_anim = meta.get("characters")
         if auto_fix and isinstance(chars_anim, list):
             for ch in chars_anim:
@@ -6157,10 +6175,19 @@ def validate_scene_cohesion(
                 is_prot_ch = ch.get("role") == "protagonist" or ch.get("type") in _PROTAGONIST_SET
                 if not is_prot_ch:
                     continue
-                cur_anim = str(ch.get("anim", "walk_cautious") or "walk_cautious")
+                cur_anim = str(ch.get("anim", "idle_nervous") or "idle_nervous")
+                allow_lying = loc in ("bedroom", "bedroom_night") and bool(_EXPLICIT_LYING_IN_BED_RE.search(narr))
+                if cur_anim in ("lying_bed", "lying_sofa") and not allow_lying:
+                    cur_anim = "idle_nervous"
+                    ch["anim"] = cur_anim
+                if cur_anim in ("sitting_couch", "sitting_stare") and loc not in ("living_room", "living_room_cozy"):
+                    cur_anim = "idle_nervous"
+                    ch["anim"] = cur_anim
                 if prev_prot_anim and cur_anim == prev_prot_anim:
-                    if is_res:
-                        anim_pool = ("looking_out_window", "holding_phone", "recoil_fear", "look_back", "idle_nervous", "sitting_couch")
+                    if loc in ("living_room", "living_room_cozy"):
+                        anim_pool = ("sitting_couch", "looking_out_window", "holding_phone", "recoil_fear", "look_back", "idle_nervous")
+                    elif is_res:
+                        anim_pool = ("looking_out_window", "holding_phone", "recoil_fear", "look_back", "idle_nervous", "walk_cautious")
                     elif loc_canon in _FAMILY_COMMERCIAL:
                         anim_pool = ("holding_phone", "look_back", "recoil_fear", "sneak", "idle_nervous", "walk_cautious")
                     else:
@@ -6239,7 +6266,11 @@ def enforce_min_character_presence(
     return scene_metas
 
 
-def plan_3d_directives_for_script(script: AdaptedScript, channel_key: str) -> list[dict]:
+def plan_3d_directives_for_script(
+    script: AdaptedScript,
+    channel_key: str,
+    force_gemini: bool = False,
+) -> list[dict]:
     """Planeja metadados 3D cena a cena (Gemini Visual Director + fallback regex), garantindo coesão e variedade."""
     total = len(script.scenes)
     prev_env = ""
@@ -6249,21 +6280,21 @@ def plan_3d_directives_for_script(script: AdaptedScript, channel_key: str) -> li
     h_theme = getattr(script, "horror_theme", "")
     p_profile = getattr(script, "protagonist_profile", None) or {}
 
-    already_planned = bool(script.scenes) and all(
+    already_gemini = bool(script.scenes) and all(
         isinstance(sc.shot_config, dict)
-        and sc.shot_config.get("environment_type")
-        and sc.shot_config.get("camera_shot")
+        and sc.shot_config.get("storyboard_source") == "gemini"
         for sc in script.scenes
     )
     gemini_plan = (
         None
-        if already_planned
+        if (already_gemini and not force_gemini)
         else plan_visual_storyboard_with_gemini(
             scenes=script.scenes,
             horror_theme=h_theme,
             protagonist_profile=p_profile,
         )
     )
+    sb_source = "gemini" if gemini_plan else "offline_fallback"
 
     out: list[dict] = []
     for idx, sc in enumerate(script.scenes, start=1):
@@ -6288,6 +6319,7 @@ def plan_3d_directives_for_script(script: AdaptedScript, channel_key: str) -> li
             horror_theme=h_theme,
             protagonist_profile=p_profile,
         )
+        meta["storyboard_source"] = sb_source
         out.append(meta)
         prev_env = str(meta["environment_type"])
         prev_action = str(meta["camera_action"])
