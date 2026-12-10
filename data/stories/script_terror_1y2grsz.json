@@ -1,0 +1,63 @@
+{
+  "story_id": "1y2grsz",
+  "subreddit": "Glitch_in_the_Matrix",
+  "author": "Capable-Tap-119",
+  "upvotes_display": "440",
+  "comments_display": "120",
+  "hook_title_pt": "Um desconhecido jurava ser meu amigo e provou por vídeo que esteve comigo!",
+  "protagonist_lego": "young student waiting at night bus stop",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Tenho vinte e um anos e, há poucos dias, eu esperava o ônibus à noite depois da aula quando um cara se aproximou sorrindo e me cumprimentou pelo nome, como um velho amigo.",
+      "lego_prompt": "",
+      "shot_config": null
+    },
+    {
+      "index": 2,
+      "narration": "Fiquei confuso e perguntei de onde ele me conhecia. Ele fechou a cara, irritado, e disse: 'Qual é, sou o Alex! Saímos várias vezes com o Josh, fomos ao parque de trampolins!'",
+      "lego_prompt": "",
+      "shot_config": null
+    },
+    {
+      "index": 3,
+      "narration": "Gelei na hora, porque há dois meses eu realmente estive no parque de trampolins com meu amigo Josh, mas estávamos só nós dois, sem nenhum terceiro desconhecido conosco!",
+      "lego_prompt": "",
+      "shot_config": null
+    },
+    {
+      "index": 4,
+      "narration": "Para provar, ele me enviou um vídeo daquele exato dia no celular. Quando dei play, fiquei pasmo: o Alex estava claramente presente na gravação, rindo bem ao nosso lado!",
+      "lego_prompt": "",
+      "shot_config": null
+    },
+    {
+      "index": 5,
+      "narration": "Voltei pra casa transtornado sem ter ideia do que pensar. Eu sou muito reservado, só saio com pessoas de confiança e jamais esqueceria alguém que estivesse lá comigo.",
+      "lego_prompt": "",
+      "shot_config": null
+    },
+    {
+      "index": 6,
+      "narration": "É assustador pensar que esse cara sabe tudo sobre mim e entrou nas minhas memórias. E você... o que faria se um vídeo provasse algo que você jura nunca ter vivido?",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "street_night_bus",
+        "action_beat": "lingering_horror_ending",
+        "camera_mode": "push_in",
+        "overlay_cue": "heartbeat"
+      }
+    }
+  ],
+  "youtube_title": "Um estranho provou por vídeo que esteve comigo! 😨🎬",
+  "caption_text": "Um completo desconhecido sabia meu nome e mostrou um vídeo onde ele estava ao meu lado num dia em que tenho certeza que só fui com meu amigo! 😨🕯️ O que você faria nessa hora? Comente! 👇 (@TerrorEmBlocos)",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#falhanamatrix",
+    "#medo",
+    "#animacao",
+    "#shorts",
+    "#terror"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "series_id": "serie_zumbi_zona_morta",
+  "series_title": "DIÁRIO DA ZONA MORTA",
+  "apocalypse_type": "zumbi",
+  "planned_parts": 8,
+  "last_completed_part": 4,
+  "current_day": 2,
+  "protagonist_lego": "a gritty survivor yellow LEGO minifigure with messy dark hair, stubble, an olive-green tactical LEGO jacket, and a brown plastic LEGO backpack",
+  "current_location": "Túneis do metrô abandonado",
+  "inventory": [
+    "Pé de cabra vermelho",
+    "2 garrafas d'água",
+    "Mapa do metrô (Helena)",
+    "Sinalizador (Helena)"
+  ],
+  "last_cliffhanger": "Encontraram uma barricada militar abandonada no metrô com algo assustador dentro das caixas e nos trilhos à frente.",
+  "history": [
+    {
+      "part": 1,
+      "day": 1,
+      "location": "Prédio isolado no centro",
+      "cliffhanger": "Cercado na escada de emergência do 7º andar por infectados que ouviram barulho."
+    },
+    {
+      "part": 2,
+      "day": 1,
+      "location": "Garagem subterrânea do prédio",
+      "cliffhanger": "Algo agarrou a mochila dele no escuro da garagem justo quando o portão abriu."
+    },
+    {
+      "part": 3,
+      "day": 2,
+      "location": "Farmácia saqueada a 4 quadras do prédio",
+      "cliffhanger": "Um caminhão bateu lá fora atraindo dezenas de infectados para a farmácia onde ele encontrou outros dois sobreviventes."
+    },
+    {
+      "part": 4,
+      "day": 2,
+      "location": "Túneis do metrô abandonado",
+      "cliffhanger": "Encontraram uma barricada militar abandonada no metrô com algo assustador dentro das caixas e nos trilhos à frente."
+    }
+  ]
+}

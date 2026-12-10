@@ -1,0 +1,408 @@
+{
+  "story_id": "1y9rib5",
+  "subreddit": "Ghoststories",
+  "author": "AdviceforAddy",
+  "upvotes_display": "120",
+  "comments_display": "120",
+  "hook_title_pt": "Morava em uma casa mal-assombrada.",
+  "protagonist_lego": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Postando para perguntar se alguém já teve uma experiência semelhante. Quando meu agora marido e eu fomos morar juntos em 2009, juntei-me a ele em uma casa que ele alugou há cerca de 100 anos em New Albany, MS.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, standing alone in a dimly lit LEGO room at night with eerie long shadows, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "home_hallway",
+        "location_context": "home_hallway",
+        "character_outfit": "casual_home",
+        "camera_action": "walk_forward",
+        "camera_shot": "over_shoulder",
+        "lighting_mood": "warm_domestic",
+        "entity": "none",
+        "camera_mode": "over_shoulder",
+        "focus_prop": "",
+        "required_props": [],
+        "prop_action": "",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "walk",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false
+          },
+          {
+            "type": "human_npc",
+            "anim": "idle_nervous",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Tive uma infância muito difícil e mudei sozinha aos 16 anos.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, noticing an unsettling detail in silence under cold blue moonlight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "home_hallway",
+        "location_context": "home_hallway",
+        "character_outfit": "casual_home",
+        "camera_action": "look_around",
+        "camera_shot": "medium_character",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "medium_character",
+        "focus_prop": "",
+        "required_props": [],
+        "prop_action": "",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "idle_nervous",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Fui contra essas crenças quando era uma adolescente irritada por causa de algumas experiências traumáticas e fiquei ateia até o ano em que comecei a namorar meu marido e isso",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, approaching a half-open door with rising suspense, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "living_room",
+        "location_context": "living_room",
+        "character_outfit": "casual_home",
+        "camera_action": "walk_forward",
+        "camera_shot": "over_shoulder",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "over_shoulder",
+        "focus_prop": "",
+        "required_props": [],
+        "prop_action": "",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "walk",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false
+          },
+          {
+            "type": "human_npc",
+            "anim": "idle_nervous",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Algumas manhãs eu ouvia caixas sendo levantadas e batidas novamente, mas minhas caixas nunca pareciam ser mexidas.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, freezing in shock at a terrifying unexpected sight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "kitchen",
+        "location_context": "kitchen",
+        "character_outfit": "casual_home",
+        "camera_action": "look_around",
+        "camera_shot": "medium_character",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "medium_character",
+        "focus_prop": "",
+        "required_props": [],
+        "prop_action": "",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "idle_nervous",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Eu ouvia passos nos fundos da casa e uma vez ouvi o que parecia ser uma corrente sendo arrastada pela varanda da frente.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, backing away in panic with pounding heart, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "porch_night",
+        "location_context": "porch_night",
+        "character_outfit": "casual_home",
+        "camera_action": "look_around",
+        "camera_shot": "over_shoulder",
+        "lighting_mood": "warm_domestic",
+        "entity": "glowing_eyes",
+        "camera_mode": "over_shoulder",
+        "focus_prop": "",
+        "required_props": [],
+        "prop_action": "",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "look_back",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false
+          },
+          {
+            "type": "ghost_apparition",
+            "anim": "idle_nervous",
+            "has_backpack": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Em um sonho, pude ouvir algo caminhando lenta mas pesadamente da parte de trás da casa para o nosso quarto e, à medida que se aproximava Foi tão vívido que parece mais uma lembrança do que um sonho.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, lingering haunting aftermath under flickering streetlamp light, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "bedroom",
+        "location_context": "bedroom",
+        "character_outfit": "casual_home",
+        "camera_action": "walk_forward",
+        "camera_shot": "medium_character",
+        "lighting_mood": "warm_domestic",
+        "entity": "none",
+        "camera_mode": "medium_character",
+        "focus_prop": "bed",
+        "required_props": [
+          "bed"
+        ],
+        "prop_action": "",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "idle_nervous",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 7,
+      "narration": "Tentei puxar a corda para acender a luz do teto, mas ela não acendeu. Peguei meu celular e vi apenas uma tela embaralhada e com falhas.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, standing alone in a dimly lit LEGO room at night with eerie long shadows, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "bedroom",
+        "location_context": "bedroom",
+        "character_outfit": "casual_home",
+        "camera_action": "look_around",
+        "camera_shot": "over_shoulder",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "over_shoulder",
+        "focus_prop": "phone",
+        "required_props": [
+          "phone",
+          "bed"
+        ],
+        "prop_action": "",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "look_back",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "narration": "Ele estava parado na minha frente quando puxou o gatilho e quando o sangue espirrou em meu rosto eu acordei. Ainda me lembro da forma como a jovem teve um ataque depois de ser baleada. Foi tudo tão real.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, noticing an unsettling detail in silence under cold blue moonlight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "bedroom",
+        "location_context": "bedroom",
+        "character_outfit": "casual_home",
+        "camera_action": "creep_zoom",
+        "camera_shot": "entity_reveal",
+        "lighting_mood": "cold_moonlight",
+        "entity": "tall_silhouette",
+        "camera_mode": "entity_reveal",
+        "focus_prop": "bed",
+        "required_props": [
+          "bed"
+        ],
+        "prop_action": "",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "ghost_apparition",
+            "anim": "idle_nervous",
+            "has_backpack": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 9,
+      "narration": "É claro que mencionei a ele que sentia que o lugar era mal-assombrado, mas ainda não tive a oportunidade de compartilhar detalhes. Um amigo veio buscá-lo no meio da noite porque ele ouvia passos nos fundos da casa.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, approaching a half-open door with rising suspense, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "bedroom",
+        "location_context": "bedroom",
+        "character_outfit": "casual_home",
+        "camera_action": "look_around",
+        "camera_shot": "medium_character",
+        "lighting_mood": "warm_domestic",
+        "entity": "glowing_eyes",
+        "camera_mode": "medium_character",
+        "focus_prop": "",
+        "required_props": [],
+        "prop_action": "",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 2,
+        "group_mode": true,
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "look_back",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false
+          },
+          {
+            "type": "human_npc",
+            "anim": "idle_nervous",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false
+          },
+          {
+            "type": "human_npc",
+            "anim": "look_back",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false
+          }
+        ]
+      }
+    },
+    {
+      "index": 10,
+      "narration": "Depois de muitas orações, nunca mais tive os sonhos, mas as luzes se acendiam ou apagavam sozinhas e uma vez encontramos uma pilha de pedras em uma fogueira nos fundos da casa. (Alguma verdadeira bagunça de bruxa de Blair).",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, freezing in shock at a terrifying unexpected sight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "campsite_night",
+        "location_context": "campsite_night",
+        "character_outfit": "explorer_night",
+        "camera_action": "walk_forward",
+        "camera_shot": "action_focus",
+        "lighting_mood": "cold_moonlight",
+        "entity": "tall_silhouette",
+        "camera_mode": "action_focus",
+        "focus_prop": "campfire",
+        "required_props": [
+          "campfire"
+        ],
+        "prop_action": "",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "walk",
+            "outfit": "explorer_night",
+            "has_backpack": true,
+            "has_flashlight": true
+          },
+          {
+            "type": "ghost_apparition",
+            "anim": "idle_nervous"
+          }
+        ]
+      }
+    },
+    {
+      "index": 11,
+      "narration": "Coisas malucas, e se algum dia eu compartilhar isso, as pessoas pensarão que sou louco por isso. Meu marido testemunhou alguma atividade paranormal leve, mas nunca foi afetado da mesma forma que eu. Alguém tem um encontro semelhante para compartilhar?",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, backing away in panic with pounding heart, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "campsite_night",
+        "location_context": "campsite_night",
+        "character_outfit": "explorer_night",
+        "camera_action": "look_around",
+        "camera_shot": "entity_reveal",
+        "lighting_mood": "cold_moonlight",
+        "entity": "tall_silhouette",
+        "camera_mode": "entity_reveal",
+        "focus_prop": "campfire",
+        "required_props": [
+          "campfire"
+        ],
+        "prop_action": "",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "human_npc",
+            "anim": "idle_nervous"
+          }
+        ]
+      }
+    }
+  ],
+  "youtube_title": "Morava em uma casa mal-assombrada.",
+  "caption_text": "Morava em uma casa mal-assombrada.\n\nO que você faria nessa situação? Comente! 🕯️👇 (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "female",
+  "horror_theme": "assombracao"
+}

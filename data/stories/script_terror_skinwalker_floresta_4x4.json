@@ -1,0 +1,76 @@
+{
+  "story_id": "skinwalker_floresta_4x4",
+  "subreddit": "RELATO REAL • SKINWALKER",
+  "author": "Reserva Florestal",
+  "upvotes_display": "6.8k",
+  "comments_display": "945",
+  "hook_title_pt": "A criatura na mata imitava a voz do meu amigo... mas ele estava ao meu lado!",
+  "protagonist_lego": "two campers with 4x4 SUV in deep pine forest at night",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "No mês passado, eu e meu amigo Lucas fomos acampar de caminhonete numa floresta isolada, a quilômetros de qualquer estrada ou sinal de celular.",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "skinwalker_01_camp"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Por volta das duas da manhã, ouvimos a voz idêntica à do Lucas gritando 'Me ajuda!' lá do fundo da mata... só que o verdadeiro Lucas estava bem ao meu lado, pálido!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "skinwalker_02_mimic",
+        "clock_spin": true,
+        "time_label": "MADRUGADA  •  02:15"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Quando apontei a lanterna para as árvores, meu sangue gelou: uma criatura pálida, alta demais e com galhadas estava em duas patas repetindo aquele grito metálico!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "skinwalker_03_reveal",
+        "transition_in": "whip"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Largamos a barraca pra trás, corremos desesperados pra dentro da caminhonete trancando as portas e ligamos os faróis altos enquanto aquela coisa saía da mata!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "skinwalker_04_sprint",
+        "transition_in": "whip"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Aceleramos a noventa por hora pela estrada escura, mas quando olhei pelo vidro lateral, o Skinwalker corria no mato na mesma velocidade, encarando a nossa janela!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "skinwalker_05_chase"
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Ao amanhecer na rodovia, vimos quatro rasgos fundos de garras na porta de aço. Se você ouvisse a voz de quem está ao seu lado vindo da mata... você iria olhar?",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "skinwalker_06_claws",
+        "clock_spin": true,
+        "time_label": "AO AMANHECER  •  06:10"
+      }
+    }
+  ],
+  "youtube_title": "O Skinwalker imitava a voz do meu amigo na mata! 🦌😨",
+  "caption_text": "Ouvimos a voz do meu amigo pedindo socorro no fundo da floresta... mas ele estava parado bem ao meu lado perto da fogueira! 🦌😨 O que você faria nessa hora? Comente! 👇 (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#skinwalker",
+    "#historiasdeterror",
+    "#lendasurbanas",
+    "#medo",
+    "#acampamento",
+    "#animacao",
+    "#shorts"
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "story_id": "1ybio7n",
+  "subreddit": "tifu",
+  "author": "UnnaturallyGrouchy",
+  "upvotes_display": "1.4k",
+  "comments_display": "131",
+  "hook_title_pt": "Hoje eu errei ao usar os achados e perdidos da minha empresa como um...",
+  "protagonist_lego": "a relatable yellow LEGO minifigure protagonist with expressive printed eyebrows, modern brown plastic hairpiece, and a casual blue LEGO hoodie",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Há uma cesta de guarda-chuvas perto da recepção do meu escritório.",
+      "lego_prompt": "a relatable yellow LEGO minifigure protagonist with expressive printed eyebrows, modern brown plastic hairpiece, and a casual blue LEGO hoodie, establishing the everyday situation inside a detailed LEGO room, 3D miniature LEGO brickfilm style scene, expressive yellow LEGO minifigure characters, everything built from glossy ABS plastic LEGO bricks and studs, subtle surface micro-scratches, cinematic studio lighting, shallow depth of field macro tilt-shift photography, The LEGO Movie aesthetic, vibrant colors, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Trabalho aqui desde março e realmente pensei que eles fossem fornecidos pela empresa para os funcionários pegarem emprestado quando chover.",
+      "lego_prompt": "a relatable yellow LEGO minifigure protagonist with expressive printed eyebrows, modern brown plastic hairpiece, and a casual blue LEGO hoodie, explaining the dilemma with expressive hand gestures, 3D miniature LEGO brickfilm style scene, expressive yellow LEGO minifigure characters, everything built from glossy ABS plastic LEGO bricks and studs, subtle surface micro-scratches, cinematic studio lighting, shallow depth of field macro tilt-shift photography, The LEGO Movie aesthetic, vibrant colors, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Provavelmente usei 5 guarda-chuvas diferentes desde que comecei aqui.",
+      "lego_prompt": "a relatable yellow LEGO minifigure protagonist with expressive printed eyebrows, modern brown plastic hairpiece, and a casual blue LEGO hoodie, rising tension and unexpected request from another character, 3D miniature LEGO brickfilm style scene, expressive yellow LEGO minifigure characters, everything built from glossy ABS plastic LEGO bricks and studs, subtle surface micro-scratches, cinematic studio lighting, shallow depth of field macro tilt-shift photography, The LEGO Movie aesthetic, vibrant colors, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Às vezes eu os esquecia em casa e pegava outro.",
+      "lego_prompt": "a relatable yellow LEGO minifigure protagonist with expressive printed eyebrows, modern brown plastic hairpiece, and a casual blue LEGO hoodie, dramatic turning point reaction shot, 3D miniature LEGO brickfilm style scene, expressive yellow LEGO minifigure characters, everything built from glossy ABS plastic LEGO bricks and studs, subtle surface micro-scratches, cinematic studio lighting, shallow depth of field macro tilt-shift photography, The LEGO Movie aesthetic, vibrant colors, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Hoje eu estava saindo para almoçar com um colega de trabalho e pedi para ele pegar um porque estava chovendo.",
+      "lego_prompt": "a relatable yellow LEGO minifigure protagonist with expressive printed eyebrows, modern brown plastic hairpiece, and a casual blue LEGO hoodie, confrontation and decisive action, 3D miniature LEGO brickfilm style scene, expressive yellow LEGO minifigure characters, everything built from glossy ABS plastic LEGO bricks and studs, subtle surface micro-scratches, cinematic studio lighting, shallow depth of field macro tilt-shift photography, The LEGO Movie aesthetic, vibrant colors, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Ele me olhou confuso e disse que aqueles pertenceram a pessoas que os deixaram para trás.",
+      "lego_prompt": "a relatable yellow LEGO minifigure protagonist with expressive printed eyebrows, modern brown plastic hairpiece, and a casual blue LEGO hoodie, looking at the audience asking for judgment, 3D miniature LEGO brickfilm style scene, expressive yellow LEGO minifigure characters, everything built from glossy ABS plastic LEGO bricks and studs, subtle surface micro-scratches, cinematic studio lighting, shallow depth of field macro tilt-shift photography, The LEGO Movie aesthetic, vibrant colors, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      }
+    },
+    {
+      "index": 7,
+      "narration": "Aparentemente há até uma mensagem em nosso grupo de escritório de outubro perguntando se alguém viu um guarda-chuva verde específico.",
+      "lego_prompt": "a relatable yellow LEGO minifigure protagonist with expressive printed eyebrows, modern brown plastic hairpiece, and a casual blue LEGO hoodie, establishing the everyday situation inside a detailed LEGO room, 3D miniature LEGO brickfilm style scene, expressive yellow LEGO minifigure characters, everything built from glossy ABS plastic LEGO bricks and studs, subtle surface micro-scratches, cinematic studio lighting, shallow depth of field macro tilt-shift photography, The LEGO Movie aesthetic, vibrant colors, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      }
+    },
+    {
+      "index": 8,
+      "narration": "Adivinhe o que está no porta-malas do meu carro. Fui para casa e contei.",
+      "lego_prompt": "a relatable yellow LEGO minifigure protagonist with expressive printed eyebrows, modern brown plastic hairpiece, and a casual blue LEGO hoodie, explaining the dilemma with expressive hand gestures, 3D miniature LEGO brickfilm style scene, expressive yellow LEGO minifigure characters, everything built from glossy ABS plastic LEGO bricks and studs, subtle surface micro-scratches, cinematic studio lighting, shallow depth of field macro tilt-shift photography, The LEGO Movie aesthetic, vibrant colors, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "car_headlights_empty_road"
+      }
+    },
+    {
+      "index": 9,
+      "narration": "Tenho quatro guarda-chuvas que pertencem a pessoas aleatórias com quem trabalho.",
+      "lego_prompt": "a relatable yellow LEGO minifigure protagonist with expressive printed eyebrows, modern brown plastic hairpiece, and a casual blue LEGO hoodie, rising tension and unexpected request from another character, 3D miniature LEGO brickfilm style scene, expressive yellow LEGO minifigure characters, everything built from glossy ABS plastic LEGO bricks and studs, subtle surface micro-scratches, cinematic studio lighting, shallow depth of field macro tilt-shift photography, The LEGO Movie aesthetic, vibrant colors, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      }
+    },
+    {
+      "index": 10,
+      "narration": "Vou trazer todos eles de volta amanhã e espero que a recepção não faça perguntas. E aí, o que vocês fariam no meu lugar?",
+      "lego_prompt": "a relatable yellow LEGO minifigure protagonist with expressive printed eyebrows, modern brown plastic hairpiece, and a casual blue LEGO hoodie, dramatic turning point reaction shot, 3D miniature LEGO brickfilm style scene, expressive yellow LEGO minifigure characters, everything built from glossy ABS plastic LEGO bricks and studs, subtle surface micro-scratches, cinematic studio lighting, shallow depth of field macro tilt-shift photography, The LEGO Movie aesthetic, vibrant colors, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      }
+    }
+  ],
+  "youtube_title": "Hoje eu errei ao usar os achados e perdidos da minha empresa c...",
+  "caption_text": "Hoje eu errei ao usar os achados e perdidos da minha empresa como um...\n\nQuem está certo nessa história? Comente! (@HistorinhasReddit)",
+  "hashtags": [
+    "#historiasdoreddit",
+    "#eusouobabaca",
+    "#relatos",
+    "#lego",
+    "#shorts",
+    "#tiktokbrasil"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "casual_home",
+    "character_type": "male_casual"
+  }
+}

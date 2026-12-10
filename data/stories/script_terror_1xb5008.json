@@ -1,0 +1,152 @@
+{
+  "story_id": "1xb5008",
+  "subreddit": "Haunted",
+  "author": "mgadams22",
+  "upvotes_display": "120",
+  "comments_display": "120",
+  "hook_title_pt": "Eu tenho um Mimic em minha casa?",
+  "protagonist_lego": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Postagem cruzada de r/ghosts. Há algo em minha casa imitando minha família? A atividade está aumentando. Meu filho está atualmente na faculdade, a cerca de sete estados de distância. Um dia eu estava visitando e tive que usar o banheiro. Enquanto caminhava pelo corredor, ouvi o que parecia ser uma mulher tossindo. Perguntei à minha amiga se a mãe dela estava lá e ela disse que não.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, standing alone in a dimly lit LEGO room at night with eerie long shadows, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "dark_corridor",
+        "camera_action": "look_around",
+        "lighting_mood": "fluorescent_flicker",
+        "entity": "glowing_eyes",
+        "camera_mode": "over_shoulder",
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "idle_nervous"
+          },
+          {
+            "type": "ghost_apparition",
+            "anim": "lurk_peek"
+          }
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Quando lhe contei o que tinha ouvido, ela mencionou que morava lá há dois anos e nunca havia experimentado nada de estranho. Achei que devia ter ouvido mal alguma coisa e não pensei muito a respeito. Avancemos para quando minha família se mudou. Ruídos aleatórios, armários abrindo, batendo e ocasionalmente ouvindo vozes.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, noticing an unsettling detail in silence under cold blue moonlight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "dark_corridor",
+        "camera_action": "walk_forward",
+        "lighting_mood": "cold_moonlight",
+        "entity": "tall_silhouette",
+        "camera_mode": "over_shoulder",
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "walk"
+          },
+          {
+            "type": "human_npc",
+            "anim": "lurk_peek"
+          }
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Ele disse que ouviu minha esposa andando pelo corredor, parando do lado de fora da porta do quarto e dizendo: \"Ei, papai\". Esse é o apelido dele, então ele se virou esperando vê-la. Ninguém estava lá. Quando meu filho ainda morava em casa, ele reclamava repetidamente de alguém balançando a maçaneta do quarto. Eles também me disseram que me ouviriam chamá-los quando soubessem que eu nem estava em casa.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, approaching a half-open door with rising suspense, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "dark_corridor",
+        "camera_action": "look_around",
+        "lighting_mood": "fluorescent_flicker",
+        "entity": "none",
+        "camera_mode": "third_person_side",
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "idle_nervous"
+          },
+          {
+            "type": "ghost_apparition",
+            "anim": "idle_nervous"
+          }
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Depois, houve o que aconteceu com meu pai uma noite. Ele se levantou e saiu para fumar. Antes de sair, ele viu minha esposa deitada no sofá. Ele até disse olá para ela e, aparentemente, ela respondeu. O problema é o seguinte: quando meu pai viu minha esposa no sofá, ela estava na cama comigo. Agora, sobre o que aconteceu esta noite.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, freezing in shock at a terrifying unexpected sight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "abandoned_house",
+        "camera_action": "walk_forward",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "over_shoulder",
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "walk"
+          }
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Achei que provavelmente eram apenas sombras pregando peças em mim e na minha visão deficiente. Mas quando passei pelo quarto do meu filho, a maçaneta começou a tremer. Então, de dentro da sala, ouvi meu filho dizer: “Papai?” Parecia que alguém estava lá e tinha acabado de me chamar. Eu me virei completamente e voltei direto para minha esposa.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, backing away in panic with pounding heart, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "abandoned_house",
+        "camera_action": "look_around",
+        "lighting_mood": "cold_moonlight",
+        "entity": "glowing_eyes",
+        "camera_mode": "over_shoulder",
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "idle_nervous"
+          },
+          {
+            "type": "ghost_apparition",
+            "anim": "lurk_peek"
+          }
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Nunca experimentei algo assim antes, especialmente algo que parece se passar por pessoas da minha família. Alguém já lidou com algo semelhante? O que aconteceu e como você lidou com isso?",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, lingering haunting aftermath under flickering streetlamp light, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "abandoned_house",
+        "camera_action": "walk_forward",
+        "lighting_mood": "cold_moonlight",
+        "entity": "tall_silhouette",
+        "camera_mode": "over_shoulder",
+        "characters": [
+          {
+            "type": "protagonist",
+            "anim": "walk"
+          },
+          {
+            "type": "ghost_apparition",
+            "anim": "lurk_peek"
+          }
+        ]
+      }
+    }
+  ],
+  "youtube_title": "Eu tenho um Mimic em minha casa?",
+  "caption_text": "Eu tenho um Mimic em minha casa?\n\nO que você faria nessa situação? Comente! 🕯️👇 (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "assombracao"
+}

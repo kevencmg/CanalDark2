@@ -1,0 +1,73 @@
+{
+  "story_id": "1y6nkga",
+  "subreddit": "AmItheAsshole",
+  "author": "poor_decision",
+  "upvotes_display": "2.0k",
+  "comments_display": "318",
+  "hook_title_pt": "Sou o babaca por pedir para tirarem um bebê chorando do único restaurante só para adultos?",
+  "protagonist_lego": "man dining at adults-only resort restaurant next to table with crying baby",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Estou de férias num resort gigante que tem seis restaurantes para famílias e apenas um restaurante exclusivo para maiores de dezesseis anos depois das seis e meia da noite.",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "rel_resort_01_adults_only_entry"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Sentei para jantar em paz às sete da noite, mas bem na mesa ao lado estavam um casal, a sogra e um bebê de seis meses no cadeirão abrindo o maior berreiro!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "rel_resort_02_crying_baby_table",
+        "transition_in": "whip"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Em quarenta e cinco minutos, o bebê chorou alto quatro vezes seguidas! Um dos pais até saía rapidinho com ele no colo, mas voltava e o choro recomeçava acabando com o sossego.",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "rel_resort_03_four_times_headache",
+        "clock_spin": true,
+        "time_label": "45 MINUTOS DEPOIS"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Chamei a garçonete em voz baixa e perguntei com toda educação se a regra de restaurante exclusivo para adultos não valia também para bebês naquele horário.",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "rel_resort_04_ask_waitress"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "A garçonete confirmou que era proibido e foi conversar com a mesa deles. A família fechou a cara na hora, pagou a conta às pressas e saiu me fuzilando com o olhar!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "rel_resort_05_family_escorted_out"
+      }
+    },
+    {
+      "index": 6,
+      "narration": "O resort inteiro tinha outros cinco restaurantes livres para crianças, menos aquele. E aí, eu fui o babaca por exigir o silêncio da regra ou fiz o certo?",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "rel_resort_06_peaceful_toast_judge"
+      }
+    }
+  ],
+  "youtube_title": "Pedi pra tirarem um bebê do restaurante só pra adultos! 🍷👶",
+  "caption_text": "O resort tinha 6 restaurantes e só UM era exclusivo para adultos... mesmo assim levaram um bebê que chorou 4 vezes seguidas no jantar! 🍷👶 Fui o babaca por avisar a garçonete? Comente! 👇 (@HistorinhasReddit)",
+  "hashtags": [
+    "#historiasdoreddit",
+    "#eusouobabaca",
+    "#relatos",
+    "#férias",
+    "#polemica",
+    "#animacao",
+    "#shorts"
+  ]
+}

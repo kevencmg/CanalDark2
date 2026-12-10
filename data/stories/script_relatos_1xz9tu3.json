@@ -1,0 +1,72 @@
+{
+  "story_id": "1xz9tu3",
+  "subreddit": "EntitledPeople",
+  "author": "Disastrous-Food6006",
+  "upvotes_display": "2.6k",
+  "comments_display": "192",
+  "hook_title_pt": "O vendedor prendeu o cartão da minha prima para obrigá-la a sair num encontro com ele!",
+  "protagonist_lego": "two young women confronting entitled jewelry store clerk at counter",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Fui ao shopping com a minha prima e entramos numa joalheria. Na mesma hora, o vendedor veio dando em cima dela, mas ela cortou na educação e disse que só estávamos olhando.",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "rel_card_01_jewelry_browse"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Escolhemos dois colares e fomos ao caixa pagar. O cara começou com perguntas pessoais invasivas e, quando ela entregou o cartão de crédito, ele tentou alisar a mão dela!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "rel_card_02_hand_card_register"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Na hora de devolver, ele puxou o cartão pra trás fora do alcance dela com um sorrisinho e falou que só devolveria o cartão se ela aceitasse sair num encontro com ele!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "rel_card_03_snatch_blackmail",
+        "transition_in": "whip"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Minha prima disse não na lata e exigiu o cartão de volta, mas o sem-noção ignorou tudo e começou a planejar o restaurante do encontro, jurando que ela ia adorar!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "rel_card_04_delusional_brag"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Sem discutir, ela puxou o celular na frente dele, ligou pra polícia denunciando roubo de cartão de crédito e colocou a chamada no viva-voz bem em cima do balcão!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "rel_card_05_police_speakerphone",
+        "transition_in": "whip"
+      }
+    },
+    {
+      "index": 6,
+      "narration": "O valentão ficou pálido na hora, jogou o cartão no balcão gaguejando que era só brincadeira e nós abrimos queixa na gerência. Mandamos bem ou você faria pior?",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "rel_card_06_panic_drop_walkout"
+      }
+    }
+  ],
+  "youtube_title": "O vendedor reteve o cartão dela pra forçar um encontro! 💳😡",
+  "caption_text": "O atendente da joalheria puxou o cartão de crédito da minha prima e disse que só devolvia se ela saísse com ele... até ela ligar pra polícia no viva-voz! 💳🚨 Mandou bem? Comente! 👇 (@HistorinhasReddit)",
+  "hashtags": [
+    "#historiasdoreddit",
+    "#relatos",
+    "#karma",
+    "#semnocao",
+    "#justica",
+    "#animacao",
+    "#shorts"
+  ]
+}

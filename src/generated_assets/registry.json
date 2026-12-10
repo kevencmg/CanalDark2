@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "assets": {
+    "rusty_wheelchair": {
+      "asset_id": "rusty_wheelchair",
+      "kind": "prop",
+      "module_path": "rusty_wheelchair.py",
+      "description": "Rusty hospital wheelchair (1.05m tall) with two large spoked wheels, handles, and subtle rolling/rocking motion.",
+      "fallback_native": "rocking_chair",
+      "biome_tags": [
+        "night_shift_facility",
+        "commercial_hallway",
+        "attic_or_storage",
+        "home_hallway"
+      ],
+      "source_mode": "procedural",
+      "vertex_count": 144,
+      "parts_count": 2
+    },
+    "deer_skull_totem": {
+      "asset_id": "deer_skull_totem",
+      "kind": "prop",
+      "module_path": "deer_skull_totem.py",
+      "description": "Wooden forest totem pole (1.85m tall) topped with a pale deer skull and branching antlers.",
+      "fallback_native": "dead_tree",
+      "biome_tags": [
+        "forest_trail_night",
+        "campsite_forest"
+      ],
+      "source_mode": "procedural",
+      "vertex_count": 144,
+      "parts_count": 2
+    },
+    "grandfather_clock": {
+      "asset_id": "grandfather_clock",
+      "kind": "prop",
+      "module_path": "grandfather_clock.py",
+      "description": "Low-poly 3D prop 'grandfather_clock' referenced in scene narration: De repente, o antigo relógio de pêndulo começou a badalar sozinho sem ninguém por perto na sala.",
+      "fallback_native": "cardboard_box_stack",
+      "biome_tags": [
+        "living_room"
+      ],
+      "source_mode": "procedural",
+      "vertex_count": 474,
+      "parts_count": 3
+    },
+    "mothman_winged": {
+      "asset_id": "mothman_winged",
+      "kind": "entity",
+      "module_path": "mothman_winged.py",
+      "description": "Tall dark winged cryptid entity (2.2m tall) with articulated folded/flapping moth wings and bright glowing red eyes.",
+      "fallback_native": "skinwalker_biped",
+      "biome_tags": [
+        "forest_trail_night",
+        "empty_highway",
+        "campsite_forest"
+      ],
+      "source_mode": "procedural",
+      "vertex_count": 540,
+      "parts_count": 9
+    }
+  }
+}

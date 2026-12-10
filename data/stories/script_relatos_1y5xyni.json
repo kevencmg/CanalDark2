@@ -1,0 +1,75 @@
+{
+  "story_id": "1y5xyni",
+  "subreddit": "AmItheAsshole",
+  "author": "Leather_Constant_621",
+  "upvotes_display": "906",
+  "comments_display": "683",
+  "hook_title_pt": "Sou o babaca por não proibir álcool no jantar de família deste ano?",
+  "protagonist_lego": "family dinner host setting dining table",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Vamos receber a família para o jantar de Ação de Graças, incluindo uma parente que está em recuperação do alcoolismo e sóbria há cerca de um ano.",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "kitchen_dining",
+        "action_beat": "alone_routine",
+        "camera_mode": "wide_pan",
+        "prop_main": "mug"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Nos últimos cinco anos fizemos de tudo para acolhê-la em cada encontro, preparando até refeições especiais separadas só para ela se sentir segura.",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "kitchen_dining",
+        "action_beat": "tense_dialogue",
+        "camera_mode": "medium_two",
+        "prop_main": "mug"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Apoio demais todo o progresso que ela fez, mas este ano a mãe dela exigiu de novo que ninguém da família beba álcool no jantar para não tentá-la!",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "living_room_couch",
+        "action_beat": "heated_confrontation",
+        "camera_mode": "handheld_tense"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Até que ponto é suficiente? Para mim, o princípio da questão é que todos os adultos deveriam poder aproveitar o jantar na nossa própria casa.",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "living_room_couch",
+        "action_beat": "phone_dilemma",
+        "camera_mode": "push_in",
+        "prop_main": "phone"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Há anos sempre tomamos uma simples taça de vinho na ceia. E aí, eu sou o babaca por manter o vinho na mesa este ano?",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "kitchen_dining",
+        "action_beat": "audience_judgment_ending",
+        "camera_mode": "medium_two",
+        "prop_main": "wine_glass"
+      }
+    }
+  ],
+  "youtube_title": "Sou o babaca por não proibir vinho no jantar da família? 🍷🎬",
+  "caption_text": "A mãe de uma parente sóbria exigiu que a família inteira fique sem vinho no jantar deste ano! 🍷🤔 Eu sou o babaca por discordar? Comente! 👇 (@HistorinhasReddit)",
+  "hashtags": [
+    "#historiasdoreddit",
+    "#eusouobabaca",
+    "#relatos",
+    "#animacao",
+    "#shorts",
+    "#tiktokbrasil"
+  ]
+}

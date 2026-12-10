@@ -1,0 +1,79 @@
+{
+  "story_id": "1y4jqqn",
+  "subreddit": "CreepyEncounters",
+  "author": "winter_laundry_99",
+  "upvotes_display": "3.1k",
+  "comments_display": "428",
+  "hook_title_pt": "O homem da lavanderia sabia exatamente quais roupas eu usei a semana inteira!",
+  "protagonist_lego": "young woman in winter coat carrying laundry basket",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "No inverno passado, a máquina do meu apartamento quebrou e comecei a lavar minhas roupas à noite numa lavanderia vazia a dez minutos de casa.",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "street_to_laundromat"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Numa dessas noites, um homem mais velho puxou assunto reclamando do preço das máquinas. Parecia só um vizinho comum, então não dei importância.",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "laundromat_first_meet",
+        "transition_in": "whip",
+        "time_label": "ALGUNS DIAS DEPOIS  •  22:15"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Duas semanas depois, eu dobrava minhas roupas na mesa quando ele entrou em silêncio, parou bem atrás de mim e disse: 'Finalmente lavou esse suéter verde, hein?'",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "green_sweater_table",
+        "clock_spin": true,
+        "time_label": "DUAS SEMANAS DEPOIS  •  23:40"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Gelei na hora! Quando perguntei do que ele falava, ele contou que usei aquele suéter três vezes na semana e descreveu cada roupa que usei pra sair de casa!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "stalking_parallax",
+        "flashback": true,
+        "time_label": "FLASHBACK  •  NAQUELA SEMANA"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Perguntei trêmula se ele morava ali perto. Ele só sorriu e respondeu: 'Você realmente não repara nas pessoas ao seu redor, né?' Joguei tudo na bolsa e saí correndo!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "flicker_panic_escape",
+        "transition_in": "whip"
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Nunca mais voltei lá, mas até hoje penso em quantas vezes passei por ele na rua sem notar seu rosto. E você... repara em quem te observa no caminho de casa?",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "window_crane_down",
+        "clock_spin": true,
+        "time_label": "ATÉ HOJE  •  02:15 DA MANHÃ"
+      }
+    }
+  ],
+  "youtube_title": "O homem da lavanderia sabia cada roupa que eu usei! 😨🕯️",
+  "caption_text": "Imagina um completo desconhecido listar todas as roupas que você usou na semana?! 😨 O que você faria nessa hora? Comente! 👇 (@TerrorEmBlocos)",
+  "hashtags": [
+    "#terrordoreddit",
+    "#relatosdeterror",
+    "#historiasreais",
+    "#medo",
+    "#animacao",
+    "#shorts",
+    "#suspense"
+  ]
+}

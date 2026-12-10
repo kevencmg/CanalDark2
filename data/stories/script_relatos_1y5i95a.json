@@ -1,0 +1,88 @@
+{
+  "story_id": "1y5i95a",
+  "subreddit": "confession",
+  "author": "boxtheglock",
+  "upvotes_display": "203",
+  "comments_display": "120",
+  "hook_title_pt": "Cobrei 32 mil dólares de um devedor arrogante que se recusou a confirmar os dados!",
+  "protagonist_lego": "toll collection agent at dual monitor computer desk",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Eu trabalhava cobrando multas atrasadas de pedágio em pontes e túneis, até que um cara ligou super alterado querendo quitar uma multa na marra.",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "office_desk",
+        "action_beat": "phone_dilemma",
+        "camera_mode": "wide_pan",
+        "prop_main": "phone"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Ele ligou de número restrito e se recusou a informar a placa do carro, o endereço ou o código da fatura para eu conferir se era a conta certa!",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "office_desk",
+        "action_beat": "heated_confrontation",
+        "camera_mode": "handheld_tense",
+        "prop_main": "phone"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "A única coisa que ele aceitou falar foi o nome: Joe Smith. Só que existiam literalmente milhares de Joe Smith com multas abertas no sistema!",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "office_desk",
+        "action_beat": "alone_routine",
+        "camera_mode": "push_in"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Avisei que não queria cobrar a dívida de outra pessoa por engano, mas ele gritou que não ligava e mandou passar o pagamento imediatamente.",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "office_desk",
+        "action_beat": "phone_dilemma",
+        "camera_mode": "medium_two",
+        "prop_main": "phone",
+        "overlay_cue": "chat_bubbles"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Então ordenei todas as contas ativas pelo maior saldo achando que ele ia desistir... e escolhi uma transportadora comercial cheia de infrações graves!",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "office_desk",
+        "action_beat": "phone_dilemma",
+        "camera_mode": "push_in",
+        "prop_main": "phone",
+        "overlay_cue": "invoice_call"
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Cobrei cerca de trinta e dois mil dólares de uma vez só! E aí, o que vocês teriam feito no meu lugar?",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "office_desk",
+        "action_beat": "audience_judgment_ending",
+        "camera_mode": "wide_pan",
+        "overlay_cue": "invoice_call"
+      }
+    }
+  ],
+  "youtube_title": "Cobrei 32 mil dólares de um cliente arrogante no telefone! 💸🎬",
+  "caption_text": "Ele se recusou a confirmar a placa do carro e mandou cobrar qualquer 'Joe Smith' do sistema... então escolhi a conta de 32 mil dólares! 💸📞 O que você faria no meu lugar? Comente! 👇 (@HistorinhasReddit)",
+  "hashtags": [
+    "#historiasdoreddit",
+    "#relatos",
+    "#vinganca",
+    "#animacao",
+    "#shorts",
+    "#tiktokbrasil"
+  ]
+}

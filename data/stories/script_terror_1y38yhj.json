@@ -1,0 +1,78 @@
+{
+  "story_id": "1y38yhj",
+  "subreddit": "shortscarystories",
+  "author": "HeGotBricks",
+  "upvotes_display": "1.4k",
+  "comments_display": "184",
+  "hook_title_pt": "Achei uma boneca de vestido amarelo no porão da vovó... e ela está roubando meu rosto!",
+  "protagonist_lego": "young woman with porcelain doll in yellow dress in bedroom",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "No porão empoeirado da minha avó, achei uma boneca de porcelana branca com vestido amarelo dentro de uma caixa escrita 'Coisas da Susie', e um aviso no pulso: mantenha ela sempre perto.",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "doll_01_basement_box"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Coloquei a boneca na cadeira de balanço do meu quarto. Naquela mesma noite, sonhei com uma garota sem cor assobiando uma melodia bizarra que eu nunca tinha ouvido.",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "doll_02_bedroom_rocking_chair",
+        "clock_spin": true,
+        "time_label": "PRIMEIRA NOITE  •  01:40"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Em uma semana, esqueci o nome da minha mãe e o rosto dos meus amigos. E toda manhã a boneca aparecia mais perto da minha cama, com feições cada vez mais humanas!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "doll_03_closer_to_bed",
+        "clock_spin": true,
+        "time_label": "UMA SEMANA DEPOIS"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Desci correndo ao porão com uma lanterna e encontrei uma carta antiga da própria Susie escondida no fundo de outra caixa: 'A boneca está virando eu... e ela ainda tem fome.'",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "doll_04_basement_letter",
+        "transition_in": "whip"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Na madrugada seguinte, acordei sussurrando aquela mesma melodia sozinha no escuro... e gelei ao ver que a cadeira de balanço aos pés da cama estava vazia!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "doll_05_empty_chair_3am",
+        "clock_spin": true,
+        "time_label": "DE MADRUGADA  •  03:33"
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Sentei na cama e encarei o espelho da cômoda: lá dentro, o meu próprio reflexo abriu um sorriso largo e rachado... enquanto eu estava paralisada, sem sorrir!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "doll_06_mirror_smile_twist",
+        "transition_in": "whip"
+      }
+    }
+  ],
+  "youtube_title": "A boneca do porão roubou minhas memórias e meu reflexo! 🪆😨",
+  "caption_text": "Achei uma boneca antiga de vestido amarelo no porão da minha avó e levei para o quarto... até meu próprio reflexo sorrir sozinho no espelho! 🪆😨 O que você faria? Comente! 👇 (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#bonecaassombrada",
+    "#medo",
+    "#sobrenatural",
+    "#animacao",
+    "#shorts"
+  ]
+}

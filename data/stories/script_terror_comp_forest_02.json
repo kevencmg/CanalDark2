@@ -1,0 +1,267 @@
+{
+  "story_id": "comp_forest_02",
+  "subreddit": "Skinwalkers",
+  "author": "u/trilheiro_sul",
+  "upvotes_display": "2.7k",
+  "comments_display": "219",
+  "hook_title_pt": "Assobios Atrás das Árvores na Trilha",
+  "protagonist_lego": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Caminhava pela trilha da floresta à noite entre pinheiros altos iluminando a mata fechada.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, standing alone in a dimly lit LEGO room at night with eerie long shadows, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight",
+        "environment_type": "forest_night",
+        "location_context": "forest_trail",
+        "character_outfit": "explorer_night",
+        "camera_action": "walk_forward",
+        "camera_shot": "over_shoulder",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "over_shoulder",
+        "focus_prop": "tree",
+        "required_props": [
+          "tree"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "walk_cautious",
+            "outfit": "explorer_night",
+            "hair": "short",
+            "has_backpack": true,
+            "has_flashlight": true
+          }
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Cheguei a um acampamento silencioso onde a fogueira oscilava perto da barraca abandonada.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, noticing an unsettling detail in silence under cold blue moonlight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "campsite_friends_fire",
+        "environment_type": "campsite_night",
+        "location_context": "campsite_night",
+        "character_outfit": "explorer_night",
+        "camera_action": "look_around",
+        "camera_shot": "action_focus",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "action_focus",
+        "focus_prop": "campfire",
+        "required_props": [
+          "campfire",
+          "tent"
+        ],
+        "prop_action": "swing_or_rock",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "idle_nervous",
+            "outfit": "explorer_night",
+            "hair": "short",
+            "has_backpack": true,
+            "has_flashlight": true
+          }
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Ao lado da clareira havia um totem de crânio de cervo com galhadas apontando para a mata...",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, approaching a half-open door with rising suspense, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight",
+        "environment_type": "campsite_night",
+        "location_context": "campsite_night",
+        "character_outfit": "explorer_night",
+        "camera_action": "walk_forward",
+        "camera_shot": "medium_character",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "medium_character",
+        "focus_prop": "deer_skull_totem",
+        "required_props": [
+          "tree",
+          "campfire",
+          "deer_skull_totem"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "walk_cautious",
+            "outfit": "explorer_night",
+            "hair": "short",
+            "has_backpack": true,
+            "has_flashlight": true
+          }
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Então vi uma criatura skinwalker espreitando atrás da árvore com galhadas enormes e olhos brilhantes.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, freezing in shock at a terrifying unexpected sight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees",
+        "environment_type": "forest_night",
+        "location_context": "forest_trail",
+        "character_outfit": "explorer_night",
+        "camera_action": "creep_zoom",
+        "camera_shot": "entity_reveal",
+        "lighting_mood": "cold_moonlight",
+        "entity": "both",
+        "camera_mode": "entity_reveal",
+        "focus_prop": "tree",
+        "required_props": [
+          "tree"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "skinwalker_biped",
+            "anim": "lurk_peek",
+            "has_antlers": true
+          }
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Corri até a rodovia deserta onde meu carro esperava com o farol ligado no acostamento...",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, backing away in panic with pounding heart, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "car_headlights_empty_road",
+        "environment_type": "empty_highway",
+        "location_context": "empty_highway",
+        "character_outfit": "explorer_night",
+        "camera_action": "panic_run",
+        "camera_shot": "action_focus",
+        "lighting_mood": "sodium_amber",
+        "entity": "none",
+        "camera_mode": "action_focus",
+        "focus_prop": "headlights",
+        "required_props": [
+          "headlights",
+          "car"
+        ],
+        "prop_action": "power_on_flicker",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": []
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Olhei pelo espelho retrovisor enquanto a silhueta alta da criatura avançava na neblina da estrada.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, lingering haunting aftermath under flickering streetlamp light, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "car_headlights_empty_road",
+        "environment_type": "empty_highway",
+        "location_context": "empty_highway",
+        "character_outfit": "explorer_night",
+        "camera_action": "creep_zoom",
+        "camera_shot": "creature_detail",
+        "lighting_mood": "cold_moonlight",
+        "entity": "both",
+        "camera_mode": "creature_detail",
+        "focus_prop": "mirror",
+        "required_props": [
+          "mirror"
+        ],
+        "prop_action": "power_on_flicker",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "mirror_reflection_entity",
+            "anim": "float_hover"
+          }
+        ]
+      }
+    },
+    {
+      "index": 7,
+      "narration": "E você... o que teria feito se visse isso?",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, lingering haunting aftermath under flickering streetlamp light, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "car_headlights_empty_road",
+        "environment_type": "forest_night",
+        "location_context": "forest_trail",
+        "character_outfit": "explorer_night",
+        "camera_action": "walk_forward",
+        "camera_shot": "action_focus",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "action_focus",
+        "focus_prop": "car",
+        "required_props": [
+          "car"
+        ],
+        "prop_action": "power_on_flicker",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "look_back",
+            "outfit": "explorer_night",
+            "hair": "short",
+            "has_backpack": true,
+            "has_flashlight": true
+          }
+        ]
+      }
+    }
+  ],
+  "youtube_title": "Assobios Atrás das Árvores na Trilha",
+  "caption_text": "Assobios Atrás das Árvores na Trilha\n\nO que você faria nessa situação? Comente! (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "skinwalker",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "explorer_night",
+    "character_type": "explorer_hiker"
+  }
+}

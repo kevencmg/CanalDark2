@@ -1,0 +1,77 @@
+{
+  "story_id": "1y2s36p",
+  "subreddit": "EuSouOBabaca",
+  "author": "Classic-Ring199",
+  "upvotes_display": "235",
+  "comments_display": "266",
+  "hook_title_pt": "Sou o babaca por procurar mulheres mais simples no Tinder?",
+  "protagonist_lego": "27 year old single man checking dating app",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Sou homem, tenho vinte e sete anos, e várias pessoas vieram me criticar por dizer abertamente que hoje procuro mulheres mais simples para me relacionar.",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "living_room_couch",
+        "action_beat": "alone_routine",
+        "camera_mode": "wide_pan"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Não estou generalizando, mas na minha experiência com mulheres muito vaidosas, elas sempre exigiam frequentar lugares caros que um homem médio mal consegue manter.",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "cafe_restaurant",
+        "action_beat": "tense_dialogue",
+        "camera_mode": "medium_two",
+        "overlay_cue": "invoice_call"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Minha ex-noiva era o maior exemplo disso: linda demais, mas quando o dinheiro apertou e a vida pediu outros objetivos além de bares e restaurantes, tudo acabou.",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "living_room_couch",
+        "action_beat": "heated_confrontation",
+        "camera_mode": "push_in",
+        "flashback": true,
+        "time_label": "MEMÓRIA  •  EX-NOIVA"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Estou solteiro há um ano e, quando abro o Tinder e vejo perfil só em viagem cara, restaurante de luxo e iPhone de última geração, eu passo direto!",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "bedroom_night",
+        "action_beat": "phone_dilemma",
+        "camera_mode": "push_in",
+        "prop_main": "phone",
+        "overlay_cue": "dating_cards"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Só quero alguém pé no chão para construir uma vida tranquila a dois. E aí, eu sou o babaca por filtrar assim?",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "cafe_restaurant",
+        "action_beat": "audience_judgment_ending",
+        "camera_mode": "medium_two",
+        "prop_main": "phone"
+      }
+    }
+  ],
+  "youtube_title": "Sou o babaca por procurar mulheres mais simples no Tinder? 🤔🎬",
+  "caption_text": "Sou o babaca por pular perfis cheios de luxo e procurar mulheres mais simples no Tinder? 🤔📱 Quem está certo nessa história? Comente! 👇 (@HistorinhasReddit)",
+  "hashtags": [
+    "#historiasdoreddit",
+    "#eusouobabaca",
+    "#relatos",
+    "#animacao",
+    "#shorts",
+    "#tiktokbrasil"
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "story_id": "1xt3h3v",
+  "subreddit": "Humanoidencounters",
+  "author": "No_Engine2105",
+  "upvotes_display": "120",
+  "comments_display": "120",
+  "hook_title_pt": "HISTÓRIA REAL Avistamento paranormal/skinwalker.",
+  "protagonist_lego": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Olá para quem está lendo isso, há algum tempo essa história tem sido falada principalmente entre amigos, pois pelo que você vai ler parece loucura Mas esta É uma história verdadeira, e embora possa parecer absurda, se você tiver alguma capacidade de levá-la a sério e potencialmente fornecer informações úteis, por favor, faça-o.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, standing alone in a dimly lit LEGO room at night with eerie long shadows, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "forest_night",
+        "camera_action": "walk_forward",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Mais uma vez, para reiterar, este parque está ESCURO, há apenas algumas luzes no caminho de caminhada próximo a ele, bem como na rua ao longe, em frente ao parque. Quando você está no playground, está quase todo escuro ao seu redor. Você realmente só pode ver através da linha das árvores à distância, com as luzes da rua atrás delas.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, noticing an unsettling detail in silence under cold blue moonlight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "forest_night",
+        "camera_action": "look_around",
+        "lighting_mood": "sodium_amber",
+        "entity": "none"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Também havíamos visto, em uma ocasião, cervos caminhando pelo parque como silhuetas através da linha das árvores, então não éramos estranhos ao movimento nas árvores.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, approaching a half-open door with rising suspense, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "forest_night",
+        "camera_action": "walk_forward",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "(Vou me referir a essa coisa como \"Isso\", pois é o que até hoje sinto que melhor descreve.) Depois de um ou dois segundos daquele caranguejo andando para o lado, ele se levantou sobre duas pernas e deslizou para o lado para se esconder atrás de uma árvore.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, freezing in shock at a terrifying unexpected sight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "forest_night",
+        "camera_action": "look_around",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Enquanto nós dois mantínhamos nossos olhos para frente, ele saiu de trás da árvore e começou a ficar de quatro e começou a correr em nossa direção. Nesse ponto partimos. Nunca acreditei em nada relacionado a monstros, ou mesmo demoníaco, pois não sou religioso, mas o que vimos simplesmente não parecia humano.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, backing away in panic with pounding heart, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "forest_night",
+        "camera_action": "panic_run",
+        "lighting_mood": "cold_moonlight",
+        "entity": "glowing_eyes"
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Ele então me disse que na frente do caminhão, em fila, estavam as 10 a 15 pessoas que estavam correndo, paradas, com uma garota de cerca de 60 centímetros na frente do caminhão, que parecia estar se contorcendo/gemendo. Ele me disse que foi embora depois disso. Eu entendo perfeitamente se você acha que estou mentindo, ou talvez você acredite em mim, mas apenas pense que foi alguém brincando conosco. Está tudo bem e, para ser honesto, é o que eu disse a mim mesmo para acreditar até agora. Mesmo que seja divertido para você acreditar, isso significa algo para mim. E você... o que teria feito no meu lugar naquela hora?",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, lingering haunting aftermath under flickering streetlamp light, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "environment_type": "empty_road",
+        "camera_action": "walk_forward",
+        "lighting_mood": "sodium_amber",
+        "entity": "glowing_eyes"
+      }
+    }
+  ],
+  "youtube_title": "HISTÓRIA REAL Avistamento paranormal/skinwalker.",
+  "caption_text": "HISTÓRIA REAL Avistamento paranormal/skinwalker.\n\nO que você faria nessa situação? Comente! 🕯️👇 (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "",
+  "horror_theme": "skinwalker"
+}

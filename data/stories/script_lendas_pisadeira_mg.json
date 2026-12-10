@@ -1,0 +1,74 @@
+{
+  "story_id": "lenda_pisadeira_mg",
+  "subreddit": "LENDA BRASILEIRA • A PISADEIRA",
+  "author": "Interior de Minas Gerais",
+  "upvotes_display": "5.4k",
+  "comments_display": "812",
+  "hook_title_pt": "Acordou às 3 da manhã sem conseguir se mexer? Cuidado com a Pisadeira!",
+  "protagonist_lego": "terrified sleeper in rustic Brazilian countryside bedroom",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Os mais velhos do interior sempre avisavam: nunca vá dormir de barriga cheia olhando para o teto, porque alguém fica escutando lá de cima das telhas.",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "pisadeira_01_roof"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Às três da manhã em ponto, abri os olhos no escuro do quarto. Eu estava cem por cento acordado, mas nenhum músculo do meu corpo obedecia!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "pisadeira_02_paralyzed",
+        "clock_spin": true,
+        "time_label": "MADRUGADA  •  03:00"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Lá no forro de madeira do telhado, ouvi passos lentos estalando as tábuas... até ver dedos compridos e dois olhos amarelos espiando pela fresta!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "pisadeira_03_rafters",
+        "transition_in": "whip"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "No segundo seguinte, um peso gelado esmagou meu peito tirando todo o meu ar, enquanto aquela velha magra ria baixinho bem em cima de mim sem eu conseguir gritar!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "pisadeira_04_crush"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Reuni todas as minhas forças só para mexer a ponta de um dedo! Na mesma hora, a figura se desfez e fugiu pelo telhado como fumaça escura!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "pisadeira_05_smoke",
+        "transition_in": "whip"
+      }
+    },
+    {
+      "index": 6,
+      "narration": "A medicina chama de paralisia do sono, mas no Brasil ela tem nome há séculos. E você... já acordou travado na cama de madrugada?",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "pisadeira_06_aftermath"
+      }
+    }
+  ],
+  "youtube_title": "Acordou sem conseguir se mexer? A lenda da Pisadeira! 😨🕯️",
+  "caption_text": "Você já acordou às 3h da manhã 100% consciente, mas sem conseguir mexer um músculo nem gritar? 😨🕯️ Conhecia a lenda brasileira da Pisadeira? Comente! 👇 (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#lendasbrasileiras",
+    "#pisadeira",
+    "#paralisiadosono",
+    "#historiasdeterror",
+    "#folclorebrasileiro",
+    "#animacao",
+    "#shorts"
+  ]
+}

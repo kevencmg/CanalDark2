@@ -1,0 +1,76 @@
+{
+  "story_id": "skinwalker_cachorro_varanda",
+  "subreddit": "RELATO REAL • SKINWALKER",
+  "author": "Sítio na Serra",
+  "upvotes_display": "8.4k",
+  "comments_display": "1.1k",
+  "hook_title_pt": "Meu cachorro chorava pedindo pra entrar... até eu ver ele tremendo atrás de mim!",
+  "protagonist_lego": "man with german shepherd dog at isolated cabin porch with pickup truck",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Moro sozinho num sítio cercado por mata fechada, só com minha caminhonete na entrada e meu pastor-alemão, o Thor, que costuma vigiar a varanda à noite.",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "sw_dog_01_ranch_evening"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Às três e doze da madrugada, acordei com unhas arranhando a porta da frente e o choro idêntico ao do Thor, implorando desesperado para eu abrir.",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "sw_dog_02_door_scratching",
+        "clock_spin": true,
+        "time_label": "MADRUGADA  •  03:12"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Desci sonolento e já ia girar a chave, quando senti um focinho gelado na minha perna: o verdadeiro Thor estava encolhido atrás de mim, tremendo de pavor!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "sw_dog_03_real_dog_behind",
+        "transition_in": "whip"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Olhei pela fresta da cortina e meu coração parou: uma criatura pálida de mais de dois metros estava curvada na varanda, imitando o latido do meu cão com voz humana!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "sw_dog_04_window_mimic"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Apaguei tudo e recuei segurando o Thor, enquanto o Skinwalker caminhava torto em duas patas lá fora, passando rente à minha caminhonete e espiando os vidros!",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "sw_dog_05_prowl_by_truck",
+        "transition_in": "whip"
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Ao amanhecer, achei marcas fundas de garras na madeira da porta e pegadas enormes perto da picape. Se seu cão chorasse lá fora às três da manhã... você abriria sem olhar?",
+      "lego_prompt": "",
+      "shot_config": {
+        "shot": "sw_dog_06_dawn_tracks",
+        "clock_spin": true,
+        "time_label": "AO AMANHECER  •  06:20"
+      }
+    }
+  ],
+  "youtube_title": "O Skinwalker imitou meu cachorro na porta às 3h! 🐕😨",
+  "caption_text": "Ouvi meu cachorro chorando e arranhando a porta da varanda às 3h da manhã... mas quando olhei para trás, o verdadeiro Thor estava tremendo ao meu lado! 🐕😨 Você teria aberto a porta? Comente! 👇 (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#skinwalker",
+    "#historiasdeterror",
+    "#terrordoreddit",
+    "#medo",
+    "#sobrenatural",
+    "#animacao",
+    "#shorts"
+  ]
+}

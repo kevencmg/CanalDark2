@@ -1,0 +1,72 @@
+{
+  "story_id": "serie_zumbi_zona_morta_pt04",
+  "subreddit": "DIÁRIO DA ZONA MORTA • PARTE 4",
+  "author": "Dia 02",
+  "upvotes_display": "Pt.4",
+  "comments_display": "Dia 2",
+  "hook_title_pt": "Parte 4 • Três sobreviventes cercados numa farmácia em chamas!",
+  "protagonist_lego": "a gritty survivor yellow LEGO minifigure with messy dark hair, stubble, an olive-green tactical LEGO jacket, and a brown plastic LEGO backpack",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Com a rua inteira tomada pelo fogo e pelos infectados correndo pro barulho, eu gritei pra mulher: 'Ou a gente foge junto agora, ou ninguém sai daqui!'",
+      "lego_prompt": "a gritty survivor yellow LEGO minifigure with messy dark hair, stubble, an olive-green tactical LEGO jacket, and a brown plastic LEGO backpack, tense alliance inside a smoky LEGO pharmacy as the male survivor in olive jacket helps the woman in yellow raincoat lift a metal grate, Post-apocalyptic cinematic 3D LEGO brickfilm scene, weathered glossy ABS plastic LEGO bricks, abandoned ruined city and survival gear built entirely out of LEGO pieces, dramatic moody rim lighting and atmospheric dust particles, shallow depth of field macro tilt-shift photography, The LEGO Movie 3D render quality, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "shot": "apoc_z19_pharmacy_fire_alliance"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Ela abaixou o sinalizador e apontou pro alçapão de manutenção nos fundos que ligava na galeria pluvial até a estação do metrô.",
+      "lego_prompt": "a gritty survivor yellow LEGO minifigure with messy dark hair, stubble, an olive-green tactical LEGO jacket, and a brown plastic LEGO backpack, climbing down a rusty LEGO ladder through a floor hatch into a dark brick-built maintenance tunnel, Post-apocalyptic cinematic 3D LEGO brickfilm scene, weathered glossy ABS plastic LEGO bricks, abandoned ruined city and survival gear built entirely out of LEGO pieces, dramatic moody rim lighting and atmospheric dust particles, shallow depth of field macro tilt-shift photography, The LEGO Movie 3D render quality, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "shot": "apoc_z20_hatch_ladder_descent"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Descemos pro túnel do metrô e trancamos a escotilha de ferro bem na hora em que ouvimos a vitrine da farmácia estilhaçar lá em cima!",
+      "lego_prompt": "a gritty survivor yellow LEGO minifigure with messy dark hair, stubble, an olive-green tactical LEGO jacket, and a brown plastic LEGO backpack, locking an overhead metal LEGO hatch from inside a dark brick subway tunnel as dust falls from above, Post-apocalyptic cinematic 3D LEGO brickfilm scene, weathered glossy ABS plastic LEGO bricks, abandoned ruined city and survival gear built entirely out of LEGO pieces, dramatic moody rim lighting and atmospheric dust particles, shallow depth of field macro tilt-shift photography, The LEGO Movie 3D render quality, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "shot": "apoc_z21_subway_hatch_lock"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Ela se apresentou como Helena e disse que tinha o mapa das linhas subterrâneas direto até o quarteirão do Hospital Central.",
+      "lego_prompt": "a gritty survivor yellow LEGO minifigure with messy dark hair, stubble, an olive-green tactical LEGO jacket, and a brown plastic LEGO backpack, huddling around a small glowing lantern on LEGO subway tracks studying a printed LEGO map tile together, Post-apocalyptic cinematic 3D LEGO brickfilm scene, weathered glossy ABS plastic LEGO bricks, abandoned ruined city and survival gear built entirely out of LEGO pieces, dramatic moody rim lighting and atmospheric dust particles, shallow depth of field macro tilt-shift photography, The LEGO Movie 3D render quality, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "shot": "apoc_z22_helena_subway_map"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "Caminhamos pelos trilhos por uma hora, até a lanterna iluminar uma barricada militar abandonada cheia de caixas lacradas... e nenhum soldado.",
+      "lego_prompt": "a gritty survivor yellow LEGO minifigure with messy dark hair, stubble, an olive-green tactical LEGO jacket, and a brown plastic LEGO backpack, eerie abandoned military LEGO barricade across dark subway tracks with green LEGO supply crates and hazard stripes, Post-apocalyptic cinematic 3D LEGO brickfilm scene, weathered glossy ABS plastic LEGO bricks, abandoned ruined city and survival gear built entirely out of LEGO pieces, dramatic moody rim lighting and atmospheric dust particles, shallow depth of field macro tilt-shift photography, The LEGO Movie 3D render quality, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "shot": "apoc_z23_abandoned_military_barricade"
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Quando abrimos a primeira caixa, descobrimos por que o exército fugiu daquele túnel! Segue agora pra ver a Parte 5!",
+      "lego_prompt": "a gritty survivor yellow LEGO minifigure with messy dark hair, stubble, an olive-green tactical LEGO jacket, and a brown plastic LEGO backpack, shocked faces lit by cold green glow coming from inside an opened military LEGO crate in the dark subway tunnel, Post-apocalyptic cinematic 3D LEGO brickfilm scene, weathered glossy ABS plastic LEGO bricks, abandoned ruined city and survival gear built entirely out of LEGO pieces, dramatic moody rim lighting and atmospheric dust particles, shallow depth of field macro tilt-shift photography, The LEGO Movie 3D render quality, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "shot": "apoc_z24_military_crate_cliff"
+      }
+    }
+  ],
+  "youtube_title": "DIÁRIO DA ZONA MORTA - Parte 4 🧱☢️",
+  "caption_text": "Parte 4 • Três sobreviventes cercados numa farmácia em chamas!\n\n📺 Série: DIÁRIO DA ZONA MORTA (Parte 4)\nO que você faria no Dia 2? Segue @SobreviventeEmBlocos pra não perder a Parte 5! 👇",
+  "hashtags": [
+    "#apocalipse",
+    "#sobrevivencia",
+    "#miniserie",
+    "#apocalipsezumbi",
+    "#lego",
+    "#historia",
+    "#shorts",
+    "#parte4"
+  ],
+  "protagonist_gender": ""
+}

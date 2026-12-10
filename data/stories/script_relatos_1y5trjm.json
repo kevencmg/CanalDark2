@@ -1,0 +1,77 @@
+{
+  "story_id": "1y5trjm",
+  "subreddit": "confession",
+  "author": "Master___debator",
+  "upvotes_display": "773",
+  "comments_display": "120",
+  "hook_title_pt": "Ativei dois celulares com meu salário para fingir clientes e salvar meu emprego!",
+  "protagonist_lego": "real estate assistant at office desk with two phones",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Há alguns anos eu era assistente imobiliário e ganhava dois mil fixos por mês só para atender clientes no telefone. Na época, essa era minha única fonte de renda.",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "office_desk",
+        "action_beat": "alone_routine",
+        "camera_mode": "wide_pan"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Até que meu chefe me chamou e avisou que os negócios estavam caindo e que meu contrato acabaria em poucos meses se não entrassem novos compradores.",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "office_desk",
+        "action_beat": "heated_confrontation",
+        "camera_mode": "medium_two"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "No desespero, usei parte do meu salário para abrir duas linhas novas de celular e passei a ligar para mim mesmo, fingindo ser uma indicação e um comprador interessado!",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "living_room_couch",
+        "action_beat": "dual_phones_scheme",
+        "camera_mode": "push_in",
+        "prop_main": "dual_phones",
+        "overlay_cue": "chat_bubbles"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Por incrível que pareça, o plano funcionou por mais oito meses inteiros! Mantive meu salário caindo na conta enquanto enrolava as negociações pelo telefone.",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "office_desk",
+        "action_beat": "phone_dilemma",
+        "camera_mode": "medium_two",
+        "prop_main": "phone",
+        "overlay_cue": "invoice_call",
+        "clock_spin": true,
+        "time_label": "8 MESES DEPOIS"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "No fim, fiz os falsos compradores desistirem da compra, mas pelo menos consegui sobreviver àquela fase difícil. E aí, o que vocês fariam no meu lugar?",
+      "lego_prompt": "",
+      "shot_config": {
+        "env_id": "street_night_bus",
+        "action_beat": "audience_judgment_ending",
+        "camera_mode": "wide_pan"
+      }
+    }
+  ],
+  "youtube_title": "Ativei 2 celulares pra fingir clientes e manter o emprego! 📱🎬",
+  "caption_text": "Usei parte do meu salário para ativar dois celulares e fingir que eram clientes ativos só para manter meu emprego por mais 8 meses! 📱💼 Genial ou errado? Comente! 👇 (@HistorinhasReddit)",
+  "hashtags": [
+    "#historiasdoreddit",
+    "#relatos",
+    "#confissoes",
+    "#animacao",
+    "#shorts",
+    "#tiktokbrasil"
+  ]
+}
