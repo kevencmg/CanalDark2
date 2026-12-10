@@ -1,0 +1,106 @@
+{
+  "story_id": "retry_offline_01",
+  "subreddit": "nosleep",
+  "author": "u/teste",
+  "upvotes_display": "500",
+  "comments_display": "120",
+  "hook_title_pt": "Something tapped on my window at night.",
+  "protagonist_lego": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "I was alone in my bedroom at night when something tapped on the glass window outside.",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, standing alone in a dimly lit LEGO room at night with eerie long shadows, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise",
+        "environment_type": "living_room",
+        "location_context": "living_room",
+        "character_outfit": "casual_home",
+        "camera_action": "walk_forward",
+        "camera_shot": "medium_character",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "medium_character",
+        "focus_prop": "sofa",
+        "required_props": [
+          "sofa"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "male_casual",
+            "role": "protagonist",
+            "anim": "idle_nervous",
+            "outfit": "casual_home",
+            "hair": "short",
+            "has_backpack": false,
+            "has_flashlight": false
+          }
+        ],
+        "storyboard_source": "offline_fallback",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 2,
+      "narration": "E você... o que teria feito se visse isso?",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, standing alone in a dimly lit LEGO room at night with eerie long shadows, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise",
+        "environment_type": "home_hallway",
+        "location_context": "home_hallway",
+        "character_outfit": "casual_home",
+        "camera_action": "look_around",
+        "camera_shot": "over_shoulder",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "over_shoulder",
+        "focus_prop": "bed",
+        "required_props": [
+          "bed"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "male_casual",
+            "role": "protagonist",
+            "anim": "look_back",
+            "outfit": "casual_home",
+            "hair": "short",
+            "has_backpack": false,
+            "has_flashlight": false
+          }
+        ],
+        "storyboard_source": "offline_fallback",
+        "has_flashlight": false
+      }
+    }
+  ],
+  "youtube_title": "Something tapped on my window at night.",
+  "caption_text": "Something tapped on my window at night.\n\nO que você faria nessa situação? Comente! (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "assombracao",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "casual_home",
+    "character_type": "male_casual"
+  }
+}

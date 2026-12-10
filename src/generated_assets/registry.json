@@ -58,6 +58,28 @@
       "source_mode": "procedural",
       "vertex_count": 144,
       "parts_count": 2
+    },
+    "reception_desk": {
+      "asset_id": "reception_desk",
+      "kind": "prop",
+      "module_path": "reception_desk.py",
+      "description": "A commercial reception counter desk made of dark laminated wood and steel trim, measuring 2.4 meters long and 1.1 meters tall, featuring an upper counter surface and lower work ledge.",
+      "fallback_native": "kitchen_counter",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 1404,
+      "parts_count": 1
+    },
+    "garage_roller_door": {
+      "asset_id": "garage_roller_door",
+      "kind": "prop",
+      "module_path": "garage_roller_door.py",
+      "description": "A heavy industrial corrugated metal rolling shutter door for underground parking, 3.5 meters wide and 2.5 meters tall, with grey rusted finish and overhead housing unit.",
+      "fallback_native": "door_with_handle",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 2448,
+      "parts_count": 2
     }
   }
 }

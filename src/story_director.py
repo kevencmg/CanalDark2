@@ -5870,14 +5870,14 @@ def plan_visual_storyboard_with_gemini(
 ) -> list[dict] | None:
     """Diretor Visual via Gemini: planeja progressão espacial, planos de câmera, props ativos e animações variadas."""
     import json
+    import src.config as _cfg
     from src.asset_registry import NATIVE_ENTITY_SET, NATIVE_PROP_SET, AssetRegistry
-    from src.config import GEMINI_API_KEY, GEMINI_MODEL
+    from src.gemini_client import _call_gemini_with_retry
 
-    if not GEMINI_API_KEY or not scenes:
+    if not _cfg.GEMINI_API_KEY or not scenes:
         return None
 
     try:
-        from google import genai
         from google.genai import types
     except Exception:
         return None
@@ -5929,14 +5929,14 @@ def plan_visual_storyboard_with_gemini(
     )
 
     try:
-        client = genai.Client(api_key=GEMINI_API_KEY)
-        resp = client.models.generate_content(
-            model=GEMINI_MODEL,
+        resp = _call_gemini_with_retry(
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
                 temperature=0.45,
             ),
+            model=_cfg.GEMINI_MODEL,
+            api_key=_cfg.GEMINI_API_KEY,
         )
         parsed = json.loads(resp.text or "{}")
         items = parsed.get("storyboard")

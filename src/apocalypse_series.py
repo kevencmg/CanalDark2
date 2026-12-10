@@ -481,10 +481,10 @@ def _init_or_load_series(apocalypse_type: str, planned_parts: int = 8) -> Series
 
 def _generate_continuation_with_gemini(state: SeriesState, next_part: int) -> dict:
     """Gera automaticamente novos episódios (ex: Partes 2..12+) mantendo continuidade total da série!"""
-    from google import genai
     from google.genai import types
+    import src.config as _cfg
+    from src.gemini_client import _call_gemini_with_retry
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
     is_finale = next_part == state.planned_parts
 
     history_text = "\n".join(
@@ -525,10 +525,11 @@ Retorne APENAS JSON válido:
   "cliffhanger": "Resumo de 1 frase do gancho final deixado para a Parte {next_part + 1}"
 }}
 """
-    resp = client.models.generate_content(
-        model=GEMINI_MODEL,
+    resp = _call_gemini_with_retry(
         contents=prompt,
         config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.75),
+        model=_cfg.GEMINI_MODEL,
+        api_key=_cfg.GEMINI_API_KEY,
     )
     return json.loads(resp.text)
 

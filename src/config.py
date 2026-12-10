@@ -65,7 +65,8 @@ CHANNEL_HANDLE = os.getenv("CHANNEL_HANDLE", "@HistorinhasReddit")
 
 # Chave opcional Gemini Free Tier para adaptação automática com IA
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
+GEMINI_FALLBACK_MODELS: list[str] = ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
 
 # Subreddits recomendados para histórias curtas e envolventes
 DEFAULT_SUBREDDITS_BR = [

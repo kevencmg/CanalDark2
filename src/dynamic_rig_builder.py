@@ -313,10 +313,10 @@ def _detect_missing_assets_with_gemini_scenes(
     scenes: list[Any],
     registry: AssetRegistry,
 ) -> list[MissingAssetSpec]:
-    from google import genai
     from google.genai import types
+    import src.config as _cfg
+    from src.gemini_client import _call_gemini_with_retry
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
     existing_props = sorted(NATIVE_PROP_SET | set(registry.list_generated_assets("prop").keys()))
     existing_entities = sorted(NATIVE_ENTITY_SET | set(registry.list_generated_assets("entity").keys()))
     scene_lines = "\n".join(
@@ -334,13 +334,14 @@ def _detect_missing_assets_with_gemini_scenes(
         '"label_pt": "Nome PT", "description": "Visual description in English (meters, colors, parts)", '
         '"fallback_native": "closest_existing_id", "scene_indices": [1]}]}'
     )
-    resp = client.models.generate_content(
-        model=GEMINI_MODEL,
+    resp = _call_gemini_with_retry(
         contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
             temperature=0.2,
         ),
+        model=_cfg.GEMINI_MODEL,
+        api_key=_cfg.GEMINI_API_KEY,
     )
     data = json.loads(resp.text or "{}")
     out: list[MissingAssetSpec] = []
@@ -483,11 +484,11 @@ def _generate_code_with_gemini(
     previous_error: str = "",
     previous_code: str = "",
 ) -> str:
-    from google import genai
     from google.genai import types
+    import src.config as _cfg
+    from src.gemini_client import _call_gemini_with_retry
 
     prop_ref, ent_ref = _extract_factory_references()
-    client = genai.Client(api_key=GEMINI_API_KEY)
 
     sys_inst = (
         "Você é um Engenheiro de Gráficos 3D Python (ModernGL + NumPy).\n"
@@ -520,13 +521,14 @@ def _generate_code_with_gemini(
         f"{retry_block}"
     )
 
-    resp = client.models.generate_content(
-        model=GEMINI_MODEL,
+    resp = _call_gemini_with_retry(
         contents=prompt,
         config=types.GenerateContentConfig(
             system_instruction=sys_inst,
             temperature=0.25,
         ),
+        model=_cfg.GEMINI_MODEL,
+        api_key=_cfg.GEMINI_API_KEY,
     )
     return _strip_code_fences(resp.text or "")
 

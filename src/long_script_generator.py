@@ -480,14 +480,15 @@ Retorne APENAS este JSON:
 }}
 """
 
-    response = client.models.generate_content(
-        model=GEMINI_MODEL,
+    response = _call_gemini_with_retry(
         contents=prompt,
         config=types.GenerateContentConfig(
             system_instruction=system_instruction,
             response_mime_type="application/json",
             temperature=0.75,
         ),
+        model=_cfg.GEMINI_MODEL,
+        api_key=_cfg.GEMINI_API_KEY,
     )
     parsed = json.loads(response.text)
     raw_chapters = parsed.get("chapters", [])
@@ -763,7 +764,9 @@ def _maybe_enrich_visual_prompts_with_gemini(
         from google import genai
         from google.genai import types
 
-        client = genai.Client(api_key=GEMINI_API_KEY)
+        import src.config as _cfg
+        from src.gemini_client import _call_gemini_with_retry
+
         batch_size = 30
         for start in range(0, len(scenes), batch_size):
             batch = scenes[start : start + batch_size]
@@ -775,13 +778,14 @@ def _maybe_enrich_visual_prompts_with_gemini(
                 f"Input JSON:\n{json.dumps(payload, ensure_ascii=False)}\n"
                 'Return ONLY a JSON object: {"items": [{"scene_id": 1, "scene_desc": "..."}]}'
             )
-            resp = client.models.generate_content(
-                model=GEMINI_MODEL,
+            resp = _call_gemini_with_retry(
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
                     temperature=0.6,
                 ),
+                model=_cfg.GEMINI_MODEL,
+                api_key=_cfg.GEMINI_API_KEY,
             )
             parsed = json.loads(resp.text)
             by_id = {int(it["scene_id"]): str(it["scene_desc"]).strip() for it in parsed.get("items", []) if it.get("scene_desc")}

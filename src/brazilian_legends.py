@@ -227,11 +227,11 @@ def _mark_legend_seen(legend_id: str) -> None:
 
 
 def _generate_legend_with_gemini(topic: str) -> AdaptedScript:
-    from google import genai
     from google.genai import types
+    import src.config as _cfg
+    from src.gemini_client import _call_gemini_with_retry
 
     profile = get_channel("lendas")
-    client = genai.Client(api_key=GEMINI_API_KEY)
     prompt = f"""
 Crie um roteiro curto viral de terror/mistério sobre a seguinte Lenda Brasileira / Lenda Urbana do Brasil:
 Tema: {topic}
@@ -254,10 +254,11 @@ Retorne APENAS JSON válido no formato:
 }}
 Crie exatamente 6 cenas em "scenes", totalizando cerca de 150 a 180 palavras.
 """
-    resp = client.models.generate_content(
-        model=GEMINI_MODEL,
+    resp = _call_gemini_with_retry(
         contents=prompt,
         config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0.75),
+        model=_cfg.GEMINI_MODEL,
+        api_key=_cfg.GEMINI_API_KEY,
     )
     parsed = json.loads(resp.text)
     slug = "lenda_" + re.sub(r"[^a-z0-9]+", "_", topic.lower()).strip("_")[:24]

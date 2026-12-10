@@ -634,18 +634,28 @@ def _free_translate_to_pt(text: str) -> str:
     return _sanitize_narration_text(_polish_pt_br_idioms(joined))
 
 
-def _ensure_pt_br(text: str, force_translate: bool = False) -> str:
-    """Garante 100% que o texto final está em Português do Brasil."""
+def _ensure_pt_br(text: str, force_translate: bool = False, allow_fallback: bool = True) -> str:
+    """Garante 100% que o texto final está em Português do Brasil sem lançar Traceback offline."""
     out = text.strip()
     if not out:
         return out
     if force_translate or _is_mostly_english(out):
-        out = _free_translate_to_pt(out)
+        try:
+            out = _free_translate_to_pt(out)
+        except Exception as exc:
+            if not allow_fallback:
+                raise
+            print(f"[Aviso] Tradutor online falhou ({exc}); mantendo texto sanitizado local.")
     if _is_mostly_english(out):
-        # Segunda tentativa forçando frases menores
-        smaller = [_translate_chunk_pt_br(s) for s in _split_for_translation(out, max_chars=220)]
-        out = " ".join(smaller).strip()
+        try:
+            smaller = [_translate_chunk_pt_br(s) for s in _split_for_translation(out, max_chars=220)]
+            out = " ".join(smaller).strip()
+        except Exception:
+            pass
     if _is_mostly_english(out):
+        if allow_fallback:
+            print("[Aviso] Tradutores online indisponíveis; mantendo texto sanitizado sem interromper o pipeline.")
+            return _sanitize_narration_text(out)
         raise RuntimeError(
             "Falha ao traduzir história para PT-BR (todos os provedores indisponíveis no momento)."
         )
@@ -654,13 +664,13 @@ def _ensure_pt_br(text: str, force_translate: bool = False) -> str:
 
 def _adapt_with_gemini(story: RedditStory, channel_key: str = "relatos") -> AdaptedScript:
     """Etapa 2 via LLM: reconta a história do zero em PT-BR falado a partir dos fatos extraídos."""
-    from google import genai
     from google.genai import types
+    import src.config as _cfg
+    from src.gemini_client import _call_gemini_with_retry
     from src.story_director import SCENE_TEMPLATES, select_scene_template
 
     profile = get_channel(channel_key)
     facts = extract_story_facts(story)
-    client = genai.Client(api_key=GEMINI_API_KEY)
     valid_templates = ", ".join(sorted(SCENE_TEMPLATES.keys()))
 
     if channel_key == "terror":
@@ -724,14 +734,15 @@ Regras obrigatórias do JSON de saída:
 Crie entre 9 e 12 cenas curtas (4 a 6s cada). Nunca repita o gancho literal nem use listas com marcadores.
 """
 
-    response = client.models.generate_content(
-        model=GEMINI_MODEL,
+    response = _call_gemini_with_retry(
         contents=prompt,
         config=types.GenerateContentConfig(
             system_instruction=system_instruction,
             response_mime_type="application/json",
             temperature=0.75,
         ),
+        model=_cfg.GEMINI_MODEL,
+        api_key=_cfg.GEMINI_API_KEY,
     )
 
     parsed = json.loads(response.text)
@@ -1337,11 +1348,14 @@ def adapt_story(
     theme_override: str = "",
 ) -> AdaptedScript:
     """Adapta um post do Reddit para o canal escolhido ('relatos' ou 'terror'), sempre 100% em PT-BR."""
-    if GEMINI_API_KEY:
+    import src.config as _cfg
+
+    active_key = (_cfg.GEMINI_API_KEY or GEMINI_API_KEY).strip()
+    if active_key:
         try:
             script = _adapt_with_gemini(story, channel_key=channel_key)
         except Exception as exc:
-            print(f"[Aviso] Erro no Gemini ({exc}). Usando adaptador local gratuito PT-BR...")
+            print(f"[Aviso] Erro no Gemini após retries/fallback ({exc}). Usando adaptador local gratuito PT-BR...")
             script = _adapt_without_api_key(story, channel_key=channel_key)
     else:
         script = _adapt_without_api_key(story, channel_key=channel_key)
