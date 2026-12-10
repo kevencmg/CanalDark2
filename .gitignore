@@ -6,3 +6,4 @@ credentials/*.json
 output/
 data/stories/*.mp3
 data/stories/*.png
+.env.example
