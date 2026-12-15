@@ -503,6 +503,143 @@ def test_horror_beat_refinements() -> None:
     print("[7/7 OK] Refinamentos de door_state, props, falsos positivos, PT-BR, fachada e _TENSE_BEATS validados.")
 
 
+def test_long_draft_tts_display_and_manifest_regressions() -> None:
+    import tempfile
+    from pathlib import Path
+    import src.flat25d_animator as fa
+    import src.long_script_generator as lsg
+    import src.tts_generator as tg
+
+    # 1) _generate_long_draft_with_gemini sem NameError com _call_gemini_with_retry mockado
+    def _chap_text(n: int, words_count: int) -> str:
+        base = (
+            f"No capítulo {n} eu escutei passos lentos no corredor escuro da casa antiga "
+            "e segurei a lanterna tremendo enquanto a chuva batia forte na janela fechada."
+        )
+        toks = base.split()
+        out = []
+        while len(out) < words_count:
+            out.extend(toks)
+        return " ".join(out[:words_count]) + "."
+
+    fake_long_json = {
+        "title": "A Casa na Mata Fechada",
+        "youtube_title": "A Casa na Mata Fechada",
+        "caption_text": "O que você faria? Comente!",
+        "chapters": [
+            {"chapter_index": 0, "title": "Cold Open", "narration_text": _chap_text(0, 110)},
+            {"chapter_index": 1, "title": "Ato I", "narration_text": _chap_text(1, 360)},
+            {"chapter_index": 2, "title": "Ato II", "narration_text": _chap_text(2, 560)},
+            {"chapter_index": 3, "title": "Ato III", "narration_text": _chap_text(3, 410)},
+            {"chapter_index": 4, "title": "CTA", "narration_text": _chap_text(4, 75)},
+        ],
+    }
+
+    with (
+        patch.object(cfg, "GEMINI_API_KEY", "fake_key"),
+        patch("src.gemini_client._call_gemini_with_retry", return_value=SimpleNamespace(text=json.dumps(fake_long_json))) as mock_long,
+    ):
+        draft = lsg._generate_long_draft_with_gemini(stories=None, topic="casa na mata", channel_key="terror")
+        assert mock_long.call_count == 1
+        assert len(draft.chapters) == 5
+        assert draft.title == "A Casa na Mata Fechada"
+
+    # 2) TTS display normalization: grafia correta + fusão de 'skin'+'uólkers' + pontuação com contagem divergente
+    original_txt = "Vi um skinwalker, dois skinwalkers, um wendigo e um poltergeist na mata!"
+    raw_timings = [
+        tg.WordTiming("Vi", 0.0, 0.2),
+        tg.WordTiming("um", 0.2, 0.35),
+        tg.WordTiming("skin-uólker", 0.35, 0.8),
+        tg.WordTiming("dois", 0.85, 1.05),
+        tg.WordTiming("skin", 1.05, 1.3),
+        tg.WordTiming("uólkers", 1.3, 1.6),
+        tg.WordTiming("um", 1.65, 1.8),
+        tg.WordTiming("uêndigo", 1.8, 2.2),
+        tg.WordTiming("e", 2.2, 2.3),
+        tg.WordTiming("um", 2.3, 2.45),
+        tg.WordTiming("pôltergaist", 2.45, 2.9),
+        tg.WordTiming("na", 2.9, 3.05),
+        tg.WordTiming("mata", 3.05, 3.4),
+    ]
+    # Note: raw_timings tem 13 tokens enquanto original_txt tem 12 tokens ('skin' + 'uólkers' separados!)
+    # Além disso, testar divergência extra com palavra extra inserida no audio ('ali')
+    raw_timings_divergent = raw_timings[:-1] + [
+        tg.WordTiming("ali", 3.05, 3.2),
+        tg.WordTiming("mata", 3.2, 3.5),
+    ]
+    restored = tg._attach_punctuation_to_words(original_txt, raw_timings_divergent)
+    joined_words = " ".join(w.word for w in restored)
+    assert "skinwalker," in joined_words, f"Pontuação em skinwalker perdida: {joined_words!r}"
+    assert "skinwalkers," in joined_words, f"Fusão/pontuação de skinwalkers falhou: {joined_words!r}"
+    assert "wendigo" in joined_words and "poltergeist" in joined_words, joined_words
+    assert "mata!" in joined_words, f"Pontuação final com contagem divergente perdida: {joined_words!r}"
+    # Verifica timestamps preservados no par fundido ('skin' + 'uólkers')
+    sw_plural = next(w for w in restored if w.word.startswith("skinwalkers"))
+    assert sw_plural.start_sec == 1.05 and sw_plural.end_sec == 1.6, sw_plural
+
+    with tempfile.TemporaryDirectory() as tmp_d:
+        ass_file = Path(tmp_d) / "test.ass"
+        tg._build_ass_subtitles(restored, ass_file)
+        ass_txt = ass_file.read_text(encoding="utf-8-sig")
+        for forbidden in ("UÓLKER", "UÊNDIGO", "PÔLTERGAIST"):
+            assert forbidden not in ass_txt, f"Vazamento fonético '{forbidden}' no .ass:\n{ass_txt}"
+        for expected in ("SKINWALKER", "SKINWALKERS", "WENDIGO", "POLTERGEIST"):
+            assert expected in ass_txt, f"Termo esperado '{expected}' ausente no .ass:\n{ass_txt}"
+
+        # 4) Salvamento de directives_25d.json
+        sample_dirs = sd._plan_horror_directives(_build_forest_creature_script(), "terror")
+        manifest_path = fa.save_directives_25d_manifest(
+            sample_dirs,
+            Path(tmp_d),
+            story_id="test_manifest_01",
+            channel_key="terror",
+        )
+        assert manifest_path.exists()
+        loaded = json.loads(manifest_path.read_text(encoding="utf-8"))
+        assert loaded["story_id"] == "test_manifest_01"
+        assert loaded["channel_key"] == "terror"
+        assert len(loaded["directives"]) == 5
+        assert loaded["directives"][2]["action_beat"] == "monster_or_stalker_reveal"
+
+    # 3) Paridade determinística do Diretor 2.5D Gemini: woods_basement nunca retorna door_state='open_dark'
+    assert hasattr(sd, "_EXPLICIT_LOCK_RE") and hasattr(sd, "_OPEN_OR_VEHICLE_ENVS")
+    parity_script = AdaptedScript(
+        story_id="test_gemini_parity_door",
+        subreddit="nosleep",
+        author="u/t",
+        upvotes_display="500",
+        comments_display="20",
+        hook_title_pt="Noite na mata",
+        protagonist_lego="explorer",
+        scenes=[
+            SceneSpec(1, "Ouvi um estalo estranho na mata escura.", ""),
+            SceneSpec(2, "Uma criatura alta e pálida apareceu atrás da árvore.", ""),
+            SceneSpec(3, "Corri desesperado pela trilha tentando fugir.", ""),
+        ],
+        youtube_title="Noite na mata",
+        caption_text="Comente!",
+        hashtags=["#terror"],
+    )
+    bad_door_payload = {
+        "directives": [
+            {"index": 1, "env_id": "woods_basement", "action_beat": "hear_strange_sound", "camera_mode": "wide_pan", "prop_main": "flashlight", "door_state": "open_dark", "overlay_cue": "", "extras": []},
+            {"index": 2, "env_id": "woods_basement", "action_beat": "monster_or_stalker_reveal", "camera_mode": "push_in", "prop_main": "flashlight", "door_state": "open_dark", "overlay_cue": "heartbeat", "extras": ["entity"]},
+            {"index": 3, "env_id": "woods_basement", "action_beat": "flee_escape", "camera_mode": "handheld_tense", "prop_main": "flashlight", "door_state": "open_dark", "overlay_cue": "", "extras": []},
+        ]
+    }
+    with (
+        patch.object(cfg, "GEMINI_API_KEY", "fake_key"),
+        patch("src.gemini_client._call_gemini_with_retry", return_value=SimpleNamespace(text=json.dumps(bad_door_payload))),
+    ):
+        parity_dirs = sd._plan_25d_directives_with_gemini(parity_script, channel_key="terror")
+        assert parity_dirs is not None
+        assert all(d.door_state == "closed" for d in parity_dirs), (
+            f"Paridade 2.5D falhou em woods_basement: {[d.door_state for d in parity_dirs]}"
+        )
+
+    print("[8/8 OK] Regressões long_script_generator, TTS display/pontuação, paridade Gemini 2.5D e directives_25d.json validadas.")
+
+
 def main() -> None:
     test_default_style_is_flat25d()
     test_daily_quota_skips_retries()
@@ -511,6 +648,7 @@ def main() -> None:
     test_gemini_25d_planner_and_fallback()
     test_camping_forest_continuity_and_legacy_env()
     test_horror_beat_refinements()
+    test_long_draft_tts_display_and_manifest_regressions()
     print("\nALL_FLAT25D_DIRECTOR_TESTS_OK")
 
 

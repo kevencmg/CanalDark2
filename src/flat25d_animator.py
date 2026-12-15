@@ -12,8 +12,10 @@ Destaques desta arquitetura:
 
 from __future__ import annotations
 
+import json
 import math
 import subprocess
+from dataclasses import asdict
 from pathlib import Path
 import cairo
 import numpy as np
@@ -1986,6 +1988,24 @@ def _auto_enrich_shot_cfg(
     return cfg
 
 
+def save_directives_25d_manifest(
+    directives: list,
+    work_dir: Path,
+    story_id: str,
+    channel_key: str,
+) -> Path:
+    """Persiste as diretivas 2.5D geradas (`directives_25d.json`) na pasta do vídeo para auditoria."""
+    work_dir.mkdir(parents=True, exist_ok=True)
+    out_path = work_dir / "directives_25d.json"
+    payload = {
+        "story_id": story_id,
+        "channel_key": channel_key,
+        "directives": [asdict(d) for d in directives],
+    }
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    return out_path
+
+
 def render_flat25d_slideshow(
     script: AdaptedScript,
     scene_durations: list[float],
@@ -2005,6 +2025,12 @@ def render_flat25d_slideshow(
     all_shots = {**SHOT_DISPATCH, **EXTRA_SHOT_DISPATCH}
     story_cast = build_story_cast(script, channel_key)
     directives = plan_story_directives(script, channel_key)
+    save_directives_25d_manifest(
+        directives,
+        out_slideshow_mp4.parent,
+        story_id=script.story_id,
+        channel_key=channel_key,
+    )
 
     seed_val = sum(ord(c) * (i + 1) for i, c in enumerate(script.story_id or "42")) % 100_000
     rng = np.random.default_rng(seed_val)

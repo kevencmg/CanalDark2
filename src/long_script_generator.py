@@ -426,11 +426,11 @@ def _generate_long_draft_with_gemini(
     channel_key: str,
 ) -> LongDraftScript:
     """Usa Gemini API para gerar roteiro de terror longo (1.450–1.650 palavras) nos 5 capítulos obrigatórios."""
-    from google import genai
     from google.genai import types
+    import src.config as _cfg
+    from src.gemini_client import _call_gemini_with_retry
 
     profile = get_channel(channel_key)
-    client = genai.Client(api_key=GEMINI_API_KEY)
 
     source_context = ""
     if stories:

@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import difflib
 import inspect
 import json
 import re
 import subprocess
+import unicodedata
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Any
@@ -188,17 +190,149 @@ async def _synthesize_segment(
     return word_timings
 
 
+_DISPLAY_PHONETIC_MAP: dict[str, str] = {
+    "skin-uólkers": "skinwalkers",
+    "skin-uolkers": "skinwalkers",
+    "skin-uólker": "skinwalker",
+    "skin-uolker": "skinwalker",
+    "uêndigos": "wendigos",
+    "uendigos": "wendigos",
+    "uêndigo": "wendigo",
+    "uendigo": "wendigo",
+    "pôltergaists": "poltergeists",
+    "poltergaists": "poltergeists",
+    "pôltergaist": "poltergeist",
+    "poltergaist": "poltergeist",
+}
+_EDGE_PUNCT_RE = re.compile(r"^([^\wÀ-ÿ]*)(.*?)([^\wÀ-ÿ]*)$", re.UNICODE)
+_TRAILING_PUNCT_RE = re.compile(r"(?:\.\.\.|…|[.,!?;:]+)$")
+
+
+def _apply_case_like(src: str, target: str) -> str:
+    if src.isupper() and len(src) > 1:
+        return target.upper()
+    if src[:1].isupper():
+        return target[:1].upper() + target[1:]
+    return target
+
+
+def _normalize_display_token(word: str) -> str:
+    """Reverte termos fonéticos isolados (ex: 'skin-uólker', 'uêndigo', 'pôltergaist') preservando pontuação e caixa."""
+    m = _EDGE_PUNCT_RE.match(str(word or "").strip())
+    if not m:
+        return word
+    lead, core, trail = m.groups()
+    if not core:
+        return word
+    repl = _DISPLAY_PHONETIC_MAP.get(core.lower())
+    if not repl:
+        return word
+    return f"{lead}{_apply_case_like(core, repl)}{trail}"
+
+
+def _normalize_display_words(timings: list[WordTiming]) -> list[WordTiming]:
+    """Normaliza tokens vindos de WordBoundary (incluindo 'skin' + 'uólker(s)' separados) para grafia de legenda."""
+    if not timings:
+        return []
+    out: list[WordTiming] = []
+    i = 0
+    while i < len(timings):
+        cur = timings[i]
+        m_cur = _EDGE_PUNCT_RE.match(cur.word.strip())
+        cur_lead, cur_core, cur_trail = m_cur.groups() if m_cur else ("", cur.word, "")
+        if i + 1 < len(timings) and cur_core.lower() == "skin" and cur_trail in ("", "-"):
+            nxt = timings[i + 1]
+            m_nxt = _EDGE_PUNCT_RE.match(nxt.word.strip())
+            _, nxt_core, nxt_trail = m_nxt.groups() if m_nxt else ("", nxt.word, "")
+            nxt_low = nxt_core.lower()
+            if nxt_low in ("uólker", "uolker", "uólkers", "uolkers"):
+                repl = "skinwalkers" if nxt_low.endswith("s") else "skinwalker"
+                merged_word = f"{cur_lead}{_apply_case_like(cur_core, repl)}{nxt_trail}"
+                out.append(
+                    WordTiming(
+                        word=merged_word,
+                        start_sec=cur.start_sec,
+                        end_sec=max(cur.end_sec, nxt.end_sec),
+                    )
+                )
+                i += 2
+                continue
+        out.append(
+            WordTiming(
+                word=_normalize_display_token(cur.word),
+                start_sec=cur.start_sec,
+                end_sec=cur.end_sec,
+            )
+        )
+        i += 1
+    return out
+
+
+def _norm_align_key(token: str) -> str:
+    stripped = re.sub(r"[^\w]", "", token or "", flags=re.UNICODE).lower()
+    decomposed = unicodedata.normalize("NFKD", stripped)
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def _copy_trailing_punct(src_token: str, dst_word: str) -> str:
+    m = _TRAILING_PUNCT_RE.search(src_token or "")
+    if not m:
+        return dst_word
+    punct = m.group(0)
+    if _TRAILING_PUNCT_RE.search(dst_word or ""):
+        return dst_word
+    return f"{dst_word}{punct}"
+
+
 def _attach_punctuation_to_words(original_text: str, timings: list[WordTiming]) -> list[WordTiming]:
-    """Restaura pontuação colada nas palavras (ex: 'babaca?') para as legendas ficarem perfeitas."""
-    tokens = [t for t in original_text.split() if t]
+    """Normaliza grafia de exibição e restaura pontuação colada nas palavras usando alinhamento seguro."""
     if not timings:
         return timings
-    if len(tokens) == len(timings):
+    norm_timings = _normalize_display_words(timings)
+    tokens = [t for t in original_text.split() if t]
+    if not tokens:
+        return norm_timings
+    if len(tokens) == len(norm_timings):
         return [
-            WordTiming(word=tok, start_sec=wt.start_sec, end_sec=wt.end_sec)
-            for tok, wt in zip(tokens, timings)
+            WordTiming(
+                word=_normalize_display_token(tok),
+                start_sec=wt.start_sec,
+                end_sec=wt.end_sec,
+            )
+            for tok, wt in zip(tokens, norm_timings)
         ]
-    return timings
+
+    tok_keys = [_norm_align_key(_normalize_display_token(t)) for t in tokens]
+    wt_keys = [_norm_align_key(wt.word) for wt in norm_timings]
+    matcher = difflib.SequenceMatcher(None, tok_keys, wt_keys, autojunk=False)
+
+    aligned: list[WordTiming] = list(norm_timings)
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            for oi, tj in zip(range(i1, i2), range(j1, j2)):
+                wt = aligned[tj]
+                aligned[tj] = WordTiming(
+                    word=_normalize_display_token(tokens[oi]),
+                    start_sec=wt.start_sec,
+                    end_sec=wt.end_sec,
+                )
+        elif tag == "replace":
+            if (i2 - i1) == (j2 - j1):
+                for oi, tj in zip(range(i1, i2), range(j1, j2)):
+                    wt = aligned[tj]
+                    aligned[tj] = WordTiming(
+                        word=_copy_trailing_punct(tokens[oi], wt.word),
+                        start_sec=wt.start_sec,
+                        end_sec=wt.end_sec,
+                    )
+            elif j2 > j1 and i2 > i1:
+                wt_last = aligned[j2 - 1]
+                aligned[j2 - 1] = WordTiming(
+                    word=_copy_trailing_punct(tokens[i2 - 1], wt_last.word),
+                    start_sec=wt_last.start_sec,
+                    end_sec=wt_last.end_sec,
+                )
+    return aligned
 
 
 def _format_ass_time(seconds: float) -> str:

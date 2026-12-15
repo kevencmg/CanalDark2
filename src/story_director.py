@@ -956,6 +956,16 @@ _HOME_RETURN_LOCK_RE = re.compile(
     r"entramos\s+(?:em|na)\s+(?:casa|cabana))\b",
     re.IGNORECASE,
 )
+_EXPLICIT_LOCK_RE = re.compile(
+    r"\b(?:tranquei|trancar|trancando|trancamos|me\s+tranquei|fechei\s+a\s+(?:porta|janela)|"
+    r"escorei\s+a\s+porta|escorar\s+a\s+porta|travei\s+a\s+porta|passei\s+a\s+chave|"
+    r"corri\s+para\s+dentro|corri\s+(?:para|pro|at[ée])\s+(?:o\s+(?:meu\s+)?)?quarto|"
+    r"fugi\s+(?:para|pra)\s+(?:dentro|o\s+(?:meu\s+)?quarto))\b",
+    re.IGNORECASE,
+)
+_OPEN_OR_VEHICLE_ENVS: frozenset[str] = frozenset(
+    {"woods_basement", "street_night_bus", "car_driving_night", "car_road_night"}
+)
 _FACADE_BEATS: frozenset[str] = frozenset(
     {
         "approach_ring_bell",
@@ -1135,7 +1145,7 @@ def _detect_horror_beat(
     elif _rx(r"sentado no (?:meu )?sofá|quem é você|cara assustador|olhos enormes|olhos brilh", low):
         beat = "intruder_on_couch_reveal" if _rx(r"sofá|sala", low) else "monster_or_stalker_reveal"
         cue = "heartbeat"
-        door = "closed" if (beat == "monster_or_stalker_reveal" and env in ("woods_basement", "street_night_bus", "car_driving_night", "car_road_night")) else "open_dark"
+        door = "closed" if (beat == "monster_or_stalker_reveal" and env in _OPEN_OR_VEHICLE_ENVS) else "open_dark"
         if beat == "intruder_on_couch_reveal":
             env_force = "living_room_couch"
     elif f["n_kids"] and _rx(r"desculpe|gritou para|todos pararam|em coro", low):
@@ -1167,13 +1177,13 @@ def _detect_horror_beat(
         beat = "monster_or_stalker_reveal" if (_has_creature_presence(low) or _rx(r"algu[ée]m|homem|mulher|estranho|figura|vulto|rosto|sombra", low)) else "search_look"
     elif _has_creature_presence(low):
         beat, cue = "monster_or_stalker_reveal", "heartbeat"
-        door = "closed" if env in ("woods_basement", "street_night_bus", "car_driving_night", "car_road_night") else "open_dark"
+        door = "closed" if env in _OPEN_OR_VEHICLE_ENVS else "open_dark"
         if _rx(r"lanterna", low) or env == "woods_basement":
             prop = "flashlight"
     elif _rx(r"corri|saí correndo|fugi|correu|escap", low):
         has_door_exit_ctx = _rx(r"porta|saída|saí da casa|portão|entrada|casa|corredor|quarto|porão", low)
         beat = "flee_escape"
-        door = "open_dark" if (has_door_exit_ctx and env not in ("car_driving_night", "car_road_night", "woods_basement", "street_night_bus")) else "closed"
+        door = "open_dark" if (has_door_exit_ctx and env not in _OPEN_OR_VEHICLE_ENVS) else "closed"
         if _rx(r"lanterna", low) or env == "woods_basement":
             prop = "flashlight"
     elif _rx(r"luz(?:es)?\s+(?:come[çc]\w+\s+a\s+)?(?:pisc\w*|apag\w*|falh\w*)|l[âa]mpada\s+(?:pisc\w*|apag\w*|queim\w*)|energia\s+(?:caiu|acabou)|ficou\s+tudo\s+escuro", low):
@@ -1184,7 +1194,7 @@ def _detect_horror_beat(
         beat, prop = "investigate_darkness", "flashlight"
     elif _rx(r"ouvi|ouço|ouvia|barulho|batidas|batida|arranh|passos|chorando|choro|arrastar|rangendo|rangido|respira[çc][ãa]o|ofegante|fungando|sussurr\w*|assobio|assobiando|estalo|estalos", low):
         beat = "hear_strange_sound"
-        door = "closed" if env in ("woods_basement", "street_night_bus", "car_driving_night", "car_road_night") else "creaking"
+        door = "closed" if env in _OPEN_OR_VEHICLE_ENVS else "creaking"
         cue = "heartbeat" if _rx(r"respira[çc][ãa]o|ofegante|sussurr", low) else ""
     elif _rx(r"procurei|procurando|procurava|vasculhei|vasculhava|examinou|examinei|examinava|olhei em volta|olhando", low):
         beat = "search_look"
@@ -1216,7 +1226,7 @@ def _detect_horror_beat(
         else:
             beat = next(b for b in ("search_look", "hear_strange_sound", "alone_disturbed_reflection") if b != prev_beat)
             if beat == "hear_strange_sound":
-                door = "closed" if env in ("woods_basement", "street_night_bus", "car_driving_night", "car_road_night") else "creaking"
+                door = "closed" if env in _OPEN_OR_VEHICLE_ENVS else "creaking"
     if beat == prev_beat == "recline_noise":
         beat = "kids_chaos" if f["n_kids"] else "alone_disturbed_reflection"
     if beat == prev_beat == "family_packing" and _rx(r"gritar|correndo|silêncio", low):
@@ -1323,15 +1333,7 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
         # Regra (c): Retorno coerente para casa/porta trancada — nunca prender em cenário externo ao voltar/trancar
         is_vehicle_door = _rx(r"porta do carro|porta do [ôo]nibus|banco de tr[áa]s", low)
         is_outdoor_env = cur_env in ("woods_basement", "house_exterior", "street_night_bus") or env in ("woods_basement", "house_exterior", "street_night_bus")
-        is_explicit_lock = bool(
-            _rx(
-                r"tranquei|trancar|trancando|trancamos|me\s+tranquei|fechei\s+a\s+(?:porta|janela)|"
-                r"escorei\s+a\s+porta|escorar\s+a\s+porta|travei\s+a\s+porta|passei\s+a\s+chave|"
-                r"corri\s+para\s+dentro|corri\s+(?:para|pro|at[ée])\s+(?:o\s+(?:meu\s+)?)?quarto|"
-                r"fugi\s+(?:para|pra)\s+(?:dentro|o\s+(?:meu\s+)?quarto)",
-                low,
-            )
-        )
+        is_explicit_lock = bool(_EXPLICIT_LOCK_RE.search(low))
         if is_outdoor_env and _HOME_RETURN_LOCK_RE.search(low) and not is_vehicle_door and (beat not in _FACADE_BEATS or is_explicit_lock):
             env = "bedroom_night" if _rx(r"quarto|janela|cama", low) else "dark_hallway_door"
             if is_explicit_lock:
@@ -1641,15 +1643,7 @@ def _plan_25d_directives_with_gemini(script: AdaptedScript, channel_key: str) ->
                 extras_list = list(base_dir.extras)
 
             # Garantias determinísticas sobre o output do LLM
-            is_explicit_lock_llm = bool(
-                _rx(
-                    r"tranquei|trancar|trancando|trancamos|me\s+tranquei|fechei\s+a\s+(?:porta|janela)|"
-                    r"escorei\s+a\s+porta|escorar\s+a\s+porta|travei\s+a\s+porta|passei\s+a\s+chave|"
-                    r"corri\s+para\s+dentro|corri\s+(?:para|pro|at[ée])\s+(?:o\s+(?:meu\s+)?)?quarto|"
-                    r"fugi\s+(?:para|pra)\s+(?:dentro|o\s+(?:meu\s+)?quarto)",
-                    narr_low,
-                )
-            )
+            is_explicit_lock_llm = bool(_EXPLICIT_LOCK_RE.search(narr_low))
             if (
                 is_horror
                 and _HOME_RETURN_LOCK_RE.search(narr_low)
@@ -1676,6 +1670,13 @@ def _plan_25d_directives_with_gemini(script: AdaptedScript, channel_key: str) ->
             elif camera_mode == prev_cam:
                 cam_cycle = ("wide_pan", "medium_two", "handheld_tense", "push_in")
                 camera_mode = next((c for c in cam_cycle if c != prev_cam), camera_mode)
+
+            if env_id in _OPEN_OR_VEHICLE_ENVS and action_beat in (
+                "monster_or_stalker_reveal",
+                "hear_strange_sound",
+                "flee_escape",
+            ):
+                door_state = "closed"
 
             if not prop_main and (env_id == "woods_basement" or action_beat in ("investigate_darkness", "descend_flashlight")):
                 prop_main = "flashlight"
