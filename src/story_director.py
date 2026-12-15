@@ -564,6 +564,16 @@ _ENV_RULES: list[tuple[str, tuple[str, ...]]] = [
 ]
 
 
+_WEAK_TERRAIN_KWS: frozenset[str] = frozenset({"estrada", "rodovia", "trilha", "árvore", "arvore"})
+_EXPLICIT_RELOC_RE = re.compile(
+    r"\b(?:entrei\s+no\s+carro|dentro\s+do\s+carro|no\s+carro|dirigindo|dirigir|volante|"
+    r"no\s+[ôo]nibus|dentro\s+do\s+[ôo]nibus|entrei\s+no\s+[ôo]nibus|peguei\s+a\s+estrada|"
+    r"fui\s+para\s+a\s+floresta|entrei\s+na\s+mata|sa[íi]\s+para\s+a\s+floresta|"
+    r"acampamento|barraca|fogueira|clareira)\b",
+    re.IGNORECASE,
+)
+
+
 def _kw_hit(kw: str, text: str) -> bool:
     """Casa palavra/expressão inteira (evita 'pia' dentro de 'piano')."""
     kw = kw.strip()
@@ -663,12 +673,25 @@ def _plan_legacy_directives(script: AdaptedScript, channel_key: str) -> list[Sce
 
         explicit_env = ""
         best_hits = 0
+        has_explicit_reloc = bool(_EXPLICIT_RELOC_RE.search(narr_low))
         for env_id, kws in _ENV_RULES:
             # Ignora menção de lugar passado se a frase for só citando durante diálogo ou vendo vídeo no celular
             if env_id == "recreation_park" and not is_past_memory:
                 continue
-            hits = sum(2 for kw in kws if _kw_hit(kw, narr_low))
-            if hits > best_hits:
+            matched_kws = [kw for kw in kws if _kw_hit(kw, narr_low)]
+            if not matched_kws:
+                continue
+            if (
+                not is_past_memory
+                and env_id in ("car_road_night", "woods_basement")
+                and current_active_env
+                and current_active_env != env_id
+                and not has_explicit_reloc
+                and all(mk in _WEAK_TERRAIN_KWS for mk in matched_kws)
+            ):
+                continue
+            hits = 2 * len(matched_kws)
+            if hits > best_hits or (hits == best_hits and env_id == current_active_env):
                 best_hits = hits
                 explicit_env = env_id
 
@@ -731,8 +754,23 @@ def _plan_legacy_directives(script: AdaptedScript, channel_key: str) -> list[Sce
             overlay_cue = "heartbeat"
             door_state = "open_dark"
 
-        elif is_horror and any(k in narr_low for k in ("tranquei", "batendo na porta", "corri para o meu quarto")):
-            best_env = "bedroom_night" if "quarto" in narr_low else "dark_hallway_door"
+        elif is_horror and (
+            any(
+                k in narr_low
+                for k in (
+                    "tranquei", "trancar", "trancando", "trancamos",
+                    "batendo na porta", "corri para o meu quarto", "corri para dentro",
+                    "fechei a porta", "fechei a janela", "fugi para dentro",
+                )
+            )
+            or (
+                best_env in ("woods_basement", "house_exterior", "street_night_bus")
+                and any(k in narr_low for k in ("voltei para casa", "entrei em casa", "porta", "janela", "quarto"))
+                and "porta do carro" not in narr_low
+                and "porta do ônibus" not in narr_low
+            )
+        ):
+            best_env = "bedroom_night" if any(k in narr_low for k in ("quarto", "janela", "cama")) else "dark_hallway_door"
             current_active_env = best_env
             action_beat = "panic_lock_door"
             door_state = "pounding"
@@ -829,7 +867,7 @@ _HORROR_ENV_RULES: list[tuple[str, re.Pattern]] = [
         ("bathroom_mirror", r"banheiro|escovar os dentes|escovando os dentes|pia|chuveiro|lavabo|espelho do banheiro"),
         ("house_exterior", r"porta da frente|saindo do carro|saiu do carro|varanda|quintal|jardim|à sua porta|na porta de casa|fachada|casa parecia|casa abandonada|campainha|toquei a campainha|endereço|luzes dentro de casa|todo o quintal"),
         ("street_night_bus", r"banca de jornal|banca|jornaleiro|ponto de ônibus|avenida|esquina|calçada|na rua|pela rua|biblioteca|voltava .{0,20}para casa|indo para casa|caminho movimentado|minha parada|vindo na mesma direção|a pé|quarteirão"),
-        ("woods_basement", r"floresta|mata|trilha|cemitério|bosque|[áa]rvores?|mato|acampamento|barraca|clareira"),
+        ("woods_basement", r"floresta|mata|trilha|cemitério|bosque|[áa]rvores?|mato|acampamento|barraca|clareira|fogueira"),
         ("kitchen_dining", r"cozinha|mesa de jantar|geladeira|fogão"),
         ("office_desk", r"escritório|computador|monitor"),
         ("bedroom_night", r"quarto|cama|dormir|dormindo|acordei|travesseiro|madrugada|colchão|cobertor|cobertores|debaixo da cama|sob a cama|berço"),
@@ -843,11 +881,45 @@ def _rx(pat: str, low: str) -> bool:
     return re.search(r"\b(?:" + pat + r")", low) is not None
 
 
-def _horror_env_for(low: str) -> str:
+_HORROR_VEHICLE_CTX_RE = re.compile(
+    r"\b(?:carro|dirigind\w*|dirigir|volante|banco de tr[áa]s|retrovisor|entregador|meia-volta|viatura|caminh[ãa]o|asfalto|farol|far[óo]is)\b",
+    re.IGNORECASE,
+)
+_HORROR_WEAK_OUTDOOR_RE = re.compile(r"^(?:[áa]rvores?|trilha)$", re.IGNORECASE)
+_HORROR_OUTDOOR_MOVE_RE = re.compile(
+    r"\b(?:sa[íi]|entrei\s+n[ao]|fui\s+para|floresta|mata|acampamento|barraca|bosque|clareira|fogueira)\b",
+    re.IGNORECASE,
+)
+_INDOOR_HOME_ENVS: frozenset[str] = frozenset(
+    {"bedroom_night", "living_room_couch", "kitchen_dining", "dark_hallway_door", "bathroom_mirror"}
+)
+
+
+def _horror_env_for(low: str, cur_env: str = "") -> str:
     best_env, best_hits = "", 0
+    has_vehicle_ctx = bool(_HORROR_VEHICLE_CTX_RE.search(low))
+    has_outdoor_move = bool(_HORROR_OUTDOOR_MOVE_RE.search(low))
     for env_id, rx in _HORROR_ENV_RULES:
-        hits = len(rx.findall(low))
-        if hits > best_hits:
+        matches = rx.findall(low)
+        hits = len(matches)
+        if not hits:
+            continue
+        if (
+            env_id == "car_driving_night"
+            and cur_env
+            and cur_env != "car_driving_night"
+            and not has_vehicle_ctx
+            and all(m.lower() in ("estrada", "rodovia") for m in matches)
+        ):
+            continue
+        if (
+            env_id == "woods_basement"
+            and cur_env in _INDOOR_HOME_ENVS
+            and not has_outdoor_move
+            and all(_HORROR_WEAK_OUTDOOR_RE.match(m) for m in matches)
+        ):
+            continue
+        if hits > best_hits or (hits == best_hits and env_id == cur_env):
             best_hits, best_env = hits, env_id
     return best_env
 
@@ -857,6 +929,9 @@ _CONTINUABLE_BEATS = {"phone_message", "read_document"}
 
 _CREATURE_STRONG_RE = re.compile(
     r"\b(?:curvad[oa]|p[áa]lid[oa]|apareceu|reapareceu|observava|me\s+observando|nos\s+observando|"
+    r"me\s+olhando|nos\s+olhando|olhando\s+para\s+(?:mim|n[óo]s)|encarando|vigiando|espreitando|espiando|"
+    r"de\s+p[ée]\s+(?:atr[áa]s|entre|no\s+escuro)|"
+    r"canto\s+do\s+olho|vulto\s+(?:passou|correu|sumiu|no\s+canto)|algo\s+se\s+mexeu\s+no\s+escuro|"
     r"atr[áa]s\s+d[aeo]s?\s+[áa]rvores?|skinwalker|vulto|criatura|entidade|"
     r"silhueta|monstro|olhos\s+(?:brilh\w*|enormes|vermelh\w*|negros|vazios|amarel\w*|p[áa]lidos))\b",
     re.IGNORECASE,
@@ -869,38 +944,79 @@ _CREATURE_NO_ESCURO_RE = re.compile(
     re.IGNORECASE,
 )
 _HOME_RETURN_LOCK_RE = re.compile(
-    r"\b(?:tranquei|trancar|trancando|porta|janela|quarto|corri\s+para\s+dentro|"
-    r"voltei\s+(?:correndo\s+)?para\s+casa|entrei\s+em\s+casa)\b",
+    r"\b(?:tranquei|trancar|trancando|trancamos|me\s+tranquei|fechei\s+a\s+(?:porta|janela)|fechadura|"
+    r"escorei\s+a\s+porta|escorar\s+a\s+porta|travei\s+a\s+porta|passei\s+a\s+chave|"
+    r"porta|janela|quarto|corri\s+para\s+dentro|corri\s+(?:para|pro|at[ée])\s+(?:o\s+(?:meu\s+)?)?quarto|"
+    r"fugi\s+(?:para|pra)\s+(?:dentro|casa|o\s+(?:meu\s+)?quarto)|"
+    r"voltei\s+(?:correndo\s+)?(?:para|pra)\s+(?:casa|dentro)|entrei\s+em\s+casa|"
+    r"entramos\s+(?:em|na)\s+(?:casa|cabana))\b",
+    re.IGNORECASE,
+)
+_REFLECTIVE_MEM_RE = re.compile(
+    r"\b(?:at[ée]\s+hoje|anos\s+depois|meses\s+depois|nunca\s+mais\s+esqueci|jamais\s+esqueci|"
+    r"ainda\s+penso|fico\s+pensando|sempre\s+me\s+pergunto|n[ãa]o\s+consigo\s+tirar\s+da\s+cabe[çc]a|"
+    r"quando\s+lembro|toda\s+vez\s+que\s+lembro|lembran[çc]a|mem[óo]ria)\b",
     re.IGNORECASE,
 )
 
 
 def _has_creature_presence(low: str) -> bool:
     """Detecta descrição física ou aparição visual da criatura/vulto evitando falsos positivos comuns."""
+    if _REFLECTIVE_MEM_RE.search(low) and not re.search(
+        r"\b(?:agora\s+est[áa]|ainda\s+est[áa]\s+(?:ali|l[áa]|na\s+janela|na\s+porta)|acabou\s+de\s+aparecer)\b",
+        low,
+    ):
+        return False
     if _CREATURE_STRONG_RE.search(low) or _CREATURE_NO_ESCURO_RE.search(low):
         return True
-    if re.search(r"\bpele\b", low) and not re.search(r"\b(?:arrepio\s+na\s+pele|minha\s+pele)\b", low):
-        return True
+    if re.search(r"\bpele\b", low) and not re.search(
+        r"\b(?:arrepio\s+na\s+pele|frio\s+na\s+pele|minha\s+pele|pr[óo]pria\s+pele)\b",
+        low,
+    ):
+        if re.search(
+            r"\bpele\s+(?:p[áa]lid[oa]|cinz\w*|branc[oa]|esticad[oa]|solta|podre|fria|transl[úu]cid[oa]|"
+            r"estranh[oa]|saltada|enrugada|morta|escura|seca)\b",
+            low,
+        ) or re.search(r"\b(?:criatura|monstro|vulto|entidade|ser|coisa|skinwalker)\b", low):
+            return True
     if re.search(r"\balt[oa]\b", low) and not re.search(
-        r"\b(?:voz|m[úu]sica|som|velocidade|conta|hora|madrugada|em\s+voz)\s+alt[oa]\b|\bem\s+alt[oa]\s+som\b",
+        r"\b(?:voz|m[úu]sica|som|velocidade|conta|hora|madrugada|em\s+voz|temperatura|febre|press[ãa]o|mar[ée]|noite|grama|cerca|parede|muro|escada)\s+alt[oa]\b"
+        r"|\bem\s+alt[oa]\s+som\b",
         low,
     ):
-        return True
+        if re.search(
+            r"\b(?:figura|criatura|silhueta|vulto|homem|mulher|pessoa|estranho|entidade|monstro|coisa|ser|corpo|estatura|magr[oa]|curvad[oa]|p[áa]lid[oa])\b",
+            low,
+        ):
+            return True
     if re.search(r"\bolhos\b", low) and not re.search(
-        r"\b(?:fechei|abri|esfreguei|sobre|limpei|lavei)\s+(?:os\s+)?olhos\b",
+        r"\b(?:meus\s+olhos|pr[óo]prios\s+olhos|olhos\s+(?:fechados|cansados|marejados|vermelhos\s+de\s+chorar)|"
+        r"tirar\s+os\s+olhos|piscar\s+os\s+olhos|(?:fechei|abri|esfreguei|sobre|limpei|lavei)\s+(?:os\s+)?olhos)\b",
         low,
     ):
-        return True
+        if re.search(
+            r"\b(?:brilh\w*|enormes|vazios|amarel\w*|vermelh\w*|negros|escuros|p[áa]lidos|sem\s+p[áa]lpebras|"
+            r"fixos|me\s+encar\w*|nos\s+encar\w*|no\s+escuro|na\s+janela|no\s+espelho|na\s+porta|atr[áa]s|"
+            r"criatura|vulto|figura|sombra|monstro|entidade|rosto)\b",
+            low,
+        ):
+            return True
     if re.search(r"\bparad[oa]\b", low) and not re.search(
-        r"\b(?:parada\s+de\s+[ôo]nibus|minha\s+parada|segunda\s+parada|pr[óo]xima\s+parada|ponto\s+de\s+parada)\b",
+        r"\b(?:fiquei\s+parad[oa]|fomos\s+parad[oa]s|parada\s+de\s+[ôo]nibus|parada\s+(?:r[áa]pida|card[íi]aca|t[ée]cnica|brusca)|"
+        r"minha\s+parada|segunda\s+parada|pr[óo]xima\s+parada|ponto\s+de\s+parada|hora\s+parada)\b",
         low,
     ):
-        return True
+        if re.search(
+            r"\b(?:ela|ele|algu[ée]m|figura|vulto|sombra|criatura|mulher|homem|menina|garota|jovem|pessoa|"
+            r"silhueta|entidade|l[áa]|ali|porta|janela|esquina|estrada|corredor|cama|sof[áa]|observ\w*|olhando|encarando)\b",
+            low,
+        ):
+            return True
     return False
 
 
 def _detect_horror_beat(
-    low: str, idx: int, total: int, f: dict, prev_beat: str, env: str
+    low: str, idx: int, total: int, f: dict, prev_beat: str, env: str, prev_prop: str = ""
 ) -> tuple[str, str, str, str, str]:
     """Retorna (beat, prop, overlay_cue, door_state, env_forçado) a partir do que a frase REALMENTE descreve."""
     prop, cue, door, env_force = "", "", "closed", ""
@@ -922,7 +1038,7 @@ def _detect_horror_beat(
             beat = "car_window_confrontation"
             if _rx(r"telefone|celular|emergência", low):
                 prop = "phone"
-        elif _rx(r"mesmo carro|atrás de mim|me seguindo|seguiu|percebi que o|virou", low):
+        elif _rx(r"mesmo carro|atrás de mim|me seguindo|seguiu|percebi que o|virou|pelo retrovisor|no retrovisor|faróis atrás", low):
             beat = "car_followed_night"
         else:
             beat = "car_night_drive"
@@ -934,7 +1050,8 @@ def _detect_horror_beat(
     elif env == "car_road_night":
         if f["has_driver"]:
             if _rx(r"virou-se|olhou para mim|olhando para o espelho|vá em frente|pode ir", low):
-                beat, cue, door = "bus_driver_turns_climax", "heartbeat", "open_dark"
+                beat, cue = "bus_driver_turns_climax", "heartbeat"
+                door = "open_dark" if _rx(r"porta|portas|parada|parou|abri|abert", low) else "closed"
             elif _rx(r"abre as portas|abriu as portas|frio entra|parada|parou|trinta segundos", low):
                 beat, door = "bus_stopped_open_doors", "open_dark"
             else:
@@ -944,9 +1061,12 @@ def _detect_horror_beat(
                 beat = "bus_stalker_harasses_other"
             elif _rx(r"mudou de assento|ao meu lado|meu lado|continuou olhando|encarando|olhar", low):
                 beat = "bus_stalker_moves_next"
-            elif _rx(r"sentado atrás de mim|atrás de mim|cantando", low):
+            elif _rx(r"sentado atrás de mim|cant(?:ando|ar|ava)|murmurando|respirando atrás de mim|sussurrando atrás de mim", low) or (
+                _rx(r"atrás de mim", low)
+                and _rx(r"homem|cara|estranho|sujeito|passageiro|alguém|ele|sentou|sentado|respir|sussurr|cant|falando|olhando|sopro|bafo", low)
+            ):
                 beat = "bus_stalker_behind"
-                if _rx(r"cantando|música", low):
+                if _rx(r"cant(?:ando|ar|ava)|música", low):
                     prop = "music_notes"
             else:
                 beat = "bus_night_ride"
@@ -957,7 +1077,7 @@ def _detect_horror_beat(
             beat, env_force = "street_followed_then_rescued", "street_night_bus"
         else:
             beat, env_force = "street_stalker_following", "street_night_bus"
-    elif env == "living_room_couch" and _rx(r"ao chegar em casa|cheguei em casa|esgotad[oa]|exausta|cidade que considero segura|crime ser mulher", low):
+    elif env == "living_room_couch" and _rx(r"ao chegar em casa|cheguei em casa|esgotad[oa]|exausta|cidade que considero segura|crime ser mulher", low) and not _rx(r"espiei|espiou|janela|tranquei|trancar|fechadura|vulto|criatura", low):
         beat = "safe_home_exhausted"
     elif _rx(r"campainha|porta se abriu|abriu a porta", low) and _rx(r"jovem parada|menina|garota|mulher|homem|alguém|figura|vestido branco", low):
         beat, env_force, door, cue = "ring_bell_door_opens_reveal", "house_exterior", "open_dark", "heartbeat"
@@ -976,7 +1096,7 @@ def _detect_horror_beat(
     elif f["has_victim"] and _rx(r"havia uma (?:mulher|garota|menina|pessoa)|(?:mulher|garota) lá dentro|pres[ao]|algemad|acorrentad|amarrad|pulsos|a luz a encontrou", low):
         beat, env_force, cue = "captive_reveal", "basement_cellar", "heartbeat"
         prop = "flashlight"
-    elif _rx(r"ferrolho|se trancar|trancou|trancad[oa]|porta se fechou|bateu a porta atrás", low) and not _rx(r"tranquei", low):
+    elif _rx(r"ferrolho|se trancar|trancou|trancad[oa]|porta se fechou|bateu a porta atrás", low) and not _rx(r"tranquei|trancamos|trancar", low):
         beat, cue, door = "trap_locked", "heartbeat", "pounding"
         env_force = "basement_cellar" if (env == "basement_cellar" or prev_beat.startswith("captive")) else "dark_hallway_door"
         prop = "flashlight" if env_force == "basement_cellar" else ""
@@ -1013,9 +1133,9 @@ def _detect_horror_beat(
         beat = "family_packing"
     elif f["n_kids"] and _rx(r"gritando|gritaram|correndo|pulando|desculpe|todos pararam|em coro", low):
         beat = "kids_chaos"
-    elif _rx(r"jornal|artigo|exemplar|manchete|impress|palavras-código|diário|carta", low):
+    elif _rx(r"jornal|artigo|exemplar|manchete|impress|palavras-código|diário|carta|bilhete|caderno", low):
         beat = "read_document"
-        prop = "letter" if (_rx(r"carta|diário", low) and not _rx(r"jornal|impress|exemplar", low)) else "newspaper"
+        prop = "letter" if (_rx(r"carta|diário|bilhete|caderno|anotação", low) and not _rx(r"jornal|impress|exemplar", low)) else "newspaper"
     elif _rx(r"mensagem|mandei|enviei|enviou|liguei|ligou|celular|telefone", low):
         beat, prop, cue = "phone_message", "phone", "chat_bubbles"
     elif _rx(r"se aproximou|aproximou-se|veio até mim|me cumprimentou|puxou assunto", low):
@@ -1024,21 +1144,32 @@ def _detect_horror_beat(
         beat = "spouse_dialogue"
         if _rx(r"batid|arranh|barulh", low):
             door = "creaking"
-    elif _rx(r"tranquei|trancar|trancando|corri para dentro|corri para o meu quarto|trancamos|batendo na porta|fechei a porta|bati a porta", low):
+    elif _rx(r"tranquei|trancar|trancando|me tranquei|corri para dentro|corri (?:para|pro|at[ée]) (?:o (?:meu )?)?quarto|fugi para (?:dentro|o (?:meu )?quarto)|trancamos|batendo na porta|fechei a porta|fechei a janela|bati a porta|escorei a porta|escorar a porta|travei a porta|passei a chave", low):
         beat, door, cue = "panic_lock_door", "pounding", "sound_knock"
         env_force = "bedroom_night" if _rx(r"quarto|janela|cama", low) else "dark_hallway_door"
+    elif _rx(r"olho\s+m[áa]gico|fresta\s+da\s+porta|espia\w*\s+pela\s+porta", low):
+        env_force, door, cue = "dark_hallway_door", "creaking", "heartbeat"
+        beat = "monster_or_stalker_reveal" if (_has_creature_presence(low) or _rx(r"algu[ée]m|homem|mulher|estranho|figura|vulto|rosto|sombra", low)) else "search_look"
     elif _has_creature_presence(low):
         beat, cue, door = "monster_or_stalker_reveal", "heartbeat", "open_dark"
         if _rx(r"lanterna", low) or env == "woods_basement":
             prop = "flashlight"
     elif _rx(r"corri|saí correndo|fugi|correu|escap", low):
-        beat, door = "flee_escape", "open_dark"
+        has_door_exit_ctx = _rx(r"porta|saída|saí da casa|portão|entrada|casa|corredor|quarto|porão", low)
+        beat = "flee_escape"
+        door = "open_dark" if (has_door_exit_ctx and env not in ("car_driving_night", "car_road_night", "woods_basement", "street_night_bus")) else "closed"
         if _rx(r"lanterna", low) or env == "woods_basement":
+            prop = "flashlight"
+    elif _rx(r"luz(?:es)?\s+(?:come[çc]\w+\s+a\s+)?(?:pisc\w*|apag\w*|falh\w*)|l[âa]mpada\s+(?:pisc\w*|apag\w*|queim\w*)|energia\s+(?:caiu|acabou)|ficou\s+tudo\s+escuro", low):
+        beat, cue = "investigate_darkness", "heartbeat"
+        if _rx(r"lanterna|escuro|apag", low):
             prop = "flashlight"
     elif _rx(r"lanterna", low):
         beat, prop = "investigate_darkness", "flashlight"
-    elif _rx(r"ouvi|ouço|ouvia|barulho|batidas|batida|arranh|passos|chorando|choro|arrastar|rangendo|rangido", low):
-        beat, door, cue = "hear_strange_sound", "creaking", ""
+    elif _rx(r"ouvi|ouço|ouvia|barulho|batidas|batida|arranh|passos|chorando|choro|arrastar|rangendo|rangido|respira[çc][ãa]o|ofegante|fungando|sussurr\w*|assobio|assobiando|estalo|estalos", low):
+        beat = "hear_strange_sound"
+        door = "closed" if env in ("woods_basement", "street_night_bus", "car_driving_night", "car_road_night") else "creaking"
+        cue = "heartbeat" if _rx(r"respira[çc][ãa]o|ofegante|sussurr", low) else ""
     elif _rx(r"procurei|procurando|vasculhei|examinou|examinei|olhei em volta|olhando", low):
         beat = "search_look"
     elif idx == total:
@@ -1049,8 +1180,16 @@ def _detect_horror_beat(
         beat = "alone_disturbed_reflection"
     elif prev_beat in _CONTINUABLE_BEATS:
         beat = prev_beat
-        prop = {"phone_message": "phone", "read_document": "newspaper"}[prev_beat]
-        cue = "chat_bubbles" if prev_beat == "phone_message" else ""
+        if prev_beat == "phone_message":
+            prop = "phone"
+            cue = "chat_bubbles"
+        else:
+            if _rx(r"jornal|artigo|exemplar|manchete|impress", low):
+                prop = "newspaper"
+            elif prev_prop == "letter" or _rx(r"carta|diário|bilhete|caderno|anotação", low):
+                prop = "letter"
+            else:
+                prop = prev_prop or "newspaper"
     else:
         beat = "search_look" if prev_beat != "search_look" else "hear_strange_sound"
 
@@ -1065,8 +1204,9 @@ def _detect_horror_beat(
         beat = "kids_chaos" if f["n_kids"] else "alone_disturbed_reflection"
     if beat == prev_beat == "family_packing" and _rx(r"gritar|correndo|silêncio", low):
         beat = "kids_chaos"
-    if beat == prev_beat == "read_document" and not _rx(r"jornal|diário|carta|impress", low):
+    if beat == prev_beat == "read_document" and not _rx(r"jornal|diário|carta|impress|página|páginas|escrito|dizia|assinado|letra|folha|texto|bilhete|caderno|recado|anotaç|lendo", low):
         beat = "search_look"
+        prop = ""
 
     return beat, prop, cue, door, env_force
 
@@ -1076,7 +1216,11 @@ _REVEAL_BEATS = {
     "monster_or_stalker_reveal", "mirror_scare", "ring_bell_door_opens_reveal",
     "under_bed_claw_reach", "under_bed_ominous_ending",
 }
-_TENSE_BEATS = {"wake_spouse", "flee_escape", "panic_lock_door", "captive_warning", "handover_and_flee_house"}
+_TENSE_BEATS = {
+    "wake_spouse", "flee_escape", "panic_lock_door", "captive_warning", "handover_and_flee_house",
+    "street_stalker_following", "car_followed_night", "car_window_confrontation",
+    "window_peek_outside", "bus_stalker_moves_next", "bus_stalker_behind", "investigate_darkness",
+}
 _WIDE_BEATS = {"arrival_at_door", "doorstep_visitors", "kids_chaos", "family_packing", "descend_flashlight", "stranger_approaches", "approach_abandoned_house", "approach_ring_bell", "crib_scoop_to_bed"}
 
 
@@ -1108,12 +1252,14 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
     directives: list[SceneDirective] = []
     prev_beat = ""
     prev_cam = ""
+    prev_prop = ""
 
     for idx, scene in enumerate(script.scenes, start=1):
         cfg = scene.shot_config if isinstance(scene.shot_config, dict) else {}
         if cfg.get("env_id") and cfg.get("action_beat"):
             d_beat = str(cfg["action_beat"])
             d_cam = str(cfg.get("camera_mode") or ("wide_pan" if idx == 1 else "medium_two"))
+            d_prop = str(cfg.get("prop_main", ""))
             directives.append(
                 SceneDirective(
                     scene_index=idx,
@@ -1122,7 +1268,7 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
                     action_beat=d_beat,
                     camera_mode=d_cam,
                     clock_text=str(cfg.get("clock_text") or _extract_clock_time(scene.narration)),
-                    prop_main=str(cfg.get("prop_main", "")),
+                    prop_main=d_prop,
                     overlay_cue=str(cfg.get("overlay_cue", "")),
                     door_state=str(cfg.get("door_state", "closed")),
                     weather=str(cfg.get("weather", weather)),
@@ -1131,11 +1277,11 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
                 )
             )
             cur_env = str(cfg["env_id"])
-            prev_beat, prev_cam = d_beat, d_cam
+            prev_beat, prev_cam, prev_prop = d_beat, d_cam, d_prop
             continue
 
         low = scene.narration.lower()
-        raw_env = _horror_env_for(low)
+        raw_env = _horror_env_for(low, cur_env=cur_env)
         if not raw_env and cur_env == "street_night_bus" and _rx(r"diário|gato|mensagem|irmã|casa|sofá", low):
             env = "living_room_couch"
         else:
@@ -1153,15 +1299,16 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
         if returned_home and env == "woods_basement" and _rx(r"nunca mais|até hoje|daquela mata|naquela floresta|ainda penso|dentro de casa", low):
             env = cur_env if cur_env in ("bedroom_night", "dark_hallway_door", "living_room_couch") else "bedroom_night"
 
-        beat, prop, cue, door, env_force = _detect_horror_beat(low, idx, total, facts, prev_beat, env)
+        beat, prop, cue, door, env_force = _detect_horror_beat(low, idx, total, facts, prev_beat, env, prev_prop=prev_prop)
         if env_force:
             env = env_force
 
-        # Regra (c): Retorno coerente para casa/porta trancada — nunca prender em woods_basement ao voltar/trancar
+        # Regra (c): Retorno coerente para casa/porta trancada — nunca prender em cenário externo ao voltar/trancar
         is_vehicle_door = _rx(r"porta do carro|porta do [ôo]nibus|banco de tr[áa]s", low)
-        if (cur_env == "woods_basement" or env == "woods_basement") and _HOME_RETURN_LOCK_RE.search(low) and not is_vehicle_door:
+        is_outdoor_env = cur_env in ("woods_basement", "house_exterior", "street_night_bus") or env in ("woods_basement", "house_exterior", "street_night_bus")
+        if is_outdoor_env and _HOME_RETURN_LOCK_RE.search(low) and not is_vehicle_door:
             env = "bedroom_night" if _rx(r"quarto|janela|cama", low) else "dark_hallway_door"
-            if _rx(r"tranquei|trancar|trancando|porta|janela|quarto|corri\s+para\s+dentro", low):
+            if _rx(r"tranquei|trancar|trancando|trancamos|me\s+tranquei|fechei\s+a\s+(?:porta|janela)|fechadura|escorei\s+a\s+porta|escorar\s+a\s+porta|travei\s+a\s+porta|passei\s+a\s+chave|porta|janela|quarto|corri\s+para\s+dentro|fugi\s+(?:para|pra)\s+(?:dentro|o\s+(?:meu\s+)?quarto)", low):
                 beat = "panic_lock_door"
                 door = "pounding"
                 if not cue:
@@ -1169,13 +1316,14 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
 
         if idx > 1 and env == "living_room_couch" and (
             _rx(r"largando aquele trabalho|estou pensando demais|não consigo tirar essa imagem|ainda penso nisso", low)
-            or (escaped_to_safety and idx == total)
+            or (escaped_to_safety and idx == total and beat not in ("flee_escape", "panic_lock_door", "monster_or_stalker_reveal"))
         ):
             beat = "safe_home_exhausted"
         if env == "bathroom_mirror" and beat in ("search_look", "alone_disturbed_reflection") and _rx(r"escov|pasta de dente|pia", low):
             beat = "alone_routine"
         if idx == total and cur_env == "car_road_night" and prev_beat == "bus_driver_turns_climax":
-            beat, env, cue, door = "bus_driver_turns_climax", "car_road_night", "heartbeat", "open_dark"
+            beat, env, cue = "bus_driver_turns_climax", "car_road_night", "heartbeat"
+            door = "open_dark" if _rx(r"porta|portas|parada|parou|abri|abert", low) else "closed"
         cur_env = env
 
         if env in ("bedroom_night", "dark_hallway_door", "living_room_couch") and (
@@ -1207,6 +1355,8 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
             )
         ):
             prop = "flashlight"
+            if beat == "search_look" and _rx(r"escuro|escurid[ãa]o|ilumin\w*|procur\w*|vasculh\w*|investig\w*|lanterna|sombras?", low):
+                beat = "investigate_darkness"
 
         if env == "bedroom_night" and facts["mentions_tv"] and not prop:
             prop = "tv"
@@ -1254,11 +1404,16 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
         if beat in _REVEAL_BEATS or beat == "bus_driver_turns_climax":
             cam = "push_in"
         elif beat in _TENSE_BEATS:
-            cam = "handheld_tense" if prev_cam != "handheld_tense" else "medium_two"
+            if prev_cam != "handheld_tense":
+                cam = "handheld_tense"
+            elif beat in ("window_peek_outside", "bus_stalker_moves_next", "car_window_confrontation"):
+                cam = "push_in"
+            else:
+                cam = "medium_two"
         elif beat in _WIDE_BEATS:
             cam = "wide_pan" if prev_cam != "wide_pan" else "medium_two"
         else:
-            cam = next(c for c in ("medium_two", "push_in", "wide_pan") if c != prev_cam)
+            cam = next(c for c in ("medium_two", "wide_pan", "push_in") if c != prev_cam)
 
         clk = _extract_clock_time(scene.narration, default_horror=f"23:{(15 + idx * 6) % 60:02d}")
 
@@ -1278,7 +1433,7 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
                 extras=tuple(extras),
             )
         )
-        prev_beat, prev_cam = beat, cam
+        prev_beat, prev_cam, prev_prop = beat, cam, prop
 
     return directives
 
@@ -1387,12 +1542,15 @@ def _plan_25d_directives_with_gemini(script: AdaptedScript, channel_key: str) ->
         '"overlay_cue": "", "extras": []}]}\n\n'
         "REGRAS OBRIGATÓRIAS:\n"
         "1. O que é narrado na cena DEVE aparecer visualmente na cena exata.\n"
-        "2. Se houver descrição física ou aparição da criatura/vulto/olhos/sombra, use "
+        "2. CONTINUIDADE DE CENÁRIO: preserve o cenário principal (ex: acampamento/floresta = 'woods_basement', "
+        "casa = 'living_room_couch'/'bedroom_night'). NUNCA mude para 'car_road_night'/'car_driving_night' ou "
+        "'woods_basement' por menções incidentais de 'estrada', 'rodovia', 'trilha' ou 'árvore' sem mudança explícita de local.\n"
+        "3. Se houver descrição física, aparição ou observação de criatura/vulto/olhos/sombra, use "
         "action_beat='monster_or_stalker_reveal', camera_mode='push_in', overlay_cue='heartbeat' e inclua 'entity' em extras.\n"
-        "3. Em env_id='woods_basement' (ou busca no escuro à noite), defina prop_main='flashlight' se não houver outro prop.\n"
-        "4. Quando a narração voltar para casa ou mencionar trancar porta/janela/quarto, mude env_id para "
+        "4. Em env_id='woods_basement' (ou busca no escuro à noite), defina prop_main='flashlight' se não houver outro prop.\n"
+        "5. Quando a narração voltar para casa/interior ou mencionar trancar porta/janela/quarto, mude env_id para "
         "'bedroom_night' ou 'dark_hallway_door' com action_beat='panic_lock_door' e door_state='pounding'.\n"
-        "5. Varie camera_mode entre cenas consecutivas sempre que possível."
+        "6. Varie camera_mode entre cenas consecutivas sempre que possível."
     )
 
     try:
@@ -1421,6 +1579,7 @@ def _plan_25d_directives_with_gemini(script: AdaptedScript, channel_key: str) ->
 
         total = len(script.scenes)
         out: list[SceneDirective] = []
+        prev_cam = ""
         for idx, base_dir in enumerate(baseline, start=1):
             raw = by_idx.get(idx) or (items[idx - 1] if idx - 1 < len(items) and isinstance(items[idx - 1], dict) else {})
             narr_low = script.scenes[idx - 1].narration.lower()
@@ -1456,15 +1615,26 @@ def _plan_25d_directives_with_gemini(script: AdaptedScript, channel_key: str) ->
                 extras_list = list(base_dir.extras)
 
             # Garantias determinísticas sobre o output do LLM
-            if is_horror and _HOME_RETURN_LOCK_RE.search(narr_low) and env_id == "woods_basement":
+            if is_horror and _HOME_RETURN_LOCK_RE.search(narr_low) and env_id in ("woods_basement", "house_exterior", "street_night_bus") and not _rx(r"porta do carro|porta do [ôo]nibus", narr_low):
                 env_id = "bedroom_night" if _rx(r"quarto|janela|cama", narr_low) else "dark_hallway_door"
                 action_beat = "panic_lock_door"
                 door_state = "pounding"
+                if not overlay_cue:
+                    overlay_cue = "sound_knock"
+            if is_horror and _has_creature_presence(narr_low) and action_beat in (
+                "search_look", "hear_strange_sound", "alone_routine",
+                "alone_disturbed_reflection", "investigate_darkness",
+            ):
+                action_beat = "monster_or_stalker_reveal"
             if action_beat == "monster_or_stalker_reveal":
                 camera_mode = "push_in"
                 overlay_cue = "heartbeat"
                 if "entity" not in extras_list:
                     extras_list.append("entity")
+            elif camera_mode == prev_cam:
+                cam_cycle = ("wide_pan", "medium_two", "handheld_tense", "push_in")
+                camera_mode = next((c for c in cam_cycle if c != prev_cam), camera_mode)
+
             if not prop_main and (env_id == "woods_basement" or action_beat in ("investigate_darkness", "descend_flashlight")):
                 prop_main = "flashlight"
 
@@ -1484,6 +1654,7 @@ def _plan_25d_directives_with_gemini(script: AdaptedScript, channel_key: str) ->
                     extras=tuple(dict.fromkeys(extras_list)),
                 )
             )
+            prev_cam = camera_mode
         return out
     except Exception as exc:
         print(f"[Aviso] Diretor 2.5D Gemini indisponível ({exc}); usando storyboard determinístico.")
@@ -4303,9 +4474,27 @@ def _render_horror_beat(
         return True
 
     if beat == "search_look":
-        pose = "hold_flashlight" if d.prop_main == "flashlight" else "search_look"
-        _draw_char(ctx, P, 300 + 260 * prog - cam_x * 0.78, floor_y + 46, 1.02, 1, pose, "uneasy",
-                   t, look_offset=3.0 * math.sin(t * 1.5), prop=d.prop_main)
+        if prog < 0.48:
+            sub_p = prog / 0.48
+            px = 290 + 250 * sub_p - cam_x * 0.78
+            pose = "hold_flashlight" if d.prop_main == "flashlight" else "walk"
+            facing = 1
+            em = "uneasy"
+        elif prog < 0.78:
+            px = 540 - cam_x * 0.78
+            pose = "hold_flashlight" if d.prop_main == "flashlight" else "search_look"
+            facing = -1 if d.prop_main != "flashlight" else 1
+            em = "tense"
+        else:
+            sub_p = (prog - 0.78) / 0.22
+            px = 540 - 70 * sub_p - cam_x * 0.78
+            pose = "step_back" if d.prop_main != "flashlight" else "hold_flashlight"
+            facing = 1
+            em = "uneasy" if d.prop_main == "flashlight" else "tense"
+        _draw_char(
+            ctx, P, px, floor_y + 46, 1.02, facing, pose, em,
+            t, look_offset=3.2 * math.sin(t * 1.8), prop=d.prop_main,
+        )
         return True
 
     return False
@@ -4568,6 +4757,7 @@ def render_directed_scene_frame(
     prog: float,
     t: float,
     particles: np.ndarray,
+    duration_sec: float = 5.0,
 ) -> None:
     """Encena um frame 1080x1920 completo onde cenário, câmera e atuação contam exatamente o trecho narrado!"""
     floor_y = 1385.0
@@ -4575,30 +4765,38 @@ def render_directed_scene_frame(
     if directive.action_beat == "lights_on_empty" or "lights_on" in directive.extras:
         dim = 1.10
 
-    # 1) Configuração dinâmica da Câmera 2.5D por cena
+    # 1) Configuração dinâmica da Câmera 2.5D por cena (com reenquadramento secundário em cenas longas)
+    long_boost = max(0.0, (duration_sec - 5.2) / 4.5)
+    phase2 = max(0.0, (prog - 0.48) / 0.52)
+    cam_y = 0.0
     if directive.camera_mode == "push_in":
-        zoom = 1.03 + 0.20 * (prog * prog * (3.0 - 2.0 * prog))
+        zoom = 1.03 + (0.20 + 0.05 * long_boost) * (prog * prog * (3.0 - 2.0 * prog))
         cam_x = -25.0 + 55.0 * prog
+        cam_y = -18.0 * phase2 * min(1.0, 0.5 + long_boost)
         tilt = 0.0
     elif directive.camera_mode == "medium_two":
-        zoom = 1.12 + 0.05 * prog
-        cam_x = 15.0 + 35.0 * prog
+        zoom = 1.12 + 0.06 * prog + 0.04 * phase2 * long_boost
+        cam_x = 15.0 + 35.0 * prog - 22.0 * phase2 * long_boost
+        cam_y = math.sin(t * 1.3) * 4.5
         tilt = 0.0
     elif directive.camera_mode == "handheld_tense":
-        zoom = 1.08 + 0.08 * prog
+        zoom = 1.08 + 0.08 * prog + 0.04 * phase2
         cam_x = math.sin(t * 14.0) * 6.5 + 30.0 * prog
+        cam_y = math.cos(t * 9.0) * 4.0
         tilt = math.sin(t * 7.0) * 0.012
     elif directive.camera_mode == "over_shoulder":
-        zoom = 1.04 + 0.10 * prog
+        zoom = 1.04 + 0.10 * prog + 0.04 * phase2 * long_boost
         cam_x = -65.0 + 130.0 * prog
+        cam_y = -12.0 * phase2
         tilt = 0.0
     else:  # wide_pan
-        zoom = 1.0 + 0.07 * prog
+        zoom = 1.0 + 0.07 * prog + 0.06 * phase2 * min(1.0, 0.6 + long_boost)
         cam_x = -55.0 + 110.0 * prog
+        cam_y = -10.0 * phase2
         tilt = 0.0
 
     ctx.save()
-    ctx.translate(W * 0.5, H * 0.54)
+    ctx.translate(W * 0.5, H * 0.54 + cam_y)
     ctx.scale(zoom, zoom)
     if tilt != 0.0:
         ctx.rotate(tilt)
@@ -4776,18 +4974,34 @@ def render_directed_scene_frame(
             )
 
         elif beat == "alone_disturbed_reflection":
-            # Protagonista SOZINHO em casa (sem o vilão dentro do quarto!), transtornado olhando o celular / mãos na cabeça!
+            # Protagonista SOZINHO em casa: evolui da observação inquieta para mãos na cabeça
+            if prog < 0.36:
+                r_pose = "hold_phone" if directive.prop_main == "phone" else "stand_watch"
+                r_em = "uneasy"
+                r_fac = 1
+                r_prop = "phone" if directive.prop_main == "phone" else directive.prop_main
+            elif prog < 0.68:
+                r_pose = "search_look"
+                r_em = "tense"
+                r_fac = -1
+                r_prop = directive.prop_main
+            else:
+                r_pose = "hands_on_head"
+                r_em = "terrified"
+                r_fac = -1
+                r_prop = ""
             _draw_protagonist(
                 ctx,
                 cast.protagonist,
-                x=465 - cam_x * 0.78,
+                x=465 - 25 * max(0.0, prog - 0.36) - cam_x * 0.78,
                 foot_y=floor_y + 48,
                 scale=1.05,
-                facing=1 if prog < 0.55 else -1,
-                pose=("hold_phone" if directive.prop_main == "phone" else "stand_watch") if prog < 0.52 else "hands_on_head",
-                emotion="uneasy" if prog < 0.52 else "terrified",
-                t=t * 0.6,
-                prop="phone" if (prog < 0.52 and directive.prop_main == "phone") else "",
+                facing=r_fac,
+                pose=r_pose,
+                emotion=r_em,
+                t=t * 0.65,
+                look_offset=2.4 * math.sin(t * 1.4),
+                prop=r_prop,
             )
 
         elif beat == "intruder_on_couch_reveal":
@@ -4819,26 +5033,30 @@ def render_directed_scene_frame(
             )
 
         elif beat == "monster_or_stalker_reveal":
-            _draw_protagonist(
-                ctx,
-                cast.antagonist,
-                x=775 - 65 * prog - cam_x * 0.74,
-                foot_y=floor_y + 34,
-                scale=1.06,
-                facing=-1,
-                pose="reach_claws" if cast.antagonist.hair_style == "silhouette" else "stand_watch",
-                emotion="hollow_red_eyes" if cast.antagonist.hair_style == "silhouette" else "creepy_smile",
-                t=t,
+            ent_pose = "stand_watch" if (prog < 0.40 and cast.antagonist.hair_style == "silhouette") else (
+                "reach_claws" if cast.antagonist.hair_style == "silhouette" else ("walk" if prog > 0.55 else "stand_watch")
             )
             _draw_protagonist(
                 ctx,
+                cast.antagonist,
+                x=785 - 80 * prog - cam_x * 0.74,
+                foot_y=floor_y + 34,
+                scale=1.06 + 0.04 * prog,
+                facing=-1,
+                pose=ent_pose,
+                emotion="hollow_red_eyes" if cast.antagonist.hair_style == "silhouette" else "creepy_smile",
+                t=t,
+            )
+            p_pose = "stand_watch" if prog < 0.28 else ("step_back" if prog < 0.76 else ("hold_flashlight" if directive.prop_main == "flashlight" else "hands_on_head"))
+            _draw_protagonist(
+                ctx,
                 cast.protagonist,
-                x=335 - 45 * prog - cam_x * 0.80,
+                x=355 - 65 * prog - cam_x * 0.80,
                 foot_y=floor_y + 48,
                 scale=1.02,
                 facing=1,
-                pose="step_back",
-                emotion="terrified",
+                pose=p_pose,
+                emotion="shocked" if prog < 0.28 else "terrified",
                 t=t,
                 prop=directive.prop_main,
             )
@@ -4853,39 +5071,43 @@ def render_directed_scene_frame(
                 foot_y=floor_y + 46,
                 scale=1.02,
                 facing=-1 if run_p < 0.95 else 1,
-                pose="rush_out" if run_p < 0.95 else "hands_on_head",
+                pose="rush_out" if run_p < 0.95 else ("step_back" if prog > 0.75 else "hands_on_head"),
                 emotion="terrified",
                 t=t,
             )
 
         elif beat == "hear_strange_sound":
-            # Fazendo rotina e de repente congela olhando para trás na direção da porta!
-            froze = prog > 0.36
+            # Fazendo rotina -> congela olhando para a porta -> recua em alerta!
+            froze = prog > 0.34
+            step_b = prog > 0.72
             _draw_protagonist(
                 ctx,
                 cast.protagonist,
-                x=540 - cam_x * 0.78,
+                x=540 - (45 * ((prog - 0.72) / 0.28) if step_b else 0.0) - cam_x * 0.78,
                 foot_y=floor_y + 44,
                 scale=1.02,
                 facing=1 if not froze else -1,
-                pose="hold_mug" if (directive.prop_main == "mug" and not froze) else "stand_watch",
-                emotion="calm" if not froze else "uneasy",
-                t=t if not froze else t * 0.25,
+                pose="step_back" if step_b else ("hold_mug" if (directive.prop_main == "mug" and not froze) else ("hold_flashlight" if directive.prop_main == "flashlight" else "stand_watch")),
+                emotion="calm" if not froze else ("tense" if step_b else "uneasy"),
+                t=t if not froze else t * 0.45,
                 look_offset=-3.0 if froze else 0.0,
                 prop=directive.prop_main,
             )
 
         elif beat == "investigate_darkness":
+            walk_p = min(1.0, prog / 0.58)
+            sweeping = prog >= 0.58
             _draw_protagonist(
                 ctx,
                 cast.protagonist,
-                x=265 + 240 * prog - cam_x * 0.78,
+                x=265 + 240 * walk_p - cam_x * 0.78,
                 foot_y=floor_y + 46,
                 scale=1.00,
-                facing=1,
-                pose="hold_flashlight" if directive.prop_main == "flashlight" else "walk",
-                emotion="uneasy",
+                facing=1 if prog < 0.82 else -1,
+                pose="hold_flashlight" if (sweeping or directive.prop_main == "flashlight") else "walk",
+                emotion="uneasy" if not sweeping else "tense",
                 t=t,
+                look_offset=2.8 * math.sin(t * 2.0) if sweeping else 0.0,
                 prop=directive.prop_main or "flashlight",
             )
 
@@ -4962,14 +5184,14 @@ def render_directed_scene_frame(
             _draw_protagonist(
                 ctx,
                 cast.protagonist,
-                x=330 - cam_x * 0.80,
+                x=340 - 30 * max(0.0, prog - 0.5) - cam_x * 0.80,
                 foot_y=floor_y + 48,
                 scale=1.02,
-                facing=1,
-                pose="stand_watch",
+                facing=1 if prog < 0.65 else -1,
+                pose="stand_watch" if prog < 0.55 else "step_back",
                 emotion="terrified",
                 t=t * 0.5,
-                look_offset=3.0,
+                look_offset=3.0 if prog < 0.65 else -3.0,
                 prop=directive.prop_main,
             )
             # Figura inquietante ao fundo SOMENTE se há ameaça presente ativa nesta cena final

@@ -231,12 +231,256 @@ def test_gemini_25d_planner_and_fallback() -> None:
     print("[5/5 OK] Diretor Gemini 2.5D + fallback determinístico validados.")
 
 
+def test_camping_forest_continuity_and_legacy_env() -> None:
+    # 1) Relato de acampamento/floresta com menções incidentais de estrada/rodovia e retorno para dentro
+    camp_script = AdaptedScript(
+        story_id="test_camp_continuity",
+        subreddit="BackwoodsCreepy",
+        author="u/campista",
+        upvotes_display="1.8k",
+        comments_display="95",
+        hook_title_pt="Acampamos na floresta longe da estrada e algo nos vigiava",
+        protagonist_lego="explorer",
+        scenes=[
+            SceneSpec(1, "Montamos a barraca no acampamento da floresta bem longe da estrada principal.", ""),
+            SceneSpec(2, "À noite o vento balançou as árvores perto da rodovia distante enquanto eu procurava lenha na escuridão.", ""),
+            SceneSpec(3, "Quando iluminei a trilha, vi uma figura alta e pálida de pé atrás da árvore me olhando no escuro.", ""),
+            SceneSpec(4, "Corri de volta para dentro da casa do guarda e tranquei a porta e a janela enquanto algo batia fora.", ""),
+        ],
+        youtube_title="Algo no acampamento",
+        caption_text="Comente!",
+        hashtags=["#terror"],
+        protagonist_gender="male",
+        horror_theme="skinwalker",
+    )
+
+    with patch.object(cfg, "GEMINI_API_KEY", ""):
+        camp_dirs = sd.plan_story_directives(camp_script, channel_key="terror")
+
+    print("\n--- Sequência Acampamento/Floresta (plan_story_directives offline) ---")
+    for d in camp_dirs:
+        print(
+            f"  Cena {d.scene_index}: env_id={d.env_id} | action_beat={d.action_beat} | "
+            f"camera_mode={d.camera_mode} | prop_main={d.prop_main or '-'} | "
+            f"door_state={d.door_state} | cue={d.overlay_cue or '-'} | extras={list(d.extras)}"
+        )
+
+    assert camp_dirs[0].env_id == "woods_basement", f"Cena 1 acampamento deve iniciar em woods_basement: {camp_dirs[0]}"
+    assert camp_dirs[1].env_id == "woods_basement", (
+        f"Cena 2 não deve trocar para carro/estrada por menção incidental de 'rodovia': {camp_dirs[1]}"
+    )
+    assert camp_dirs[1].prop_main == "flashlight", f"Cena 2 busca no escuro deve ter flashlight: {camp_dirs[1]}"
+    assert camp_dirs[2].env_id == "woods_basement", f"Cena 3 deve seguir em woods_basement: {camp_dirs[2]}"
+    assert camp_dirs[2].action_beat == "monster_or_stalker_reveal", f"Cena 3 criatura me olhando: {camp_dirs[2]}"
+    assert "entity" in camp_dirs[2].extras, f"Cena 3 deve ter entity em extras: {camp_dirs[2]}"
+    assert camp_dirs[2].prop_main == "flashlight", f"Cena 3 na mata deve manter flashlight: {camp_dirs[2]}"
+    assert camp_dirs[3].env_id in ("bedroom_night", "dark_hallway_door"), (
+        f"Cena 4 retorno indoor não pode ficar presa fora: {camp_dirs[3]}"
+    )
+    assert camp_dirs[3].action_beat == "panic_lock_door", f"Cena 4 beat esperado panic_lock_door: {camp_dirs[3]}"
+    assert camp_dirs[3].door_state == "pounding", f"Cena 4 door_state esperado pounding: {camp_dirs[3]}"
+
+    # 2) Continuidade em _plan_legacy_directives: palavra fraca ('estrada', 'árvore', 'trilha') não muda cenário estabelecido
+    legacy_script = AdaptedScript(
+        story_id="test_legacy_cont",
+        subreddit="relatosdoreddit",
+        author="u/relato",
+        upvotes_display="600",
+        comments_display="40",
+        hook_title_pt="Conversa tensa na sala de casa",
+        protagonist_lego="person",
+        scenes=[
+            SceneSpec(1, "Estávamos conversando na sala do apartamento sobre as contas da semana.", ""),
+            SceneSpec(2, "Ele disse que queria morar longe da estrada e perto de alguma árvore tranquila.", ""),
+            SceneSpec(3, "Eu recusei a ideia irritado e perguntei novamente por que ele insistia nisso.", ""),
+        ],
+        youtube_title="Conversa na sala",
+        caption_text="Comente!",
+        hashtags=["#relatos"],
+    )
+    legacy_dirs = sd._plan_legacy_directives(legacy_script, channel_key="relatos")
+    assert all(d.env_id == "living_room_couch" for d in legacy_dirs), (
+        f"_plan_legacy_directives não deveria sair de living_room_couch por 'estrada'/'árvore': {[d.env_id for d in legacy_dirs]}"
+    )
+
+    # 3) Render smoke test de múltiplas fases/poses com duration_sec=8.0
+    import cairo
+    import numpy as np
+
+    cast = sd.build_story_cast(camp_script, "terror")
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, sd.W, sd.H)
+    ctx = cairo.Context(surf)
+    particles = np.zeros((10, 5), dtype=float)
+    for d in camp_dirs:
+        for p_val in (0.1, 0.5, 0.88):
+            sd.render_directed_scene_frame(ctx, d, cast, prog=p_val, t=p_val * 8.0, particles=particles, duration_sec=8.0)
+
+    print("[6/6 OK] Continuidade de acampamento/legado e dinamismo multi-fase (duration_sec=8.0) validados.")
+
+
+def test_horror_beat_refinements() -> None:
+    def _validate_valid_sets(d: sd.SceneDirective) -> None:
+        assert d.env_id in sd._VALID_25D_ENV_IDS, f"env_id inválido: {d.env_id}"
+        assert d.action_beat in sd._VALID_25D_ACTION_BEATS, f"action_beat inválido: {d.action_beat}"
+        assert d.camera_mode in sd._VALID_25D_CAMERA_MODES, f"camera_mode inválido: {d.camera_mode}"
+        assert d.prop_main in sd._VALID_25D_PROPS, f"prop_main inválido: {d.prop_main}"
+        assert d.door_state in sd._VALID_25D_DOOR_STATES, f"door_state inválido: {d.door_state}"
+        assert d.overlay_cue in sd._VALID_25D_OVERLAY_CUES, f"overlay_cue inválido: {d.overlay_cue}"
+        assert all(ex in sd._VALID_25D_EXTRAS for ex in d.extras), f"extras inválidos: {d.extras}"
+
+    with patch.object(cfg, "GEMINI_API_KEY", ""):
+        # 1) door_state em flee_escape: fechado na mata/carro, open_dark ao sair pela porta da casa
+        s_flee = AdaptedScript(
+            story_id="ref_flee_door",
+            subreddit="nosleep",
+            author="u/t",
+            upvotes_display="300",
+            comments_display="12",
+            hook_title_pt="Fuga noturna",
+            protagonist_lego="person",
+            scenes=[
+                SceneSpec(1, "Corri desesperado pela trilha da mata sem olhar para trás.", ""),
+                SceneSpec(2, "Entrei no carro e acelerei fugindo pela rodovia.", ""),
+                SceneSpec(3, "Corri pela porta da sala tentando escapar de casa.", ""),
+            ],
+            youtube_title="Fuga",
+            caption_text="Comente!",
+            hashtags=["#terror"],
+        )
+        d_flee = sd.plan_story_directives(s_flee, channel_key="terror")
+        for d in d_flee:
+            _validate_valid_sets(d)
+        assert d_flee[0].action_beat == "flee_escape" and d_flee[0].door_state == "closed", d_flee[0]
+        assert d_flee[1].door_state == "closed", d_flee[1]
+        assert d_flee[2].action_beat == "flee_escape" and d_flee[2].door_state == "open_dark", d_flee[2]
+
+        # 2) bus_driver_turns_climax: closed sem menção a porta/parada vs open_dark com porta
+        s_bus_no_door = AdaptedScript(
+            story_id="ref_bus_nodoor",
+            subreddit="nosleep",
+            author="u/t",
+            upvotes_display="300",
+            comments_display="12",
+            hook_title_pt="O motorista do ônibus",
+            protagonist_lego="person",
+            scenes=[
+                SceneSpec(1, "Eu estava viajando de ônibus tarde da noite enquanto o motorista dirigia em silêncio.", ""),
+                SceneSpec(2, "O motorista virou-se lentamente e olhou para mim pelo espelho.", ""),
+            ],
+            youtube_title="Ônibus",
+            caption_text="Comente!",
+            hashtags=["#terror"],
+        )
+        d_bus_no_door = sd.plan_story_directives(s_bus_no_door, channel_key="terror")
+        assert d_bus_no_door[1].action_beat == "bus_driver_turns_climax"
+        assert d_bus_no_door[1].door_state == "closed", f"Sem menção a porta/parada deveria ser closed: {d_bus_no_door[1]}"
+
+        s_bus_door = AdaptedScript(
+            story_id="ref_bus_door",
+            subreddit="nosleep",
+            author="u/t",
+            upvotes_display="300",
+            comments_display="12",
+            hook_title_pt="O motorista abriu as portas do ônibus",
+            protagonist_lego="person",
+            scenes=[
+                SceneSpec(1, "Eu estava dentro do ônibus vazio e o motorista parou na esquina.", ""),
+                SceneSpec(2, "Ele virou-se para mim na parada com as portas abertas dizendo pode ir.", ""),
+            ],
+            youtube_title="Ônibus",
+            caption_text="Comente!",
+            hashtags=["#terror"],
+        )
+        d_bus_door = sd.plan_story_directives(s_bus_door, channel_key="terror")
+        assert d_bus_door[1].action_beat == "bus_driver_turns_climax"
+        assert d_bus_door[1].door_state == "open_dark", f"Com menção a porta/parada deveria ser open_dark: {d_bus_door[1]}"
+
+        # 3) bus_stalker_behind: sem falso positivo para "atrás de mim" genérico, mas ativo com passageiro/som
+        b_false, _, _, _, _ = sd._detect_horror_beat(
+            "deixei a mochila no banco e a cidade ficou atrás de mim no ônibus vazio.",
+            1, 2, {"has_under_bed_threat": False, "has_driver": False, "has_bystander_female": False,
+                   "is_delivery": False, "has_victim": False, "has_spouse": False, "has_visible_threat": False,
+                   "has_doctor": False, "n_kids": 0, "has_ally_helper": False}, "", "car_road_night"
+        )
+        assert b_false == "bus_night_ride", f"Falso positivo de bus_stalker_behind: {b_false}"
+        b_true, prop_true, _, _, _ = sd._detect_horror_beat(
+            "um estranho sentado atrás de mim começou a respirar e cantar baixo no ônibus.",
+            1, 2, {"has_under_bed_threat": False, "has_driver": False, "has_bystander_female": False,
+                   "is_delivery": False, "has_victim": False, "has_spouse": False, "has_visible_threat": False,
+                   "has_doctor": False, "n_kids": 0, "has_ally_helper": False}, "", "car_road_night"
+        )
+        assert b_true == "bus_stalker_behind" and prop_true == "music_notes", (b_true, prop_true)
+
+        # 4) Continuidade de read_document preservando "letter" + som+correr pro quarto -> panic_lock_door
+        # + falsos positivos retrospectivos ("parada", "olhos", "pele") + gatilhos PT-BR + _TENSE_BEATS
+        s_misc = AdaptedScript(
+            story_id="ref_misc_ptbr",
+            subreddit="nosleep",
+            author="u/t",
+            upvotes_display="800",
+            comments_display="44",
+            hook_title_pt="O diário antigo e o corredor escuro",
+            protagonist_lego="person",
+            scenes=[
+                SceneSpec(1, "Encontrei um diário velho dentro da gaveta da sala naquela noite.", ""),
+                SceneSpec(2, "Na segunda página estava escrito um aviso com a letra trêmula.", ""),
+                SceneSpec(3, "De repente a luz começou a piscar e a lâmpada apagou no corredor.", ""),
+                SceneSpec(4, "Espiei pelo olho mágico e havia um vulto de pé ali fora.", ""),
+                SceneSpec(5, "Ouvi passos pesados e corri para o quarto escorando a porta.", ""),
+                SceneSpec(6, "Até hoje quando lembro sinto um arrepio na pele e fecho meus olhos com a hora parada.", ""),
+            ],
+            youtube_title="O diário antigo",
+            caption_text="Comente!",
+            hashtags=["#terror"],
+        )
+        d_misc = sd.plan_story_directives(s_misc, channel_key="terror")
+        for d in d_misc:
+            _validate_valid_sets(d)
+        assert d_misc[0].action_beat == "read_document" and d_misc[0].prop_main == "letter", d_misc[0]
+        assert d_misc[1].action_beat == "read_document" and d_misc[1].prop_main == "letter", (
+            f"Continuidade de read_document deveria preservar 'letter': {d_misc[1]}"
+        )
+        assert d_misc[2].action_beat == "investigate_darkness" and d_misc[2].prop_main == "flashlight", d_misc[2]
+        assert d_misc[3].action_beat == "monster_or_stalker_reveal" and d_misc[3].env_id == "dark_hallway_door", d_misc[3]
+        assert d_misc[4].action_beat == "panic_lock_door" and d_misc[4].env_id == "bedroom_night" and d_misc[4].door_state == "pounding", d_misc[4]
+        assert d_misc[5].action_beat != "monster_or_stalker_reveal", (
+            f"Trecho retrospectivo com arrepio na pele/meus olhos/hora parada não deveria disparar criatura: {d_misc[5]}"
+        )
+
+        # 5) _TENSE_BEATS (street_stalker_following, car_followed_night, window_peek_outside)
+        s_tense = AdaptedScript(
+            story_id="ref_tense_cams",
+            subreddit="nosleep",
+            author="u/t",
+            upvotes_display="400",
+            comments_display="20",
+            hook_title_pt="Perseguição na noite",
+            protagonist_lego="person",
+            scenes=[
+                SceneSpec(1, "Eu caminhava pela calçada quando percebi um homem vindo na mesma direção me seguindo.", ""),
+                SceneSpec(2, "Entrei no meu carro e vi pelo retrovisor o mesmo carro atrás de mim.", ""),
+                SceneSpec(3, "Ao chegar em casa espiei pela janela da sala para ver a rua.", ""),
+            ],
+            youtube_title="Perseguição",
+            caption_text="Comente!",
+            hashtags=["#terror"],
+        )
+        d_tense = sd.plan_story_directives(s_tense, channel_key="terror")
+        assert d_tense[0].action_beat == "street_stalker_following" and d_tense[0].camera_mode == "handheld_tense", d_tense[0]
+        assert d_tense[1].action_beat == "car_followed_night" and d_tense[1].camera_mode in ("handheld_tense", "medium_two"), d_tense[1]
+        assert d_tense[2].action_beat == "window_peek_outside" and d_tense[2].camera_mode in ("handheld_tense", "push_in"), d_tense[2]
+
+    print("[7/7 OK] Refinamentos de door_state, props, falsos positivos, PT-BR e _TENSE_BEATS validados.")
+
+
 def main() -> None:
     test_default_style_is_flat25d()
     test_daily_quota_skips_retries()
     test_no_truncated_phrases_and_min_words()
     test_offline_25d_horror_progression()
     test_gemini_25d_planner_and_fallback()
+    test_camping_forest_continuity_and_legacy_env()
+    test_horror_beat_refinements()
     print("\nALL_FLAT25D_DIRECTOR_TESTS_OK")
 
 

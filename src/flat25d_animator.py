@@ -1943,7 +1943,14 @@ FALLBACK_SEQUENCE = [
 ]
 
 
-def _auto_enrich_shot_cfg(narration: str, scene_idx: int, channel_key: str, base_cfg: dict, action_beat: str = "") -> dict:
+def _auto_enrich_shot_cfg(
+    narration: str,
+    scene_idx: int,
+    channel_key: str,
+    base_cfg: dict,
+    action_beat: str = "",
+    env_changed: bool = False,
+) -> dict:
     """Enriquece automaticamente passagens de tempo e flashbacks com total coerência narrativa."""
     cfg = dict(base_cfg)
     low = narration.lower()
@@ -1974,7 +1981,7 @@ def _auto_enrich_shot_cfg(narration: str, scene_idx: int, channel_key: str, base
             cfg.setdefault("flashback", True)
         elif "sétimo andar" in low and scene_idx >= 5:
             cfg["time_label"] = "DESCIDA  •  7º ANDAR"
-    if scene_idx in (2, 4, 5) and "transition_in" not in cfg and not cfg.get("clock_spin") and not cfg.get("flashback"):
+    if (scene_idx in (2, 4, 5) or env_changed) and "transition_in" not in cfg and not cfg.get("clock_spin") and not cfg.get("flashback"):
         cfg["transition_in"] = "whip"
     return cfg
 
@@ -2046,11 +2053,20 @@ def render_flat25d_slideshow(
 
     global_t = 0.0
     dt = 1.0 / VIDEO_FPS
+    prev_env_id = ""
 
     for s_idx, (scene, dur, directive) in enumerate(zip(script.scenes, scene_durations, directives), start=1):
         n_frames = max(12, int(round(dur * VIDEO_FPS)))
         raw_cfg = scene.shot_config if isinstance(scene.shot_config, dict) else {}
-        shot_cfg = _auto_enrich_shot_cfg(scene.narration, s_idx, channel_key, raw_cfg, action_beat=directive.action_beat)
+        env_changed = bool(prev_env_id and directive.env_id != prev_env_id)
+        shot_cfg = _auto_enrich_shot_cfg(
+            scene.narration,
+            s_idx,
+            channel_key,
+            raw_cfg,
+            action_beat=directive.action_beat,
+            env_changed=env_changed,
+        )
         explicit_shot = shot_cfg.get("shot") if shot_cfg.get("shot") in all_shots else None
 
         if explicit_shot:
@@ -2070,11 +2086,12 @@ def render_flat25d_slideshow(
             for lf in range(n_frames):
                 prog = lf / max(1, n_frames - 1)
                 scene_t = lf * dt
-                render_directed_scene_frame(ctx, directive, story_cast, prog, global_t, particles)
+                render_directed_scene_frame(ctx, directive, story_cast, prog, global_t, particles, duration_sec=dur)
                 _draw_time_transitions_and_fx(ctx, lf, n_frames, scene_t, shot_cfg)
                 surface.flush()
                 proc.stdin.write(surface.get_data())
                 global_t += dt
+        prev_env_id = directive.env_id
 
     proc.stdin.close()
     ret = proc.wait()

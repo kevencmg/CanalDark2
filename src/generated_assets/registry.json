@@ -115,6 +115,61 @@
       "source_mode": "llm_retry",
       "vertex_count": 2304,
       "parts_count": 12
+    },
+    "security_badge": {
+      "asset_id": "security_badge",
+      "kind": "prop",
+      "module_path": "security_badge.py",
+      "description": "Small plastic security badge with a lanyard, placed on the reception desk, roughly 0.1 meters in size, metallic clip and white card.",
+      "fallback_native": "cardboard_box_stack",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 1044,
+      "parts_count": 1
+    },
+    "parking_gate_barrier": {
+      "asset_id": "parking_gate_barrier",
+      "kind": "prop",
+      "module_path": "parking_gate_barrier.py",
+      "description": "Vertical automated parking gate barrier made of red and white striped metal, blocking the underground exit, 1.2 meters high by 3 meters long.",
+      "fallback_native": "cardboard_box_stack",
+      "biome_tags": [],
+      "source_mode": "llm_retry",
+      "vertex_count": 900,
+      "parts_count": 2
+    },
+    "flashing_doorknob": {
+      "asset_id": "flashing_doorknob",
+      "kind": "prop",
+      "module_path": "flashing_doorknob.py",
+      "description": "A metallic brass doorknob mounted on a wooden interior door, visibly vibrating and rattling rapidly with motion blur effect, about 0.1 meters in diameter.",
+      "fallback_native": "door_with_handle",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 864,
+      "parts_count": 5
+    },
+    "security_guard_uniform": {
+      "asset_id": "security_guard_uniform",
+      "kind": "prop",
+      "module_path": "security_guard_uniform.py",
+      "description": "Dark blue security guard uniform shirt with shoulder patches and a utility belt, placed on the reception desk, 1 meter wide, made of polyester fabric.",
+      "fallback_native": "cardboard_box_stack",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 324,
+      "parts_count": 2
+    },
+    "panic_button_panel": {
+      "asset_id": "panic_button_panel",
+      "kind": "prop",
+      "module_path": "panic_button_panel.py",
+      "description": "Wall-mounted red emergency panic button panel with a protective flip cover, 0.2 meters tall, made of hard red plastic and metal.",
+      "fallback_native": "landline_phone",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 684,
+      "parts_count": 2
     }
   }
 }
