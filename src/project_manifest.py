@@ -18,7 +18,15 @@ from src.config import (
     LONG_VOICE_TARGET_LUFS,
 )
 
-ALLOWED_CAMERA_MOTIONS = {"slow_zoom_in", "slow_zoom_out", "pan_horizontal"}
+ALLOWED_CAMERA_MOTIONS = {
+    "slow_zoom_in",
+    "slow_zoom_out",
+    "pan_horizontal",
+    "pan_left",
+    "pan_right",
+    "drift_up_zoom",
+    "drift_down_zoom",
+}
 ALLOWED_ENVIRONMENTS = {
     # 12 Ambientes Canônicos
     "attic_or_storage",

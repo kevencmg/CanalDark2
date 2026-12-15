@@ -104,7 +104,10 @@ def clean_text_for_tts(text: str) -> str:
 
     Preserva a grafia original em reddit_card.py e metadados do YouTube; altera apenas o texto enviado ao TTS.
     """
-    out = str(text or "")
+    out = unicodedata.normalize("NFC", str(text or ""))
+    out = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff\ufffd]+", "", out)
+    out = re.sub(r"[\u00a0\u2000-\u200a\u202f\u205f\u3000]+", " ", out)
+    out = re.sub(r"[\u0370-\u1dff\u2190-\u2bff\u3001-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+", " ", out)
     for pat, repl in _TTS_FORUM_STRIP_PATTERNS:
         out = pat.sub(repl, out)
     out = re.sub(r"https?://\S+", "", out)
@@ -113,8 +116,10 @@ def clean_text_for_tts(text: str) -> str:
     out = re.sub(r"([A-Za-zÀ-ÿ0-9]+)\s*/\s*([A-Za-zÀ-ÿ0-9]+)", r"\1 ou \2", out)
     out = out.replace("/", " ")
     out = re.sub(r"\[\s*|\s*\]", " ", out)
+    out = re.sub(r"\(\s*\)", " ", out)
     for pat, repl in _TTS_PHONETIC_GLOSSARY:
         out = pat.sub(repl, out)
+    out = re.sub(r"([,;])\1+", r"\1", out)
     out = re.sub(r"[ \t\r\n]+", " ", out)
     out = re.sub(r"\s+([,.!?;:])", r"\1", out)
     out = re.sub(r"^[.,;:—–\-\s]+", "", out)

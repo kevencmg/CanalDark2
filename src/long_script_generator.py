@@ -111,7 +111,41 @@ LONG_CHAPTER_BLUEPRINT: list[dict[str, Any]] = [
     },
 ]
 
-_CAMERA_CYCLE = ("slow_zoom_in", "pan_horizontal", "slow_zoom_out")
+_CAMERA_CYCLE = (
+    "slow_zoom_in",
+    "pan_right",
+    "drift_up_zoom",
+    "slow_zoom_out",
+    "pan_left",
+    "drift_down_zoom",
+)
+
+
+def _choose_long_camera_motion(
+    scene_idx: int,
+    prev_motion: str = "",
+    tension_score: float = 0.0,
+    chapter_role: str = "",
+) -> str:
+    """Seleciona movimento variado para cenas 16:9 sem repetir movimento ou direção consecutiva."""
+    base_idx = max(0, int(scene_idx) - 1) % len(_CAMERA_CYCLE)
+    ordered = list(_CAMERA_CYCLE[base_idx:]) + list(_CAMERA_CYCLE[:base_idx])
+    if tension_score >= 6.0 and "slow_zoom_in" != prev_motion:
+        ordered.remove("slow_zoom_in")
+        ordered.insert(0, "slow_zoom_in")
+    elif chapter_role == "cta" and "slow_zoom_out" != prev_motion:
+        ordered.remove("slow_zoom_out")
+        ordered.insert(0, "slow_zoom_out")
+
+    for cand in ordered:
+        if cand == prev_motion:
+            continue
+        if prev_motion in ("pan_left", "pan_horizontal") and cand in ("pan_left", "pan_horizontal"):
+            continue
+        if prev_motion == "pan_right" and cand in ("pan_right", "pan_horizontal"):
+            continue
+        return cand
+    return next((c for c in _CAMERA_CYCLE if c != prev_motion), "slow_zoom_in")
 
 
 @dataclass
@@ -256,21 +290,21 @@ _BUILTIN_LONG_HORROR_STORIES: list[dict[str, str]] = [
     },
 ]
 
-_SENSORY_ELABORATION_BRIDGES: list[str] = [
+_INDOOR_SENSORY_BRIDGES: list[str] = [
     (
-        "O ar dentro do cômodo parecia denso e gelado... como se toda a umidade da madrugada tivesse se concentrado "
+        "O ar ali dentro parecia denso e gelado... como se toda a umidade da madrugada tivesse se concentrado "
         "ao redor das paredes escuras. Cada pequeno estalo da madeira soava amplificado no silêncio absoluto, "
         "obrigando meus sentidos a ficarem em alerta máximo enquanto a penumbra se fechava ao meu redor."
     ),
     (
-        "Fiquei ali sem ousar respirar fundo, ouvindo o próprio pulso martelar nos ouvidos... porque havia algo "
+        "Fiquei imóvel sem ousar respirar fundo, ouvindo o próprio pulso martelar nos ouvidos... porque havia algo "
         "profundamente errado na forma como as sombras se estendiam além da luz fraca. Era a sensação nítida "
         "de estar sendo observado por olhos invisíveis que aguardavam apenas o menor movimento meu."
     ),
     (
-        "A luz alaranjada da rua filtrava pela fresta estreita, cortando a poeira suspensa no ar parado... "
-        "mas não bastava para revelar o que se escondia no canto mais fundo do corredor. Meu instinto gritava "
-        "para recuar, ainda que a curiosidade e o choque mantivessem meus pés pregados no piso frio."
+        "Um filete de luz alaranjada da rua atravessava a penumbra, cortando a poeira suspensa no ar parado... "
+        "mas não bastava para revelar o que se escondia no ponto mais escuro à frente. Meu instinto gritava "
+        "para recuar, ainda que a apreensão mantivesse meus pés pregados no lugar."
     ),
     (
         "Cada segundo parecia se arrastar por uma eternidade. O som abafado lá fora havia cessado por completo, "
@@ -278,6 +312,77 @@ _SENSORY_ELABORATION_BRIDGES: list[str] = [
         "impossível de explicar racionalmente."
     ),
 ]
+
+_OUTDOOR_SENSORY_BRIDGES: list[str] = [
+    (
+        "A neblina fria avançava rente ao chão e engolia o contorno das árvores ao redor... transformando cada "
+        "sombra distante em uma silhueta ameaçadora sob o céu noturno."
+    ),
+    (
+        "O vento cortava a escuridão aberta carregando um silêncio pesado demais para aquela hora da noite... "
+        "sem grilos, sem folhas farfalhando, apenas a sensação clara de que algo acompanhava meus passos."
+    ),
+    (
+        "Sob a claridade pálida que mal atravessava as copas escuras, o caminho à frente parecia se alongar "
+        "além do normal... enquanto a distância entre mim e qualquer lugar seguro aumentava a cada passo."
+    ),
+    (
+        "Mantive a respiração curta para não produzir nenhum som no ar gelado da noite... tentando distinguir "
+        "o que era galho balançando ao vento do que permanecia completamente imóvel na escuridão."
+    ),
+    (
+        "O cheiro forte de terra úmida e folhas esmagadas subia do terreno escuro enquanto meus pés afundavam "
+        "no solo frio... e qualquer claridade distante parecia encolher diante da noite fechada."
+    ),
+    (
+        "Mais adiante, a sombra espessa entre os troncos parecia se mover contra a direção do vento... como se "
+        "algo alto contornasse nosso trajeto mantendo sempre a mesma distância exata."
+    ),
+    (
+        "A luz amarelada de um único poste distante tremulou por dois segundos antes de enfraquecer... deixando "
+        "o gramado e a linha da mata mergulhados em uma penumbra azulada impossível de decifrar."
+    ),
+    (
+        "Cada passo sobre o cascalho seco ecoava alto demais na imensidão vazia... dando a nítida impressão de "
+        "que estávamos expondo nossa posição exata para quem quer que vigiasse do escuro."
+    ),
+    (
+        "Olhei por cima do ombro por uma fração de segundo e não vi movimento algum... mas o ar frio na nuca "
+        "continuava intenso, como se alguém estivesse parado logo atrás da linha de visão."
+    ),
+    (
+        "Até os insetos noturnos tinham parado de fazer ruído naquele trecho aberto... deixando apenas o som "
+        "abafado do nosso próprio fôlego cortando a madrugada."
+    ),
+]
+
+_VEHICLE_SENSORY_BRIDGES: list[str] = [
+    (
+        "Dentro da cabine fechada, o zumbido constante do motor não conseguia abafar o estrondo do meu próprio "
+        "coração... enquanto o facho dos faróis recortava apenas poucos metros da escuridão à frente."
+    ),
+    (
+        "A cada trecho deserto da pista, a sensação de isolamento crescia atrás do para-brisa embaçado... como se "
+        "nenhuma outra pessoa estivesse acordada em quilômetros ao redor."
+    ),
+    (
+        "Meus dedos apertaram o volante com força enquanto os olhos alternavam entre o asfalto escuro e o "
+        "espelho retrovisor... aguardando qualquer reflexo fora do lugar surgir atrás do veículo."
+    ),
+    (
+        "O som dos pneus sobre o terreno escuro parecia o único elo com a realidade... mas a escuridão dos dois "
+        "lados da via dava a impressão de que algo corria paralelo fora do alcance da luz."
+    ),
+]
+
+_SENSORY_ELABORATION_BRIDGES: list[str] = list(_INDOOR_SENSORY_BRIDGES)
+
+
+def _sanitize_chapter_paragraphs(text: str) -> str:
+    """Limpa parágrafo a parágrafo antes do TTS/legendas preservando as quebras de respiro."""
+    paras = [p.strip() for p in re.split(r"\n{2,}", text or "") if p.strip()]
+    cleaned = [_sanitize_narration_text(p) for p in paras]
+    return "\n\n".join(p for p in cleaned if p)
 
 
 def _word_count(text: str) -> int:
@@ -328,21 +433,52 @@ def _extract_cold_open_from_stories(stories_pt: list[dict[str, str]], target_wor
     return combined
 
 
+def _pick_unique_sensory_bridge(
+    chapter_text: str,
+    seed_offset: int,
+    used_bridges: set[str] | None = None,
+) -> str:
+    """Escolhe uma ponte sensorial coerente com o ambiente do capítulo sem repetir entre capítulos."""
+    cat, _ = _detect_chapter_env_context(chapter_text)
+    if cat == "vehicle":
+        pool = _VEHICLE_SENSORY_BRIDGES
+    elif cat.startswith("outdoor_"):
+        pool = _OUTDOOR_SENSORY_BRIDGES
+    else:
+        pool = _INDOOR_SENSORY_BRIDGES
+
+    used = used_bridges if used_bridges is not None else set()
+    n = len(pool)
+    for off in range(n):
+        cand = pool[(seed_offset + off) % n]
+        if cand not in used and cand not in chapter_text:
+            used.add(cand)
+            return cand
+    for off in range(n):
+        cand = pool[(seed_offset + off) % n]
+        if cand not in chapter_text:
+            used.add(cand)
+            return cand
+    return pool[seed_offset % n]
+
+
 def _adjust_chapter_word_count(
     text: str,
     min_w: int,
     max_w: int,
     seed_offset: int = 0,
+    used_bridges: set[str] | None = None,
 ) -> str:
     """Ajusta deterministicamente o texto do capítulo para caber no intervalo sem truncar frases ao meio."""
     cur = re.sub(r"\r\n?", "\n", text).strip()
     wc = _word_count(cur)
+    used = used_bridges if used_bridges is not None else set()
 
-    # Expande usando pontes sensoriais atmosféricas se estiver curto
+    # Expande usando pontes sensoriais atmosféricas distintas e coerentes com o ambiente
     bridge_idx = seed_offset
     attempts = 0
     while wc < min_w and attempts < 8:
-        bridge = _SENSORY_ELABORATION_BRIDGES[bridge_idx % len(_SENSORY_ELABORATION_BRIDGES)]
+        bridge = _pick_unique_sensory_bridge(cur, bridge_idx, used_bridges=used)
         paragraphs = [p.strip() for p in re.split(r"\n{2,}", cur) if p.strip()]
         insert_pos = max(1, len(paragraphs) // 2)
         paragraphs.insert(insert_pos, bridge)
@@ -375,19 +511,23 @@ def _adjust_chapter_word_count(
     return cur
 
 
-def _calibrate_total_words(chapters: list[DraftChapter]) -> list[DraftChapter]:
+def _calibrate_total_words(
+    chapters: list[DraftChapter],
+    used_bridges: set[str] | None = None,
+) -> list[DraftChapter]:
     """Garante que o somatório total de palavras fique estritamente entre 1.450 e 1.650 palavras."""
     total = sum(c.word_count for c in chapters)
     if LONG_MIN_WORDS <= total <= LONG_MAX_WORDS:
         return chapters
 
+    used = used_bridges if used_bridges is not None else set()
     # Ajusta preferencialmente os Atos 2, 3 e 1 (preservando Cold Open e CTA intactos)
     adjustable_order = [2, 3, 1]
     guard = 0
     while total < LONG_MIN_WORDS and guard < 12:
         ch_idx = adjustable_order[guard % len(adjustable_order)]
         ch = chapters[ch_idx]
-        bridge = _SENSORY_ELABORATION_BRIDGES[guard % len(_SENSORY_ELABORATION_BRIDGES)]
+        bridge = _pick_unique_sensory_bridge(ch.narration_text, guard + ch_idx, used_bridges=used)
         paras = [p.strip() for p in re.split(r"\n{2,}", ch.narration_text) if p.strip()]
         paras.insert(max(1, len(paras) // 2), bridge)
         ch.narration_text = "\n\n".join(paras)
@@ -499,8 +639,8 @@ Retorne APENAS este JSON:
     for idx, bp in enumerate(LONG_CHAPTER_BLUEPRINT):
         item = raw_chapters[idx]
         txt = _convert_bullet_list_to_narrative(str(item.get("narration_text", "")).strip())
-        txt = _ensure_pt_br(_sanitize_narration_text(txt))
-        txt = _sanitize_narration_text(_polish_pt_br_idioms(txt))
+        txt = _ensure_pt_br(_sanitize_chapter_paragraphs(txt))
+        txt = _sanitize_chapter_paragraphs(_polish_pt_br_idioms(txt))
         chapters.append(
             DraftChapter(
                 chapter_index=bp["chapter_index"],
@@ -540,12 +680,13 @@ def _generate_long_draft_fallback(
     if stories:
         for st in stories[:3]:
             needs_tx = (st.lang != "pt") or _is_mostly_english(st.title) or _is_mostly_english(st.selftext)
-            t_pt = _polish_pt_br_idioms(_ensure_pt_br(st.title, force_translate=needs_tx))
-            b_pt = _polish_pt_br_idioms(_ensure_pt_br(st.selftext, force_translate=needs_tx))
+            t_pt = _sanitize_narration_text(_polish_pt_br_idioms(_ensure_pt_br(st.title, force_translate=needs_tx)))
+            b_pt = _sanitize_chapter_paragraphs(_polish_pt_br_idioms(_ensure_pt_br(st.selftext, force_translate=needs_tx)))
             prepared.append({"title": t_pt, "text": b_pt})
 
     while len(prepared) < 3:
         fallback_item = dict(_BUILTIN_LONG_HORROR_STORIES[len(prepared) % len(_BUILTIN_LONG_HORROR_STORIES)])
+        fallback_item["text"] = _sanitize_chapter_paragraphs(fallback_item["text"])
         prepared.append(fallback_item)
 
     # Ordena o relato mais denso para o Ato II (~4 min)
@@ -554,7 +695,9 @@ def _generate_long_draft_fallback(
     act1_story = prepared_sorted[1]
     act3_story = prepared_sorted[2]
 
-    cold_open_txt = _extract_cold_open_from_stories([act2_story, act3_story, act1_story], target_words=110)
+    cold_open_txt = _sanitize_chapter_paragraphs(
+        _extract_cold_open_from_stories([act2_story, act3_story, act1_story], target_words=110)
+    )
 
     act1_intro = (
         f"Nosso primeiro relato começa de forma simples... mas termina onde ninguém gostaria de estar sozinho. "
@@ -577,13 +720,15 @@ def _generate_long_draft_fallback(
     )
 
     raw_texts = [cold_open_txt, act1_intro, act2_intro, act3_intro, cta_txt]
+    used_bridges: set[str] = set()
     chapters: list[DraftChapter] = []
     for idx, bp in enumerate(LONG_CHAPTER_BLUEPRINT):
         adjusted = _adjust_chapter_word_count(
-            raw_texts[idx],
+            _sanitize_chapter_paragraphs(raw_texts[idx]),
             min_w=bp["min_words"],
             max_w=bp["max_words"],
             seed_offset=idx * 2,
+            used_bridges=used_bridges,
         )
         chapters.append(
             DraftChapter(
@@ -592,11 +737,11 @@ def _generate_long_draft_fallback(
                 title=bp["title"],
                 role=bp["role"],
                 ambient_profile=bp["ambient_profile"],
-                narration_text=adjusted,
+                narration_text=_sanitize_chapter_paragraphs(adjusted),
             )
         )
 
-    chapters = _calibrate_total_words(chapters)
+    chapters = _calibrate_total_words(chapters, used_bridges=used_bridges)
     base_title = topic.strip() if topic else act2_story["title"]
     yt_title = f"{base_title[:72]} — 3 Relatos de Terror Reais"[:95]
     story_id = f"long_{stories[0].post_id}" if stories else "long_antologia"
@@ -664,27 +809,59 @@ def load_long_draft_file(path: str | Path) -> LongDraftScript:
 # SEGMENTAÇÃO DE CENAS (8–12s), PROMPTS TRAVADOS, SFX (-0.5s) & SHORT HOOKS
 # =============================================================================
 
-_VISUAL_ENV_MAP: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"(corredor|prédio|bloco|elevador|lâmpada|fluorescente)", re.I),
+_EXPLICIT_INDOOR_ROOM_RE = re.compile(
+    r"\b(?:quarto|cama|banheiro|espelho|corredor|pr[ée]dio|elevador|cozinha|sala|sof[áa]|por[ãa]o|s[óo]t[ãa]o|escrit[óo]rio|guarita|recep[çc][ãa]o)\b",
+    re.IGNORECASE,
+)
+_VEHICLE_CTX_RE = re.compile(
+    r"\b(?:carro|caminhonete|picape|pickup|4x4|jipe|suv|volante|retrovisor|para-brisa|parabrisa|farol|far[óo]is|t[úu]nel|banco\s+de\s+tr[áa]s|banco\s+do\s+passageiro|cabine|acelerei|acelerador)\b",
+    re.IGNORECASE,
+)
+
+_VISUAL_ENV_RULES: list[tuple[str, re.Pattern[str], str]] = [
+    ("outdoor_park",
+     re.compile(r"\b(?:parque|gramado|pra[çc]a|bosque|jardim|campo\s+aberto|campinho)\b", re.I),
+     "wide dark nocturnal urban park with silhouetted trees, damp grass expanse, and distant warm amber streetlamp glow"),
+    ("outdoor_forest",
+     re.compile(r"\b(?:floresta|mata|trilha|[áa]rvores?|pinheiros?|acampamento|barraca|clareira|mato)\b", re.I),
+     "dense nocturnal woodland trail bordered by tall jagged pine silhouettes and cold slate-blue mist"),
+    ("vehicle",
+     re.compile(r"\b(?:carro|caminhonete|picape|pickup|volante|retrovisor|para-brisa|parabrisa|farol|far[óo]is|t[úu]nel|banco\s+de\s+tr[áa]s|cabine)\b", re.I),
+     "dark interior silhouette of a night vehicle windshield looking out onto a misty rural road lit by warm amber beam"),
+    ("outdoor_road",
+     re.compile(r"\b(?:estrada|estradas\s+de\s+terra|rodovia|pista|asfalto|serra|acostamento)\b", re.I),
+     "lonely rural night road disappearing into dense slate-blue mist bordered by tall tree silhouettes and wooden posts"),
+    ("outdoor_weather",
+     re.compile(r"\b(?:neblina|n[ée]voa|chuva|tempestade|garoa|vento\s+frio)\b", re.I),
+     "open misty night landscape under pale cold moonlight with drifting fog banks and dark tree silhouettes"),
+    ("indoor",
+     re.compile(r"\b(?:corredor|pr[ée]dio|elevador|fluorescente)\b", re.I),
      "long narrow abandoned institutional corridor with a flickering warm orange ceiling bulb at the far end"),
-    (re.compile(r"(escada|degrau|corta-fogo|andar|subir)", re.I),
+    ("indoor",
+     re.compile(r"\b(?:escada|degrau|corta-fogo|andar|subir)\b", re.I),
      "steep concrete stairwell descending into pitch darkness lit by a dim red emergency exit glow"),
-    (re.compile(r"(floresta|mata|árvore|estrada|serra|neblina|névoa|chuva)", re.I),
-     "lonely rural dirt road bordered by tall jagged pine silhouettes and dense slate-blue mist under cold moonlight"),
-    (re.compile(r"(carro|farol|túnel|rodovia|retrovisor|volante)", re.I),
-     "stalled vintage car parked inside a dark concrete tunnel mouth, warm amber headlights cutting through thick fog"),
-    (re.compile(r"(quarto|cama|cobertor|dorm|acord)", re.I),
+    ("indoor",
+     re.compile(r"\b(?:quarto|cama|cobertor|dorm|acord)\b", re.I),
      "dimly lit bedroom interior with deep charcoal corners, a pale moonlight rectangle on the floor and tall window frame"),
-    (re.compile(r"(janela|vidro|cortina|fresta|fora)", re.I),
+    ("indoor",
+     re.compile(r"\b(?:espelho|reflexo|banheiro|pia)\b", re.I),
+     "cracked wall mirror in a shadowy bathroom reflecting an eerie dimly lit room behind a lone dark silhouette"),
+    ("indoor",
+     re.compile(r"\b(?:janela|vidro|cortina|fresta)\b", re.I),
      "dark interior window overlooking moonlit trees, faint condensation and a shadowy silhouette outside the glass"),
-    (re.compile(r"(porta|ferrolho|fechadura|guarita|corrente|chave)", re.I),
+    ("indoor",
+     re.compile(r"\b(?:porta|ferrolho|fechadura|guarita|corrente|chave)\b", re.I),
      "heavy ajar wooden or iron door revealing a pitch-black gap and subtle warm orange rim light along the doorframe"),
-    (re.compile(r"(cozinha|mesa|sala|sofá|casa|porão|sótão)", re.I),
-     "quiet nocturnal house living room and hallway in deep slate shadow with a single warm table lamp casting long silhouettes"),
-    (re.compile(r"(rádio|celular|tela|monitor|câmera|áudio|gravação)", re.I),
-     "dark surveillance desk or glowing smartphone screen casting cold pale light against deep charcoal shadows with red indicator LED"),
-    (re.compile(r"(espelho|reflexo|banheiro|rosto)", re.I),
-     "cracked wall mirror in a shadowy hallway reflecting an eerie dimly lit room behind a lone dark silhouette"),
+    ("indoor",
+     re.compile(r"\b(?:cozinha|mesa|sala|sof[áa]|por[ãa]o|s[óo]t[ãa]o|escrit[óo]rio)\b", re.I),
+     "quiet nocturnal house room in deep slate shadow with a single warm lamp casting long dramatic silhouettes"),
+    ("indoor",
+     re.compile(r"\b(?:r[áa]dio|celular|tela|monitor|c[âa]mera|[áa]udio|grava[çc][ãa]o)\b", re.I),
+     "dark desk or glowing screen casting cold pale light against deep charcoal shadows with red indicator LED"),
+]
+
+_VISUAL_ENV_MAP: list[tuple[re.Pattern[str], str]] = [
+    (pat, desc) for _, pat, desc in _VISUAL_ENV_RULES
 ]
 
 _VISUAL_ACTION_MAP: list[tuple[re.Pattern[str], str]] = [
@@ -695,10 +872,44 @@ _VISUAL_ACTION_MAP: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"(corri|corre|fug|passos|aceler)", re.I),
      "tense lone silhouette mid-stride retreating down the dark space with dramatic diagonal shadows"),
     (re.compile(r"(sussurr|ouvi|rádio|estática|respiração|batida)", re.I),
-     "frozen tense silhouette listening intently near a dark doorway, heightened suspense framing"),
+     "frozen tense silhouette listening intently in the dark stillness, heightened suspense framing"),
     (re.compile(r"(pegadas|barro|dedos|marca|queimad)", re.I),
-     "dramatic low-angle close composition focusing on eerie traces on the cold floor lit by warm orange accent"),
+     "dramatic low-angle close composition focusing on eerie traces on the cold ground lit by warm orange accent"),
 ]
+
+
+def _detect_chapter_env_context(chapter_text: str) -> tuple[str, str]:
+    """Determina o cenário predominante do capítulo (parque/floresta/estrada/veículo vs. interno)."""
+    txt = str(chapter_text or "")
+    if not txt.strip():
+        return ("", "")
+
+    scores: dict[str, int] = {}
+    first_desc: dict[str, str] = {}
+    has_vehicle = bool(_VEHICLE_CTX_RE.search(txt))
+    for cat, pat, desc in _VISUAL_ENV_RULES:
+        if cat == "vehicle" and not has_vehicle:
+            continue
+        hits = len(pat.findall(txt))
+        if hits:
+            scores[cat] = scores.get(cat, 0) + hits
+            first_desc.setdefault(cat, desc)
+
+    outdoor_cats = ("outdoor_park", "outdoor_forest", "outdoor_road", "outdoor_weather")
+    outdoor_total = sum(scores.get(c, 0) for c in outdoor_cats)
+    vehicle_total = scores.get("vehicle", 0)
+    indoor_total = scores.get("indoor", 0)
+
+    if vehicle_total >= 2 and vehicle_total >= indoor_total:
+        return ("vehicle", first_desc["vehicle"])
+    if outdoor_total > 0 and outdoor_total >= indoor_total:
+        best_out = max((c for c in outdoor_cats if scores.get(c, 0) > 0), key=lambda c: scores[c])
+        return (best_out, first_desc[best_out])
+    if vehicle_total > 0 and vehicle_total > indoor_total:
+        return ("vehicle", first_desc["vehicle"])
+    if indoor_total > 0:
+        return ("indoor", first_desc["indoor"])
+    return ("", "")
 
 _SFX_KEYWORD_RULES: list[tuple[str, re.Pattern[str]]] = [
     ("stinger", re.compile(r"^(susto|choque|grit|sangue|queimad|impossível|apareceu|paralis|morto|escuridão|desaparec)", re.I)),
@@ -718,13 +929,33 @@ def _build_scene_visual_prompt(
     scene_id: int,
     chapter_role: str,
     style_prefix: str,
+    chapter_text: str = "",
 ) -> str:
-    """Constrói visual_prompt iniciando exatamente com `style_prefix` travado + descrição única da cena."""
-    env_desc = "atmospheric dark interior room with deep slate shadows and selective warm amber doorway light"
-    for pat, desc in _VISUAL_ENV_MAP:
+    """Constrói visual_prompt iniciando exatamente com `style_prefix` travado + ambientação coerente com cena e capítulo."""
+    chap_cat, chap_desc = _detect_chapter_env_context(chapter_text)
+    has_scene_vehicle = bool(_VEHICLE_CTX_RE.search(narration))
+    has_explicit_room = bool(_EXPLICIT_INDOOR_ROOM_RE.search(narration))
+
+    matched_cat = ""
+    env_desc = ""
+    for cat, pat, desc in _VISUAL_ENV_RULES:
+        if cat == "vehicle" and not has_scene_vehicle and chap_cat != "vehicle":
+            continue
         if pat.search(narration):
+            matched_cat = cat
             env_desc = desc
             break
+
+    # Mantém cenário externo/veicular do capítulo quando a frase neutra não menciona cômodo fechado
+    if (chap_cat.startswith("outdoor_") or chap_cat == "vehicle") and not has_explicit_room:
+        if not env_desc or matched_cat == "indoor":
+            matched_cat = chap_cat
+            env_desc = chap_desc
+
+    if not env_desc:
+        env_desc = chap_desc or (
+            "atmospheric dark interior room with deep slate shadows and selective warm amber doorway light"
+        )
 
     act_desc = "clean minimalist human silhouette framed off-center in eerie stillness"
     for pat, desc in _VISUAL_ACTION_MAP:
@@ -732,13 +963,21 @@ def _build_scene_visual_prompt(
             act_desc = desc
             break
 
-    compositions = (
-        "wide establishing composition",
-        "low-angle suspense perspective",
-        "over-the-shoulder silhouette framing",
-        "deep corridor vanishing point view",
-        "cinematic side-profile composition",
-    )
+    if matched_cat.startswith("outdoor_") or matched_cat == "vehicle":
+        compositions = (
+            "wide establishing composition",
+            "low-angle suspense perspective",
+            "cinematic side-profile composition",
+            "deep misty horizon perspective",
+        )
+    else:
+        compositions = (
+            "wide establishing composition",
+            "low-angle suspense perspective",
+            "over-the-shoulder silhouette framing",
+            "deep corridor vanishing point view",
+            "cinematic side-profile composition",
+        )
     comp = compositions[(scene_id - 1) % len(compositions)]
 
     if chapter_role == "cold_open":
@@ -753,28 +992,46 @@ def _build_scene_visual_prompt(
     return f"{style_prefix.strip()} {env_desc}, {act_desc}, {comp}, {mood_tag}."
 
 
+_LLM_INDOOR_LEAK_RE = re.compile(
+    r"\b(?:corridor|hallway|bedroom|living\s+room|kitchen|bathroom|doorway|stairwell|basement)\b",
+    re.IGNORECASE,
+)
+_LLM_VEHICLE_LEAK_RE = re.compile(
+    r"\b(?:car|vehicle|truck|pickup|headlights?|windshield|sedan|suv)\b",
+    re.IGNORECASE,
+)
+
+
 def _maybe_enrich_visual_prompts_with_gemini(
     scenes: list[LongSceneSpec],
     style_prefix: str,
+    chapter_texts: dict[int, str] | None = None,
 ) -> None:
-    """Opcionalmente refina as descrições visuais via Gemini em lotes grandes mantendo o prefixo travado."""
+    """Opcionalmente refina as descrições visuais via Gemini em lotes grandes mantendo coerência externo/interno."""
     if not GEMINI_API_KEY or not scenes:
         return
     try:
-        from google import genai
         from google.genai import types
 
         import src.config as _cfg
         from src.gemini_client import _call_gemini_with_retry
 
+        ch_map = chapter_texts or {}
         batch_size = 30
         for start in range(0, len(scenes), batch_size):
             batch = scenes[start : start + batch_size]
-            payload = [{"scene_id": sc.scene_id, "narration": sc.narration} for sc in batch]
+            payload = []
+            for sc in batch:
+                chap_cat, _ = _detect_chapter_env_context(ch_map.get(sc.chapter_index, ""))
+                item: dict[str, Any] = {"scene_id": sc.scene_id, "narration": sc.narration}
+                if chap_cat and not _EXPLICIT_INDOOR_ROOM_RE.search(sc.narration):
+                    item["setting_hint"] = chap_cat
+                payload.append(item)
             prompt = (
                 "Generate concise visual scene descriptions in ENGLISH (14 to 24 words each) for a minimalist 2D dark flat "
-                "vector horror illustration. Describe ONLY the concrete location, lighting accent (warm orange or red), and "
-                "silhouette action/subject. Do NOT include any style prefix or text overlays.\n"
+                "vector horror illustration. Respect any setting_hint (keep outdoor/park/forest/road scenes outdoors without "
+                "hallways, bedrooms, or unexpected cars). Describe ONLY the concrete location, lighting accent, and silhouette "
+                "action. Do NOT include any style prefix or text overlays.\n"
                 f"Input JSON:\n{json.dumps(payload, ensure_ascii=False)}\n"
                 'Return ONLY a JSON object: {"items": [{"scene_id": 1, "scene_desc": "..."}]}'
             )
@@ -791,8 +1048,17 @@ def _maybe_enrich_visual_prompts_with_gemini(
             by_id = {int(it["scene_id"]): str(it["scene_desc"]).strip() for it in parsed.get("items", []) if it.get("scene_desc")}
             for sc in batch:
                 desc = by_id.get(sc.scene_id)
-                if desc:
-                    sc.visual_prompt = f"{style_prefix.strip()} {desc.lstrip(',. ')}"
+                if not desc:
+                    continue
+                ch_txt = ch_map.get(sc.chapter_index, "")
+                chap_cat, _ = _detect_chapter_env_context(ch_txt)
+                has_room = bool(_EXPLICIT_INDOOR_ROOM_RE.search(sc.narration))
+                has_veh = bool(_VEHICLE_CTX_RE.search(sc.narration)) or chap_cat == "vehicle"
+                if chap_cat.startswith("outdoor_") and not has_room and _LLM_INDOOR_LEAK_RE.search(desc):
+                    continue
+                if not has_veh and _LLM_VEHICLE_LEAK_RE.search(desc):
+                    continue
+                sc.visual_prompt = f"{style_prefix.strip()} {desc.lstrip(',. ')}"
     except Exception as exc:
         print(f"[Aviso] Usando prompts visuais determinísticos locais ({exc}).")
 
@@ -1045,19 +1311,21 @@ def build_manifest_from_audio(
     )
 
     total_long_scenes = len(raw_scene_rows)
+    chapter_texts_map = {ch.chapter_index: ch.narration_text for ch in draft.chapters}
     prev_env = ""
     prev_action = ""
     prev_shot = ""
     prev_location = ""
+    prev_motion = ""
     for scene_counter, (ch_meta, seg_start, seg_end, seg_text, seg_words) in enumerate(raw_scene_rows, start=1):
         seg_dur = round(max(1.0, seg_end - seg_start), 3)
-        motion = _CAMERA_CYCLE[(scene_counter - 1) % len(_CAMERA_CYCLE)]
         sfx_cues = _map_sfx_cues(seg_words, seg_start, seg_dur)
         v_prompt = _build_scene_visual_prompt(
             narration=seg_text,
             scene_id=scene_counter,
             chapter_role=ch_meta.role,
             style_prefix=style_prefix,
+            chapter_text=chapter_texts_map.get(ch_meta.chapter_index, ""),
         )
         t_score = _compute_tension_score(
             narration=seg_text,
@@ -1065,6 +1333,13 @@ def build_manifest_from_audio(
             chapter_role=ch_meta.role,
             duration_sec=seg_dur,
         )
+        motion = _choose_long_camera_motion(
+            scene_counter,
+            prev_motion=prev_motion,
+            tension_score=t_score,
+            chapter_role=ch_meta.role,
+        )
+        prev_motion = motion
         g_cfg = (
             gemini_plan[scene_counter - 1]
             if (gemini_plan and scene_counter - 1 < len(gemini_plan) and isinstance(gemini_plan[scene_counter - 1], dict))
@@ -1160,7 +1435,11 @@ def build_manifest_from_audio(
         sc.characters = list(m3d.get("characters", []))
 
     if enrich_prompts_with_gemini and GEMINI_API_KEY:
-        _maybe_enrich_visual_prompts_with_gemini(scenes_spec, style_prefix=style_prefix)
+        _maybe_enrich_visual_prompts_with_gemini(
+            scenes_spec,
+            style_prefix=style_prefix,
+            chapter_texts=chapter_texts_map,
+        )
 
     short_hooks = _select_top_short_hooks(scenes_spec, count=3)
 

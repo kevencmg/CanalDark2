@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import time
+import unicodedata
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 import requests
@@ -259,9 +260,23 @@ def _convert_bullet_list_to_narrative(text: str) -> str:
     return " ".join(prose_blocks).strip()
 
 
+_CTRL_NOISE_RE = re.compile(
+    r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff\ufffd]+"
+)
+_UNICODE_SPACE_RE = re.compile(r"[\u00a0\u2000-\u200a\u202f\u205f\u3000]+")
+_NON_PT_SCRIPT_NOISE_RE = re.compile(
+    r"[\u0370-\u1dff\u2190-\u2bff\u3001-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+"
+)
+
+
 def _sanitize_narration_text(text: str) -> str:
-    """Sanitiza texto pré-TTS: remove ruído do Reddit, markdown, barras (/ e \\), bullets e normaliza pontuação."""
-    out = _strip_reddit_forum_noise(_EMOJI_RE.sub("", text or ""))
+    """Sanitiza texto pré-TTS: remove ruído do Reddit, markdown, caracteres de controle/não-PT-BR e normaliza pontuação."""
+    normalized = unicodedata.normalize("NFC", text or "")
+    normalized = _CTRL_NOISE_RE.sub("", normalized)
+    normalized = _UNICODE_SPACE_RE.sub(" ", normalized)
+    normalized = _NON_PT_SCRIPT_NOISE_RE.sub(" ", normalized)
+    out = _strip_reddit_forum_noise(_EMOJI_RE.sub("", normalized))
+    out = re.sub(r"<[^>]{1,60}>", " ", out)
     # Converte links markdown [label](url) -> label e remove URLs puras
     out = re.sub(r"\[([^\]]+)\]\((?:https?://|/)[^)]+\)", r"\1", out)
     out = re.sub(r"https?://\S+", "", out)
@@ -278,6 +293,8 @@ def _sanitize_narration_text(text: str) -> str:
         out = pat.sub(repl, out)
     out = re.sub(r"([A-Za-zÀ-ÿ0-9]+)\s*/\s*([A-Za-zÀ-ÿ0-9]+)", r"\1 ou \2", out)
     out = out.replace("/", " ")
+    out = re.sub(r"\(\s*\)", " ", out)
+    out = re.sub(r"([,;])\1+", r"\1", out)
     out = re.sub(r"[ \t\r\n]+", " ", out)
     out = re.sub(r"\s+([,.!?;:])", r"\1", out)
     out = re.sub(r"\.{2,}", "...", out)

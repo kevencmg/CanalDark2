@@ -9,6 +9,7 @@ import re
 import shutil
 import struct
 import subprocess
+import unicodedata
 import wave
 from pathlib import Path
 
@@ -44,8 +45,16 @@ def _normalize_ass_tag_block(block: str) -> str:
     return fixed
 
 
+_ASS_CTRL_NOISE_RE = re.compile(
+    r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff\ufffd]+"
+)
+_ASS_NON_PT_SCRIPT_RE = re.compile(
+    r"[\u0370-\u1dff\u2190-\u2bff\u3001-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+"
+)
+
+
 def sanitize_ass_file(ass_path: Path) -> Path:
-    """Garante que o arquivo .ASS tenha estilos válidos e nenhuma tag/barra solta exibida como texto."""
+    """Garante que o arquivo .ASS tenha estilos válidos e nenhuma tag/barra/ruído exibido como texto."""
     if not ass_path.exists():
         return ass_path
 
@@ -66,14 +75,18 @@ def sanitize_ass_file(ass_path: Path) -> Path:
                 chunks: list[str] = []
                 last = 0
                 for m in _ASS_VALID_TAG_RE.finditer(payload):
-                    plain = payload[last:m.start()]
+                    plain = unicodedata.normalize("NFC", payload[last:m.start()])
+                    plain = _ASS_CTRL_NOISE_RE.sub("", plain)
+                    plain = _ASS_NON_PT_SCRIPT_RE.sub("", plain)
                     plain = re.sub(r"\{[^}]*\}", "", plain)
                     plain = re.sub(r"[\\/{}*|]+", "", plain)
                     plain = re.sub(r"-{2,}", "", plain)
                     chunks.append(plain)
                     chunks.append(_normalize_ass_tag_block(m.group(0)))
                     last = m.end()
-                tail = payload[last:]
+                tail = unicodedata.normalize("NFC", payload[last:])
+                tail = _ASS_CTRL_NOISE_RE.sub("", tail)
+                tail = _ASS_NON_PT_SCRIPT_RE.sub("", tail)
                 tail = re.sub(r"\{[^}]*\}", "", tail)
                 tail = re.sub(r"[\\/{}*|]+", "", tail)
                 tail = re.sub(r"-{2,}", "", tail)
@@ -501,6 +514,47 @@ def compose_final_video(
 # MODO LONGO (16:9) — MOVIMENTO DE CÂMERA + CROSSFADE 0.4s + MIX 3 TRILHAS
 # =============================================================================
 
+def build_long_camera_zoompan_exprs(
+    camera_motion: str,
+    frames: int,
+    scene_idx: int = 1,
+) -> tuple[str, str, str]:
+    """Gera expressões FFmpeg `zoompan` (z, x, y) com suavização smoothstep para os movimentos 16:9."""
+    denom = max(1, int(frames) - 1)
+    ease = f"(on/{denom})*(on/{denom})*(3-2*(on/{denom}))"
+    motion = str(camera_motion or "slow_zoom_in").strip().lower()
+    if motion == "pan_horizontal":
+        motion = "pan_right" if scene_idx % 2 == 0 else "pan_left"
+
+    if motion == "slow_zoom_out":
+        z_expr = f"1.14-0.12*({ease})"
+        x_expr = "iw/2-(iw/zoom/2)"
+        y_expr = "ih/2-(ih/zoom/2)"
+    elif motion == "pan_right":
+        z_expr = f"1.10+0.03*({ease})"
+        x_expr = f"(iw-iw/zoom)*(0.12+0.76*({ease}))"
+        y_expr = "ih/2-(ih/zoom/2)"
+    elif motion == "pan_left":
+        z_expr = f"1.10+0.03*({ease})"
+        x_expr = f"(iw-iw/zoom)*(0.88-0.76*({ease}))"
+        y_expr = "ih/2-(ih/zoom/2)"
+    elif motion == "drift_up_zoom":
+        z_expr = f"1.06+0.10*({ease})"
+        x_expr = "iw/2-(iw/zoom/2)"
+        y_expr = f"(ih-ih/zoom)*(0.72-0.44*({ease}))"
+    elif motion == "drift_down_zoom":
+        z_expr = f"1.06+0.10*({ease})"
+        x_expr = "iw/2-(iw/zoom/2)"
+        y_expr = f"(ih-ih/zoom)*(0.28+0.44*({ease}))"
+    else:
+        # slow_zoom_in (padrão)
+        z_expr = f"1.02+0.12*({ease})"
+        x_expr = "iw/2-(iw/zoom/2)"
+        y_expr = "ih/2-(ih/zoom/2)"
+
+    return z_expr, x_expr, y_expr
+
+
 def render_long_scene_clip(
     ffmpeg_bin: str,
     image_path: Path,
@@ -512,29 +566,17 @@ def render_long_scene_clip(
     height: int = LONG_VIDEO_HEIGHT,
     fps: int = LONG_VIDEO_FPS,
 ) -> Path:
-    """Renderiza cena 16:9 estática com movimento sutil de câmera (zoom_in / zoom_out / pan_horizontal)."""
+    """Renderiza cena 16:9 estática com movimento suave de câmera e easing smoothstep."""
     out_clip.parent.mkdir(parents=True, exist_ok=True)
     frames = max(15, int(round(duration_sec * fps)))
     up_w = int(width * 1.5)
     up_h = int(height * 1.5)
-    denom = max(1, frames - 1)
 
-    if camera_motion == "slow_zoom_out":
-        z_expr = f"1.10-0.10*(on/{denom})"
-        x_expr = "iw/2-(iw/zoom/2)"
-        y_expr = "ih/2-(ih/zoom/2)"
-    elif camera_motion == "pan_horizontal":
-        z_expr = "1.10"
-        if scene_idx % 2 == 0:
-            x_expr = f"(iw-iw/zoom)*(on/{denom})"
-        else:
-            x_expr = f"(iw-iw/zoom)*(1-(on/{denom}))"
-        y_expr = "ih/2-(ih/zoom/2)"
-    else:
-        # slow_zoom_in (padrão)
-        z_expr = f"1.0+0.10*(on/{denom})"
-        x_expr = "iw/2-(iw/zoom/2)"
-        y_expr = "ih/2-(ih/zoom/2)"
+    z_expr, x_expr, y_expr = build_long_camera_zoompan_exprs(
+        camera_motion=camera_motion,
+        frames=frames,
+        scene_idx=scene_idx,
+    )
 
     vf = (
         f"scale={up_w}:{up_h},"
