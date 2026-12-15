@@ -89,6 +89,152 @@ class SceneDirective:
     weather: str      # "clear_night", "rain", "fog"
     is_horror: bool
     extras: tuple = ()  # elenco extra presente na cena: "spouse", "children", "entity"
+    entity_appearance: str = "shadow"  # "shadow", "white_glow", "ghost_pale", "silhouette_red_eyes"
+
+
+_VALID_ENTITY_APPEARANCES: frozenset[str] = frozenset(
+    {"shadow", "white_glow", "ghost_pale", "silhouette_red_eyes"}
+)
+
+ENTITY_APPEARANCE_PRESETS: dict[str, dict[str, Any]] = {
+    "shadow": {
+        "coat_rgb": (0.04, 0.05, 0.08),
+        "pants_rgb": (0.03, 0.04, 0.07),
+        "skin_rgb": (0.06, 0.07, 0.11),
+        "hair_rgb": (0.02, 0.03, 0.05),
+        "emotion": "shadow_eyes",
+        "alpha": 1.0,
+    },
+    "white_glow": {
+        "coat_rgb": (0.90, 0.94, 0.98),
+        "pants_rgb": (0.82, 0.88, 0.95),
+        "skin_rgb": (0.96, 0.98, 1.0),
+        "hair_rgb": (0.92, 0.95, 1.0),
+        "emotion": "shadow_eyes",
+        "alpha": 0.94,
+    },
+    "ghost_pale": {
+        "coat_rgb": (0.76, 0.84, 0.92),
+        "pants_rgb": (0.66, 0.76, 0.86),
+        "skin_rgb": (0.88, 0.93, 0.98),
+        "hair_rgb": (0.72, 0.80, 0.90),
+        "emotion": "shadow_eyes",
+        "alpha": 0.58,
+    },
+    "silhouette_red_eyes": {
+        "coat_rgb": (0.04, 0.05, 0.08),
+        "pants_rgb": (0.03, 0.04, 0.07),
+        "skin_rgb": (0.06, 0.07, 0.11),
+        "hair_rgb": (0.02, 0.03, 0.05),
+        "emotion": "hollow_red_eyes",
+        "alpha": 1.0,
+    },
+}
+
+_ENT_RED_EYES_RE = re.compile(
+    r"\b(?:olhos\s+(?:vermelh\w*|em\s+brasa|de\s+fogo|escarlat\w*)|dem[ôo]ni[oa]\w*|diabo|chifres)\b",
+    re.IGNORECASE,
+)
+_ENT_WHITE_GLOW_RE = re.compile(
+    r"(?:\b(?:figura|vulto|silhueta|criatura|mulher|homem|pessoa|forma|entidade|ser)\s+(?:toda?\s+)?branc[oa]\b"
+    r"|\b(?:vestido\s+branco|roupa\s+branca|luminos[oa]|brilhante|clar[ãa]o|incandescente|radiante)\b"
+    r"|\bbranc[oa]\b|\bbranco\b|\bbranca\b"
+    r"|\b(?:emana\w*|irradia\w*|cercad[oa]\s+de|feito\s+de|brilhava\s+com)\s+luz\b"
+    r"|\bluz\s+(?:branca|forte|intensa|cegante|estranha)\b)",
+    re.IGNORECASE,
+)
+_ENT_GHOST_PALE_RE = re.compile(
+    r"\b(?:fantasma|esp[íi]rito|p[áa]lid[oa]|transparente|transl[úu]cid[oa]|esbranqui[çc]ad[oa]|"
+    r"apari[çc][ãa]o|alma\s+penada|espectral)\b",
+    re.IGNORECASE,
+)
+_PERSISTENT_HAND_PROPS: frozenset[str] = frozenset(
+    {
+        "flashlight", "phone", "dual_phones", "crowbar", "mug",
+        "wine_glass", "newspaper", "letter", "pizza_box", "bag", "basket",
+    }
+)
+_DROP_PROP_RE = re.compile(
+    r"\b(?:larguei|largou|soltei|soltou|guardei|guardou|deixei\s+cair|joguei\s+fora|"
+    r"apaguei\s+a\s+lanterna|desliguei\s+a\s+lanterna|sem\s+lanterna|"
+    r"bateria\s+(?:da\s+lanterna\s+)?acabou|fiquei\s+sem\s+(?:a\s+)?lanterna)\b",
+    re.IGNORECASE,
+)
+_CONFRONT_REACTION_BEATS: frozenset[str] = frozenset(
+    {
+        "monster_or_stalker_reveal", "intruder_on_couch_reveal", "bed_intruder_reveal",
+        "wake_spouse", "entity_retreat", "hear_strange_sound", "investigate_darkness",
+        "search_look", "alone_disturbed_reflection", "lingering_horror_ending",
+        "stranger_approaches", "stranger_confront_dialogue", "ring_bell_door_opens_reveal",
+    }
+)
+
+
+def detect_entity_appearance(text: str, explicit: str = "") -> str:
+    """Detecta deterministicamente o preset visual da entidade com base em campo explícito ou palavras-chave."""
+    exp_clean = str(explicit or "").strip().lower()
+    if exp_clean in _VALID_ENTITY_APPEARANCES:
+        return exp_clean
+    low = str(text or "").lower()
+    if not low:
+        return "shadow"
+    if _ENT_RED_EYES_RE.search(low):
+        return "silhouette_red_eyes"
+    if _ENT_WHITE_GLOW_RE.search(low):
+        return "white_glow"
+    if _ENT_GHOST_PALE_RE.search(low):
+        return "ghost_pale"
+    return "shadow"
+
+
+def _resolve_scene_entity_appearance(scene: Any, full_text: str = "") -> str:
+    cfg = getattr(scene, "shot_config", None)
+    cfg_dict = cfg if isinstance(cfg, dict) else {}
+    explicit = str(getattr(scene, "entity_appearance", "") or cfg_dict.get("entity_appearance") or "").strip()
+    detected = detect_entity_appearance(getattr(scene, "narration", ""), explicit=explicit)
+    if detected == "shadow" and not explicit and full_text:
+        return detect_entity_appearance(full_text)
+    return detected
+
+
+def compute_auto_facing(
+    protagonist_x: float,
+    entity_x: float | None,
+    default_facing: int,
+    action_beat: str = "",
+    entity_visible: bool = False,
+) -> int:
+    """Calcula direção (facing) automática apontando protagonista e lanterna para a entidade em encontros/reações."""
+    if entity_visible and entity_x is not None and action_beat in _CONFRONT_REACTION_BEATS:
+        return 1 if entity_x >= protagonist_x else -1
+    return default_facing
+
+
+def apply_prop_persistence(directives: list[SceneDirective], scenes: list[Any]) -> list[SceneDirective]:
+    """Mantém active_prop (ex: flashlight) entre cenas consecutivas até largar ou trocar de objeto."""
+    active_prop = ""
+    for d, sc in zip(directives, scenes):
+        cfg = getattr(sc, "shot_config", None)
+        cfg_dict = cfg if isinstance(cfg, dict) else {}
+        narr_low = str(getattr(sc, "narration", "") or "").lower()
+        raw_cfg_prop = str(cfg_dict.get("prop") or cfg_dict.get("prop_main") or "").strip().lower()
+        explicit_drop = bool(cfg_dict.get("drop_prop")) or raw_cfg_prop == "none" or bool(_DROP_PROP_RE.search(narr_low))
+
+        if explicit_drop:
+            active_prop = ""
+            if bool(cfg_dict.get("drop_prop")) or raw_cfg_prop == "none":
+                d.prop_main = ""
+            continue
+
+        if raw_cfg_prop and raw_cfg_prop in _PERSISTENT_HAND_PROPS and not d.prop_main:
+            d.prop_main = raw_cfg_prop
+
+        if d.prop_main:
+            if d.prop_main in _PERSISTENT_HAND_PROPS:
+                active_prop = d.prop_main
+        elif active_prop:
+            d.prop_main = active_prop
+    return directives
 
 
 _SKIN_PALETTES = [
@@ -846,12 +992,13 @@ def _plan_legacy_directives(script: AdaptedScript, channel_key: str) -> list[Sce
                 door_state=door_state,
                 weather=weather if has_rain or is_horror else "clear_night",
                 is_horror=is_horror,
+                entity_appearance=_resolve_scene_entity_appearance(scene, full_low),
             )
         )
         prev_beat = action_beat
         prev_cam = cam
 
-    return directives
+    return apply_prop_persistence(directives, script.scenes)
 
 
 # ------------------------------------------------------------------------------
@@ -1459,11 +1606,12 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
                 weather=weather,
                 is_horror=True,
                 extras=tuple(extras),
+                entity_appearance=_resolve_scene_entity_appearance(scene, full_low),
             )
         )
         prev_beat, prev_cam, prev_prop = beat, cam, prop
 
-    return directives
+    return apply_prop_persistence(directives, script.scenes)
 
 
 _VALID_25D_ENV_IDS: frozenset[str] = frozenset(
@@ -1695,10 +1843,11 @@ def _plan_25d_directives_with_gemini(script: AdaptedScript, channel_key: str) ->
                     weather=base_dir.weather,
                     is_horror=base_dir.is_horror,
                     extras=tuple(dict.fromkeys(extras_list)),
+                    entity_appearance=_resolve_scene_entity_appearance(script.scenes[idx - 1], script.full_narration()),
                 )
             )
             prev_cam = camera_mode
-        return out
+        return apply_prop_persistence(out, script.scenes)
     except Exception as exc:
         print(f"[Aviso] Diretor 2.5D Gemini indisponível ({exc}); usando storyboard determinístico.")
         return None
@@ -4038,12 +4187,15 @@ def _draw_char(
     prop: str = "",
     alpha: float = 1.0,
     rotate: float = 0.0,
+    entity_preset: str = "",
 ) -> None:
     """Desenha qualquer personagem respeitando gênero, idade (criança = 64%), fantasma translúcido e rotação (deitado)."""
     if look is None:
         return
     s = scale * (0.64 if look.is_child else 1.0)
-    a = alpha * (0.60 if look.is_ghost else 1.0)
+    preset = str(entity_preset or "").strip().lower()
+    preset_alpha = float(ENTITY_APPEARANCE_PRESETS.get(preset, {}).get("alpha", 1.0)) if preset else 1.0
+    a = alpha * (0.60 if look.is_ghost else preset_alpha)
     if look.is_ghost and emotion != "asleep":
         emotion = "faceless"
     use_group = a < 0.995 or look.is_ghost
@@ -4079,6 +4231,7 @@ def _draw_char(
         outfit_style=look.outfit_style,
         glasses=look.glasses,
         is_female=look.is_female,
+        entity_preset=preset,
     )
     if use_group:
         ctx.pop_group_to_source()
@@ -4120,7 +4273,20 @@ _HORROR_BEATS = {
 }
 
 
-def _entity_emotion(look: CharacterLook) -> str:
+def _effective_entity_preset(d: SceneDirective, cast: StoryCast) -> str:
+    app = str(getattr(d, "entity_appearance", "") or "").strip().lower()
+    if app in ("white_glow", "ghost_pale", "silhouette_red_eyes"):
+        return app
+    if cast.antagonist.is_ghost:
+        return "ghost_pale"
+    if cast.antagonist.hair_style == "silhouette":
+        return "shadow"
+    return ""
+
+
+def _entity_emotion(look: CharacterLook, preset: str = "") -> str:
+    if preset in ("white_glow", "ghost_pale", "silhouette_red_eyes"):
+        return str(ENTITY_APPEARANCE_PRESETS[preset]["emotion"])
     if look.default_emotion:
         return look.default_emotion
     if look.is_ghost:
@@ -4133,6 +4299,7 @@ def _render_bed_scene(ctx: cairo.Context, d: SceneDirective, cast: StoryCast, pr
     beat = d.action_beat
     bx = 520 - cam_x * 0.68
     P, S, E = cast.protagonist, cast.spouse, cast.antagonist
+    ent_preset = _effective_entity_preset(d, cast)
 
     spouse_up = beat in ("lights_on_empty", "entity_retreat") or (beat == "wake_spouse" and prog > 0.42)
     if S is not None:
@@ -4148,39 +4315,54 @@ def _render_bed_scene(ctx: cairo.Context, d: SceneDirective, cast: StoryCast, pr
         p_em = "shocked"
     else:
         p_em = "terrified"
-    _draw_char(ctx, P, bx + 285, floor_y - 82, 0.94, -1, "sit_couch", p_em, t, look_offset=-3.0)
+    ent_x = (bx - 90 - 230 * prog) if beat == "entity_retreat" else (bx - 100)
+    prot_facing = compute_auto_facing(bx + 285, ent_x, -1, beat, beat != "lights_on_empty")
+    _draw_char(ctx, P, bx + 285, floor_y - 82, 0.94, prot_facing, "sit_couch", p_em, t, look_offset=-3.0)
     _draw_bed_blanket(ctx, bx, floor_y, dim)
 
     if beat == "lights_on_empty":
         return
     if beat == "entity_retreat":
-        ex = bx - 90 - 230 * prog
-        _draw_char(ctx, E, ex, floor_y + 30, 1.12, -1, "walk", _entity_emotion(E), t * 0.5, alpha=1.0 - 0.65 * prog)
+        _draw_char(
+            ctx, E, ent_x, floor_y + 30, 1.12, -1, "walk",
+            _entity_emotion(E, ent_preset), t * 0.5, alpha=1.0 - 0.65 * prog, entity_preset=ent_preset,
+        )
     else:
         a = min(1.0, 0.12 + prog * 2.2) if beat == "bed_intruder_reveal" else 1.0
-        _draw_char(ctx, E, bx - 100, floor_y + 30, 1.12, 1, "stand_watch", _entity_emotion(E), t * 0.4, alpha=a)
+        _draw_char(
+            ctx, E, ent_x, floor_y + 30, 1.12, 1, "stand_watch",
+            _entity_emotion(E, ent_preset), t * 0.4, alpha=a, entity_preset=ent_preset,
+        )
 
 
 def _render_horror_beat(
     ctx: cairo.Context, d: SceneDirective, cast: StoryCast, prog: float, t: float,
     cam_x: float, floor_y: float, anchor_x: float, dim: float,
+    extras_entity_x: float | None = None,
 ) -> bool:
     """Encena os planos de terror com TODOS os personagens presentes. Retorna False se o beat não for deste módulo."""
     beat = d.action_beat
     if beat not in _HORROR_BEATS:
         return False
     P = cast.protagonist
+    ent_preset = _effective_entity_preset(d, cast)
 
     if beat in ("bed_intruder_reveal", "wake_spouse", "entity_retreat", "lights_on_empty"):
         if d.env_id == "bedroom_night":
             _render_bed_scene(ctx, d, cast, prog, t, cam_x, floor_y, dim)
             return True
         # Fora do quarto: protagonista reage e a figura aparece/some no ambiente
-        _draw_char(ctx, P, 330 - cam_x * 0.78, floor_y + 46, 1.02, 1, "step_back", "terrified", t)
-        if beat != "lights_on_empty":
+        prot_x = 330 - cam_x * 0.78
+        ent_x = 760 - cam_x * 0.74
+        ent_vis = beat != "lights_on_empty"
+        prot_fac = compute_auto_facing(prot_x, ent_x, 1, beat, ent_vis)
+        _draw_char(ctx, P, prot_x, floor_y + 46, 1.02, prot_fac, "step_back", "terrified", t, prop=d.prop_main)
+        if ent_vis:
             a = 1.0 - 0.65 * prog if beat == "entity_retreat" else min(1.0, 0.15 + prog * 2.0)
-            _draw_char(ctx, cast.antagonist, 760 - cam_x * 0.74, floor_y + 34, 1.08, -1, "stand_watch",
-                       _entity_emotion(cast.antagonist), t * 0.4, alpha=a)
+            _draw_char(
+                ctx, cast.antagonist, ent_x, floor_y + 34, 1.08, -1, "stand_watch",
+                _entity_emotion(cast.antagonist, ent_preset), t * 0.4, alpha=a, entity_preset=ent_preset,
+            )
         if cast.spouse is not None and "spouse" in d.extras:
             _draw_char(ctx, cast.spouse, 520 - cam_x * 0.78, floor_y + 40, 0.98, 1, "step_back", "terrified", t)
         return True
@@ -4535,8 +4717,9 @@ def _render_horror_beat(
             facing = 1
             em = "uneasy" if d.prop_main == "flashlight" else "tense"
         _draw_char(
-            ctx, P, px, floor_y + 46, 1.02, facing, pose, em,
-            t, look_offset=3.2 * math.sin(t * 1.8), prop=d.prop_main,
+            ctx, P, px, floor_y + 46, 1.02,
+            compute_auto_facing(px, extras_entity_x, facing, beat, extras_entity_x is not None),
+            pose, em, t, look_offset=3.2 * math.sin(t * 1.8), prop=d.prop_main,
         )
         return True
 
@@ -4564,6 +4747,7 @@ def _draw_scene_extras(ctx: cairo.Context, d: SceneDirective, cast: StoryCast, p
         "monster_or_stalker_reveal", "intruder_on_couch_reveal",
         "flee_escape", "lingering_horror_ending",
     ):
+        ent_preset = _effective_entity_preset(d, cast)
         _draw_char(
             ctx,
             cast.antagonist,
@@ -4572,9 +4756,10 @@ def _draw_scene_extras(ctx: cairo.Context, d: SceneDirective, cast: StoryCast, p
             0.98,
             -1,
             "stand_watch",
-            _entity_emotion(cast.antagonist),
+            _entity_emotion(cast.antagonist, ent_preset),
             t * 0.35,
             alpha=0.88,
+            entity_preset=ent_preset,
         )
 
 
@@ -4789,8 +4974,12 @@ def _draw_protagonist(
     t: float,
     look_offset: float = 0.0,
     prop: str = "",
+    entity_preset: str = "",
 ) -> None:
-    _draw_char(ctx, look, x, foot_y, scale, facing, pose, emotion, t, look_offset=look_offset, prop=prop)
+    _draw_char(
+        ctx, look, x, foot_y, scale, facing, pose, emotion, t,
+        look_offset=look_offset, prop=prop, entity_preset=entity_preset,
+    )
 
 
 def render_directed_scene_frame(
@@ -4891,9 +5080,22 @@ def render_directed_scene_frame(
 
     # 3) Encenação Dramática dos Personagens (100% fiel a quem está presente na cena!)
     beat = directive.action_beat
+    ent_preset = _effective_entity_preset(directive, cast)
+    has_extras_entity = (
+        "entity" in directive.extras
+        and directive.env_id != "car_road_night"
+        and beat in _EXTRA_FRIENDLY_BEATS
+        and beat not in (
+            "bed_intruder_reveal", "wake_spouse", "entity_retreat",
+            "monster_or_stalker_reveal", "intruder_on_couch_reveal",
+            "flee_escape", "lingering_horror_ending",
+        )
+    )
+    extras_entity_x = (845 - cam_x * 0.66) if has_extras_entity else None
+
     if directive.env_id in ("car_road_night", "car_driving_night"):
         pass
-    elif _render_horror_beat(ctx, directive, cast, prog, t, cam_x, floor_y, anchor_x, dim):
+    elif _render_horror_beat(ctx, directive, cast, prog, t, cam_x, floor_y, anchor_x, dim, extras_entity_x=extras_entity_x):
         pass
     elif directive.env_id == "bathroom_mirror" and beat in ("mirror_scare", "alone_routine"):
         _draw_protagonist(
@@ -4913,13 +5115,15 @@ def render_directed_scene_frame(
         if beat == "stranger_approaches":
             # Protagonista esperando no ponto/local, e o estranho entra caminhando e cumprimenta!
             arr_p = min(1.0, prog * 1.45)
+            prot_x = 310 - cam_x * 0.78
+            ent_x = (960 - 275 * arr_p) - cam_x * 0.78
             _draw_protagonist(
                 ctx,
                 cast.protagonist,
-                x=310 - cam_x * 0.78,
+                x=prot_x,
                 foot_y=floor_y + 46,
                 scale=1.02,
-                facing=1,
+                facing=compute_auto_facing(prot_x, ent_x, 1, beat, True),
                 pose="hold_phone" if arr_p < 0.50 else "step_back",
                 emotion="calm" if arr_p < 0.48 else "uneasy",
                 t=t,
@@ -4928,24 +5132,27 @@ def render_directed_scene_frame(
             _draw_protagonist(
                 ctx,
                 cast.antagonist,
-                x=(960 - 275 * arr_p) - cam_x * 0.78,
+                x=ent_x,
                 foot_y=floor_y + 46,
                 scale=1.02,
                 facing=-1,
                 pose="walk" if arr_p < 0.92 else "talk_gesture",
                 emotion="creepy_smile" if directive.is_horror else "smirk",
                 t=t,
+                entity_preset=ent_preset,
             )
 
         elif beat == "stranger_confront_dialogue":
             # Conversa tensa cara a cara no MESMO local com o estranho irritado insistindo que conhece o protagonista!
+            prot_x = 325 - cam_x * 0.78
+            ent_x = 705 - cam_x * 0.78
             _draw_protagonist(
                 ctx,
                 cast.protagonist,
-                x=325 - cam_x * 0.78,
+                x=prot_x,
                 foot_y=floor_y + 46,
                 scale=1.04,
-                facing=1,
+                facing=compute_auto_facing(prot_x, ent_x, 1, beat, True),
                 pose="talk_gesture" if prog < 0.55 else "step_back",
                 emotion="uneasy",
                 t=t,
@@ -4953,13 +5160,14 @@ def render_directed_scene_frame(
             _draw_protagonist(
                 ctx,
                 cast.antagonist,
-                x=705 - cam_x * 0.78,
+                x=ent_x,
                 foot_y=floor_y + 46,
                 scale=1.04,
                 facing=-1,
                 pose="point_argue",
                 emotion="angry",
                 t=t * 1.1,
+                entity_preset=ent_preset,
             )
 
         elif beat == "memory_flashback_friends":
@@ -5032,14 +5240,15 @@ def render_directed_scene_frame(
                 r_pose = "hands_on_head"
                 r_em = "terrified"
                 r_fac = -1
-                r_prop = ""
+                r_prop = "" if directive.prop_main != "flashlight" else directive.prop_main
+            prot_x = 465 - 25 * max(0.0, prog - 0.36) - cam_x * 0.78
             _draw_protagonist(
                 ctx,
                 cast.protagonist,
-                x=465 - 25 * max(0.0, prog - 0.36) - cam_x * 0.78,
+                x=prot_x,
                 foot_y=floor_y + 48,
                 scale=1.05,
-                facing=r_fac,
+                facing=compute_auto_facing(prot_x, extras_entity_x, r_fac, beat, extras_entity_x is not None),
                 pose=r_pose,
                 emotion=r_em,
                 t=t * 0.65,
@@ -5049,17 +5258,19 @@ def render_directed_scene_frame(
 
         elif beat == "intruder_on_couch_reveal":
             # O invasor bizarro sentado bem no sofá encarando, enquanto o protagonista entra e congela!
+            ent_x = anchor_x + 255
             _draw_protagonist(
                 ctx,
                 cast.antagonist,
-                x=anchor_x + 255,
+                x=ent_x,
                 foot_y=floor_y + 24,
                 scale=1.00,
                 facing=-1,
                 pose="sit_couch",
-                emotion="shadow_eyes" if cast.antagonist.hair_style == "silhouette" else "creepy_smile",
+                emotion=_entity_emotion(cast.antagonist, ent_preset),
                 t=t * 0.35,
                 look_offset=-2.0,
+                entity_preset=ent_preset,
             )
             walk_in = min(1.0, prog * 2.4)
             px = 195 + 115 * walk_in - cam_x * 0.78
@@ -5069,35 +5280,43 @@ def render_directed_scene_frame(
                 x=px,
                 foot_y=floor_y + 46,
                 scale=1.02,
-                facing=1,
+                facing=compute_auto_facing(px, ent_x, 1, beat, True),
                 pose="walk" if walk_in < 0.95 else "hands_on_head",
                 emotion="uneasy" if walk_in < 0.85 else "terrified",
                 t=t,
+                prop=directive.prop_main,
             )
 
         elif beat == "monster_or_stalker_reveal":
-            ent_pose = "stand_watch" if (prog < 0.40 and cast.antagonist.hair_style == "silhouette") else (
-                "reach_claws" if cast.antagonist.hair_style == "silhouette" else ("walk" if prog > 0.55 else "stand_watch")
+            ent_x = 785 - 80 * prog - cam_x * 0.74
+            prot_x = 355 - 65 * prog - cam_x * 0.80
+            is_sil = bool(ent_preset) or cast.antagonist.hair_style == "silhouette"
+            ent_pose = "stand_watch" if (prog < 0.40 and is_sil) else (
+                "reach_claws" if is_sil else ("walk" if prog > 0.55 else "stand_watch")
             )
+            ent_em = _entity_emotion(cast.antagonist, ent_preset)
+            if not ent_preset and cast.antagonist.hair_style == "silhouette":
+                ent_em = "hollow_red_eyes"
             _draw_protagonist(
                 ctx,
                 cast.antagonist,
-                x=785 - 80 * prog - cam_x * 0.74,
+                x=ent_x,
                 foot_y=floor_y + 34,
                 scale=1.06 + 0.04 * prog,
-                facing=-1,
+                facing=-1 if ent_x >= prot_x else 1,
                 pose=ent_pose,
-                emotion="hollow_red_eyes" if cast.antagonist.hair_style == "silhouette" else "creepy_smile",
+                emotion=ent_em,
                 t=t,
+                entity_preset=ent_preset,
             )
             p_pose = "stand_watch" if prog < 0.28 else ("step_back" if prog < 0.76 else ("hold_flashlight" if directive.prop_main == "flashlight" else "hands_on_head"))
             _draw_protagonist(
                 ctx,
                 cast.protagonist,
-                x=355 - 65 * prog - cam_x * 0.80,
+                x=prot_x,
                 foot_y=floor_y + 48,
                 scale=1.02,
-                facing=1,
+                facing=compute_auto_facing(prot_x, ent_x, 1, beat, True),
                 pose=p_pose,
                 emotion="shocked" if prog < 0.28 else "terrified",
                 t=t,
@@ -5117,19 +5336,22 @@ def render_directed_scene_frame(
                 pose="rush_out" if run_p < 0.95 else ("step_back" if prog > 0.75 else "hands_on_head"),
                 emotion="terrified",
                 t=t,
+                prop=directive.prop_main,
             )
 
         elif beat == "hear_strange_sound":
             # Fazendo rotina -> congela olhando para a porta -> recua em alerta!
             froze = prog > 0.34
             step_b = prog > 0.72
+            prot_x = 540 - (45 * ((prog - 0.72) / 0.28) if step_b else 0.0) - cam_x * 0.78
+            def_fac = 1 if not froze else -1
             _draw_protagonist(
                 ctx,
                 cast.protagonist,
-                x=540 - (45 * ((prog - 0.72) / 0.28) if step_b else 0.0) - cam_x * 0.78,
+                x=prot_x,
                 foot_y=floor_y + 44,
                 scale=1.02,
-                facing=1 if not froze else -1,
+                facing=compute_auto_facing(prot_x, extras_entity_x, def_fac, beat, extras_entity_x is not None),
                 pose="step_back" if step_b else ("hold_mug" if (directive.prop_main == "mug" and not froze) else ("hold_flashlight" if directive.prop_main == "flashlight" else "stand_watch")),
                 emotion="calm" if not froze else ("tense" if step_b else "uneasy"),
                 t=t if not froze else t * 0.45,
@@ -5140,13 +5362,15 @@ def render_directed_scene_frame(
         elif beat == "investigate_darkness":
             walk_p = min(1.0, prog / 0.58)
             sweeping = prog >= 0.58
+            prot_x = 265 + 240 * walk_p - cam_x * 0.78
+            def_fac = 1 if prog < 0.82 else -1
             _draw_protagonist(
                 ctx,
                 cast.protagonist,
-                x=265 + 240 * walk_p - cam_x * 0.78,
+                x=prot_x,
                 foot_y=floor_y + 46,
                 scale=1.00,
-                facing=1 if prog < 0.82 else -1,
+                facing=compute_auto_facing(prot_x, extras_entity_x, def_fac, beat, extras_entity_x is not None),
                 pose="hold_flashlight" if (sweeping or directive.prop_main == "flashlight") else "walk",
                 emotion="uneasy" if not sweeping else "tense",
                 t=t,
@@ -5219,36 +5443,46 @@ def render_directed_scene_frame(
                     scale=0.98,
                     facing=-1,
                     pose="stand_watch",
-                    emotion="shadow_eyes" if cast.antagonist.hair_style == "silhouette" else "creepy_smile",
+                    emotion=_entity_emotion(cast.antagonist, ent_preset),
                     t=t * 0.4,
+                    entity_preset=ent_preset,
                 )
 
         elif beat == "lingering_horror_ending":
+            end_ent_visible = bool(
+                cast.has_visible_threat
+                and "threat_present" in directive.extras
+                and "lights_on" not in directive.extras
+            )
+            end_ent_x = (790 - cam_x * 0.64) if end_ent_visible else None
+            prot_x = 340 - 30 * max(0.0, prog - 0.5) - cam_x * 0.80
+            def_fac = 1 if prog < 0.65 else -1
             _draw_protagonist(
                 ctx,
                 cast.protagonist,
-                x=340 - 30 * max(0.0, prog - 0.5) - cam_x * 0.80,
+                x=prot_x,
                 foot_y=floor_y + 48,
                 scale=1.02,
-                facing=1 if prog < 0.65 else -1,
+                facing=compute_auto_facing(prot_x, end_ent_x, def_fac, beat, end_ent_visible),
                 pose="stand_watch" if prog < 0.55 else "step_back",
                 emotion="terrified",
                 t=t * 0.5,
-                look_offset=3.0 if prog < 0.65 else -3.0,
+                look_offset=3.0 if (end_ent_visible or prog < 0.65) else -3.0,
                 prop=directive.prop_main,
             )
             # Figura inquietante ao fundo SOMENTE se há ameaça presente ativa nesta cena final
-            if cast.has_visible_threat and "threat_present" in directive.extras and "lights_on" not in directive.extras:
+            if end_ent_visible and end_ent_x is not None:
                 _draw_protagonist(
                     ctx,
                     cast.antagonist,
-                    x=790 - cam_x * 0.64,
+                    x=end_ent_x,
                     foot_y=floor_y + 32,
                     scale=1.00,
                     facing=-1,
                     pose="stand_watch",
-                    emotion=_entity_emotion(cast.antagonist),
+                    emotion=_entity_emotion(cast.antagonist, ent_preset),
                     t=t * 0.3,
+                    entity_preset=ent_preset,
                 )
 
         elif beat == "audience_judgment_ending":
@@ -5306,16 +5540,22 @@ def render_directed_scene_frame(
                 scale=1.52,
                 facing=-1,
                 pose="stand_watch",
-                emotion="shadow_eyes" if cast.antagonist.hair_style == "silhouette" else "creepy_smile",
+                emotion=_entity_emotion(cast.antagonist, ent_preset),
                 t=t * 0.35,
                 look_offset=-3.0,
+                entity_preset=ent_preset,
             )
 
     ctx.restore()
 
     # 5) Partículas atmosféricas APENAS em ambientes externos ou cenas de terror sobrenatural
-    if directive.env_id in ("street_night_bus", "forest_woods", "woods_basement", "parking_garage") or directive.weather == "rain":
-        _draw_snow_or_dust(ctx, particles, t, cam_x, mode="snow" if directive.weather == "rain" else "dust")
+    is_outdoor_particle_env = directive.env_id in (
+        "street_night_bus", "forest_woods", "woods_basement", "house_exterior", "parking_garage"
+    )
+    if directive.weather == "rain" and is_outdoor_particle_env:
+        _draw_snow_or_dust(ctx, particles, t, cam_x, mode="rain")
+    elif directive.env_id in ("street_night_bus", "forest_woods", "woods_basement", "parking_garage"):
+        _draw_snow_or_dust(ctx, particles, t, cam_x, mode="dust")
     _draw_narrative_visual_cue(ctx, directive.overlay_cue, t, prog, cast=cast)
 
     # Sutil assinatura de cor por vídeo

@@ -640,6 +640,148 @@ def test_long_draft_tts_display_and_manifest_regressions() -> None:
     print("[8/8 OK] Regressões long_script_generator, TTS display/pontuação, paridade Gemini 2.5D e directives_25d.json validadas.")
 
 
+def test_visual_presets_autofacing_props_rain_and_username() -> None:
+    import tempfile
+    from pathlib import Path
+    import cairo
+    import numpy as np
+    import src.flat25d_animator as fa
+    import src.reddit_card as rc
+
+    # 1) Detector local de aparência da entidade + override por JSON + fallback inválido
+    assert sd.detect_entity_appearance("Uma figura branca e luminosa apareceu na mata.") == "white_glow"
+    assert sd.detect_entity_appearance("Um clarão brilhante tomou o vulto.") == "white_glow"
+    assert sd.detect_entity_appearance("Um fantasma pálido e transparente flutuava ali.") == "ghost_pale"
+    assert sd.detect_entity_appearance("O demônio tinha olhos vermelhos brilhando.") == "silhouette_red_eyes"
+    assert sd.detect_entity_appearance("Uma silhueta escura me observava no corredor.") == "shadow"
+    assert sd.detect_entity_appearance("Figura branca", explicit="silhouette_red_eyes") == "silhouette_red_eyes"
+    assert sd.detect_entity_appearance("Figura branca e luminosa", explicit="preset_invalido") == "white_glow"
+
+    parsed_script = AdaptedScript.from_dict(
+        {
+            "story_id": "test_presets_01",
+            "subreddit": "nosleep",
+            "author": "u/PoopIFart",
+            "upvotes_display": "1.2k",
+            "comments_display": "50",
+            "hook_title_pt": "A figura branca na chuva",
+            "protagonist_lego": "explorer",
+            "youtube_title": "A figura branca na chuva",
+            "caption_text": "Comente!",
+            "hashtags": ["#terror"],
+            "scenes": [
+                {
+                    "index": 1,
+                    "narration": "Peguei a lanterna e caminhei na mata sob chuva forte.",
+                    "lego_prompt": "woods rain",
+                },
+                {
+                    "index": 2,
+                    "narration": "Uma figura branca e luminosa apareceu atrás da árvore.",
+                    "lego_prompt": "white entity",
+                },
+                {
+                    "index": 3,
+                    "narration": "Corri para dentro de casa ainda ofegante.",
+                    "lego_prompt": "run inside",
+                },
+                {
+                    "index": 4,
+                    "narration": "Larguei a lanterna na mesa e tentei recuperar o fôlego.",
+                    "lego_prompt": "drop flashlight",
+                    "drop_prop": True,
+                },
+            ],
+        }
+    )
+    with patch.object(cfg, "GEMINI_API_KEY", ""):
+        dirs_p = sd.plan_story_directives(parsed_script, channel_key="terror")
+
+    assert dirs_p[1].entity_appearance == "white_glow", dirs_p[1]
+    assert dirs_p[0].prop_main == "flashlight"
+    assert dirs_p[1].prop_main == "flashlight"
+    # Persistência de active_prop na cena 3 (sem drop_prop), e limpeza na cena 4 (drop_prop=True)
+    assert dirs_p[2].prop_main == "flashlight", f"Lanterna deveria persistir até largar: {dirs_p[2]}"
+    assert dirs_p[3].prop_main == "", f"drop_prop deveria limpar prop_main: {dirs_p[3]}"
+
+    # Testa troca de prop e prop="none" explícito em apply_prop_persistence
+    s_swap = [
+        SceneSpec(1, "Caminhei com a lanterna.", ""),
+        SceneSpec(2, "Continuei olhando em volta.", ""),
+        SceneSpec(3, "Peguei o celular.", "", {"prop": "phone"}),
+        SceneSpec(4, "Guardei tudo.", "", {"prop": "none"}),
+        SceneSpec(5, "Fiquei parado.", ""),
+    ]
+    d_swap = [
+        sd.SceneDirective(1, 5, "woods_basement", "investigate_darkness", "wide_pan", "23:00", "flashlight", "", "closed", "fog", True),
+        sd.SceneDirective(2, 5, "woods_basement", "search_look", "medium_two", "23:05", "", "", "closed", "fog", True),
+        sd.SceneDirective(3, 5, "bedroom_night", "phone_message", "push_in", "23:10", "", "", "closed", "fog", True),
+        sd.SceneDirective(4, 5, "bedroom_night", "alone_disturbed_reflection", "wide_pan", "23:15", "phone", "", "closed", "fog", True),
+        sd.SceneDirective(5, 5, "bedroom_night", "lingering_horror_ending", "push_in", "23:20", "", "", "closed", "fog", True),
+    ]
+    d_swap = sd.apply_prop_persistence(d_swap, s_swap)
+    assert [d.prop_main for d in d_swap] == ["flashlight", "flashlight", "phone", "", ""], [d.prop_main for d in d_swap]
+
+    # 2) Auto-facing
+    assert sd.compute_auto_facing(300.0, 800.0, -1, "monster_or_stalker_reveal", True) == 1
+    assert sd.compute_auto_facing(800.0, 300.0, 1, "monster_or_stalker_reveal", True) == -1
+    assert sd.compute_auto_facing(300.0, 800.0, -1, "flee_escape", True) == -1
+
+    # 3) Contraste visual entre shadow e white_glow + chuva sem erro
+    def _mean_luma_for_preset(preset_name: str) -> float:
+        surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 320, 480)
+        c = cairo.Context(surf)
+        c.set_source_rgb(0.02, 0.03, 0.05)
+        c.rectangle(0, 0, 320, 480)
+        c.fill()
+        fa._draw_stylized_rig(
+            c, x=160, foot_y=420, scale=0.95, facing=-1,
+            hair_style="silhouette", pose="stand_watch", emotion="shadow_eyes",
+            t=1.0, entity_preset=preset_name,
+        )
+        arr = np.frombuffer(surf.get_data(), dtype=np.uint8).reshape((480, 320, 4))
+        return float(arr[:, :, :3].mean())
+
+    luma_shadow = _mean_luma_for_preset("shadow")
+    luma_white = _mean_luma_for_preset("white_glow")
+    luma_ghost = _mean_luma_for_preset("ghost_pale")
+    assert luma_white > luma_ghost > luma_shadow, (luma_shadow, luma_ghost, luma_white)
+
+    # Renderização completa de chuva (traços inclinados) e presets no render_directed_scene_frame
+    cast_p = sd.build_story_cast(parsed_script, "terror")
+    surf_full = cairo.ImageSurface(cairo.FORMAT_ARGB32, sd.W, sd.H)
+    ctx_full = cairo.Context(surf_full)
+    rng = np.random.default_rng(7)
+    parts = np.column_stack(
+        [rng.uniform(0, sd.W, 40), rng.uniform(0, sd.H, 40), rng.uniform(2.0, 5.0, 40), rng.uniform(40.0, 90.0, 40), rng.uniform(0.5, 1.5, 40)]
+    )
+    sd.render_directed_scene_frame(ctx_full, dirs_p[1], cast_p, prog=0.5, t=1.5, particles=parts, duration_sec=6.0)
+
+    # 4) Sanitização de username no card do Reddit
+    bad_authors = ["u/PoopIFart", "MemeLord69", "troll_420_lol", "", "[deleted]", "ButtMaster"]
+    for bad in bad_authors:
+        san = rc.sanitize_reddit_username(bad, title="Algo me observava no escuro")
+        assert san.startswith("throwaway_") and len(san) == len("throwaway_0000"), (bad, san)
+    assert rc.sanitize_reddit_username("u/PoopIFart", title="T1") == rc.sanitize_reddit_username("u/PoopIFart", title="T1")
+    assert rc.sanitize_reddit_username("u/CreepyNightWatcher", title="T1") == "CreepyNightWatcher"
+    assert rc.sanitize_reddit_username("ClassicHorrorFan", title="T1") == "ClassicHorrorFan"
+
+    with tempfile.TemporaryDirectory() as tmp_card:
+        card_png = rc.generate_reddit_card(
+            subreddit="nosleep",
+            author="u/PoopIFart",
+            title="A figura branca na chuva",
+            upvotes="1.2k",
+            comments="50",
+            output_path=Path(tmp_card) / "card.png",
+            theme="horror_red",
+            visual_style="flat25d",
+        )
+        assert card_png.exists() and card_png.stat().st_size > 1000
+
+    print("[9/9 OK] Presets de entidade, auto-facing, persistência de props, chuva em traços e filtro de username validados.")
+
+
 def main() -> None:
     test_default_style_is_flat25d()
     test_daily_quota_skips_retries()
@@ -649,6 +791,7 @@ def main() -> None:
     test_camping_forest_continuity_and_legacy_env()
     test_horror_beat_refinements()
     test_long_draft_tts_display_and_manifest_regressions()
+    test_visual_presets_autofacing_props_rain_and_username()
     print("\nALL_FLAT25D_DIRECTOR_TESTS_OK")
 
 

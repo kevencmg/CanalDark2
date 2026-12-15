@@ -40,6 +40,7 @@ class SceneSpec:
     narration: str
     lego_prompt: str
     shot_config: dict | None = None
+    entity_appearance: str = ""
 
 
 @dataclass
@@ -74,7 +75,23 @@ class AdaptedScript:
 
     @classmethod
     def from_dict(cls, data: dict) -> "AdaptedScript":
-        scenes = [SceneSpec(**s) for s in data["scenes"]]
+        scenes: list[SceneSpec] = []
+        for s in data["scenes"]:
+            raw_s = dict(s)
+            cfg = dict(raw_s.get("shot_config") or {}) if isinstance(raw_s.get("shot_config"), dict) else {}
+            for extra_k in ("drop_prop", "prop", "prop_main"):
+                if extra_k in raw_s and extra_k not in cfg:
+                    cfg[extra_k] = raw_s[extra_k]
+            ent_app = str(raw_s.get("entity_appearance") or cfg.get("entity_appearance") or "").strip()
+            scenes.append(
+                SceneSpec(
+                    index=int(raw_s["index"]),
+                    narration=str(raw_s["narration"]),
+                    lego_prompt=str(raw_s.get("lego_prompt", "")),
+                    shot_config=cfg or raw_s.get("shot_config"),
+                    entity_appearance=ent_app,
+                )
+            )
         copy_data = dict(data)
         copy_data["scenes"] = scenes
         copy_data["protagonist_profile"] = dict(data.get("protagonist_profile") or {})

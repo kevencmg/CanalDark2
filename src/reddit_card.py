@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import re
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -48,6 +50,51 @@ THEME_PALETTES = {
         "scared_face": True,
     },
 }
+
+
+_BLOCKED_USER_SUBSTRINGS: tuple[str, ...] = (
+    "poop", "fart", "meme", "troll", "69", "420", "lmao", "lmfao", "rofl",
+    "butt", "shit", "turd", "dick", "penis", "boob", "fuck", "bitch", "pussy",
+    "jizz", "yeet", "uwu", "skibidi", "gyatt", "derp", "booger", "diarrhea",
+    "barf", "puke", "horny", "booty", "twerk", "shrek", "amogus",
+    "peido", "merda", "porra", "caralho", "zoeira",
+)
+
+_BLOCKED_USER_TOKENS: frozenset[str] = frozenset(
+    {
+        "lol", "pee", "ass", "anus", "cock", "tits", "cum", "fap", "sus",
+        "crap", "weed", "bong", "bruh", "owo", "noob", "snot", "simp",
+        "pepe", "doge", "bunda", "coco", "puta", "pinto", "rola",
+    }
+)
+
+
+def _split_username_tokens(raw_name: str) -> list[str]:
+    spaced = re.sub(r"([a-z])([A-Z])", r"\1 \2", raw_name)
+    spaced = re.sub(r"([A-Za-z])(\d)", r"\1 \2", spaced)
+    spaced = re.sub(r"(\d)([A-Za-z])", r"\1 \2", spaced)
+    return [t.lower() for t in re.split(r"[^A-Za-z0-9]+", spaced) if t]
+
+
+def sanitize_reddit_username(author: str, title: str = "", include_prefix: bool = False) -> str:
+    """Filtra usernames cômicos/escatológicos/meme e gera handle sóbrio determinístico para relatos de terror."""
+    raw = str(author or "").strip()
+    clean = re.sub(r"^u/", "", raw, flags=re.IGNORECASE).strip()
+    low = clean.lower()
+
+    is_empty_or_deleted = not clean or low in ("[deleted]", "[removed]", "deleted", "anon", "anonymous")
+    has_blocked_sub = any(term in low for term in _BLOCKED_USER_SUBSTRINGS)
+    tokens = _split_username_tokens(clean)
+    has_blocked_tok = any(tok in _BLOCKED_USER_TOKENS for tok in tokens)
+
+    if is_empty_or_deleted or has_blocked_sub or has_blocked_tok:
+        digest = hashlib.sha256(f"{title.strip()}|{raw}".encode("utf-8")).hexdigest()
+        num = int(digest[:8], 16) % 9000 + 1000
+        handle = f"throwaway_{num}"
+    else:
+        handle = clean
+
+    return f"u/{handle}" if include_prefix else handle
 
 
 def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -172,9 +219,10 @@ def generate_reddit_card(
     prefix = pal["sub_prefix"]
     sub_label = f"{prefix}{subreddit}" if prefix and not subreddit.startswith(prefix) else subreddit
     draw.text((text_x, y0 + pad_y - 2), sub_label, font=font_sub, fill=(255, 255, 255, 255))
+    safe_author = sanitize_reddit_username(author, title=title, include_prefix=False)
     draw.text(
         (text_x, y0 + pad_y + 31),
-        pal["meta_fmt"].format(author=author),
+        pal["meta_fmt"].format(author=safe_author),
         font=font_meta,
         fill=(175, 180, 190, 255),
     )

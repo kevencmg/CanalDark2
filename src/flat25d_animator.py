@@ -72,15 +72,37 @@ def _draw_stylized_rig(
     outfit_style: str = "jacket",
     glasses: bool = False,
     is_female: bool = False,
+    entity_preset: str = "",
 ) -> None:
     """Personagem Cut-Out 2.5D rico em detalhes, silhueta feminina/masculina clara, poses dramáticas e objetos."""
     ctx.save()
     ctx.translate(x, foot_y)
     ctx.scale(scale * facing, scale)
 
-    is_shadow = hair_style == "silhouette"
+    preset = str(entity_preset or "").strip().lower()
+    is_shadow = hair_style == "silhouette" or preset in ("shadow", "white_glow", "ghost_pale", "silhouette_red_eyes")
     fem_visual = (is_female or hair_style in ("long", "ponytail", "bun")) and not is_shadow
-    if is_shadow:
+    if preset == "white_glow":
+        coat_rgb = (0.90, 0.94, 0.98)
+        pants_rgb = (0.82, 0.88, 0.95)
+        skin_rgb = (0.96, 0.98, 1.0)
+        hair_rgb = (0.92, 0.95, 1.0)
+        if emotion not in ("faceless", "creepy_smile", "hollow_red_eyes"):
+            emotion = "shadow_eyes"
+    elif preset == "ghost_pale":
+        coat_rgb = (0.76, 0.84, 0.92)
+        pants_rgb = (0.66, 0.76, 0.86)
+        skin_rgb = (0.88, 0.93, 0.98)
+        hair_rgb = (0.72, 0.80, 0.90)
+        if emotion not in ("faceless", "creepy_smile"):
+            emotion = "shadow_eyes"
+    elif preset == "silhouette_red_eyes":
+        coat_rgb = (0.04, 0.05, 0.08)
+        pants_rgb = (0.03, 0.04, 0.07)
+        skin_rgb = (0.06, 0.07, 0.11)
+        hair_rgb = (0.02, 0.03, 0.05)
+        emotion = "hollow_red_eyes"
+    elif is_shadow:
         coat_rgb = (0.04, 0.05, 0.08)
         pants_rgb = (0.03, 0.04, 0.07)
         skin_rgb = (0.06, 0.07, 0.11)
@@ -98,8 +120,30 @@ def _draw_stylized_rig(
     ctx.fill()
     ctx.restore()
 
-    # Aura sombria sutil para entidades de terror
-    if is_shadow:
+    # Aura por preset para entidades de terror
+    if preset == "white_glow":
+        aura = cairo.RadialGradient(0, -210, 16, 0, -210, 235)
+        aura.add_color_stop_rgba(0.0, 0.96, 0.98, 1.0, 0.52)
+        aura.add_color_stop_rgba(0.45, 0.84, 0.93, 1.0, 0.24)
+        aura.add_color_stop_rgba(1.0, 0.80, 0.90, 1.0, 0.0)
+        ctx.set_source(aura)
+        ctx.arc(0, -210, 235, 0, math.tau)
+        ctx.fill()
+    elif preset == "ghost_pale":
+        aura = cairo.RadialGradient(0, -210, 18, 0, -210, 200)
+        aura.add_color_stop_rgba(0.0, 0.72, 0.86, 1.0, 0.34)
+        aura.add_color_stop_rgba(1.0, 0.72, 0.86, 1.0, 0.0)
+        ctx.set_source(aura)
+        ctx.arc(0, -210, 200, 0, math.tau)
+        ctx.fill()
+    elif preset == "silhouette_red_eyes":
+        aura = cairo.RadialGradient(0, -210, 18, 0, -210, 165)
+        aura.add_color_stop_rgba(0.0, 0.55, 0.04, 0.08, 0.30)
+        aura.add_color_stop_rgba(1.0, 0.02, 0.02, 0.05, 0.0)
+        ctx.set_source(aura)
+        ctx.arc(0, -210, 165, 0, math.tau)
+        ctx.fill()
+    elif is_shadow:
         aura = cairo.RadialGradient(0, -210, 20, 0, -210, 155)
         aura.add_color_stop_rgba(0.0, 0.02, 0.02, 0.05, 0.42)
         aura.add_color_stop_rgba(1.0, 0.02, 0.02, 0.05, 0.0)
@@ -173,7 +217,7 @@ def _draw_stylized_rig(
         _capsule_limb(ctx, shin_len, 26, 20, col)
         ctx.translate(0, shin_len)
         # Tênis / sapato com sola contrastante
-        shoe_col = (0.15, 0.16, 0.21) if not is_shadow else (0.03, 0.04, 0.06)
+        shoe_col = (0.15, 0.16, 0.21) if not is_shadow else tuple(c * 0.85 for c in pants_rgb)
         ctx.set_source_rgb(*shoe_col)
         _rounded_rect(ctx, -12, -9, 42, 18, 8)
         ctx.fill()
@@ -856,6 +900,41 @@ def _draw_vignette_and_grain(ctx: cairo.Context, strength: float = 0.52) -> None
 
 
 def _draw_snow_or_dust(ctx: cairo.Context, particles: np.ndarray, t: float, cam_x: float, mode: str = "snow") -> None:
+    if mode == "rain":
+        # Chuva forte inclinada (~12.5°): traços finos e alongados com profundidade sem poluir a legenda
+        ctx.save()
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        tilt_rad = math.radians(12.5)
+        sin_t = math.sin(tilt_rad)
+        cos_t = math.cos(tilt_rad)
+        for idx_p, (px, py, sz, spd, depth) in enumerate(particles):
+            layer_d = max(0.38, min(1.55, float(depth)))
+            fall_speed = (680.0 + float(spd) * 7.2) * layer_d
+            wind_dx = fall_speed * (sin_t / cos_t)
+            x = (float(px) - cam_x * layer_d - t * wind_dx) % (W + 120.0) - 60.0
+            y = (float(py) + t * fall_speed) % (H + 90.0) - 45.0
+            drop_len = (15.0 + float(sz) * 2.2) * (0.72 + 0.36 * layer_d)
+            drop_len = max(14.0, min(32.0, drop_len))
+            alpha = 0.14 + 0.24 * min(1.0, layer_d * 0.65)
+            if y > H * 0.68:
+                alpha *= 0.65
+            ctx.set_source_rgba(0.68, 0.84, 0.98, alpha)
+            ctx.set_line_width(1.05 + 0.55 * min(1.0, layer_d * 0.7))
+            ctx.move_to(x, y)
+            ctx.line_to(x - drop_len * sin_t, y + drop_len * cos_t)
+            ctx.stroke()
+            # Segunda sub-gota defasada para densidade realista de chuva forte
+            if idx_p % 2 == 0:
+                x2 = (x + 190.0) % (W + 120.0) - 60.0
+                y2 = (y + H * 0.47) % (H + 90.0) - 45.0
+                len2 = drop_len * 0.82
+                ctx.set_source_rgba(0.64, 0.80, 0.96, alpha * 0.78)
+                ctx.move_to(x2, y2)
+                ctx.line_to(x2 - len2 * sin_t, y2 + len2 * cos_t)
+                ctx.stroke()
+        ctx.restore()
+        return
+
     for px, py, sz, spd, depth in particles:
         x = (px - cam_x * depth + math.sin(t * 1.2 + py) * 18 * depth) % W
         y = (py + t * spd * depth) % H

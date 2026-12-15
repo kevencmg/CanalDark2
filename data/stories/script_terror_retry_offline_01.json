@@ -43,7 +43,8 @@
         ],
         "storyboard_source": "offline_fallback",
         "has_flashlight": false
-      }
+      },
+      "entity_appearance": ""
     }
   ],
   "youtube_title": "Something tapped on my window at night.",
