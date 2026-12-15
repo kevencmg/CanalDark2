@@ -1,0 +1,126 @@
+{
+  "story_id": "1xbwhy8",
+  "subreddit": "BackwoodsCreepy",
+  "author": "tyaiblfy",
+  "upvotes_display": "120",
+  "comments_display": "120",
+  "hook_title_pt": "Madrugada no acampamento e uma criatura bizarra na estrada de terra",
+  "protagonist_lego": "A female camper Lego minifigure wearing a warm hoodie and holding a lantern in a dark forest",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Era três da manhã na floresta... quando meu namorado voltou em pânico pra barraca.",
+      "lego_prompt": "A Lego minifigure waking up inside a campsite tent at night with a startled look, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Ele tinha saído para se aliviar... na beira da estrada de terra escura.",
+      "lego_prompt": "A male Lego minifigure walking with a flashlight on a dirt road in a dark forest, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      }
+    },
+    {
+      "index": 3,
+      "narration": "O vento soprava forte... e o silêncio da noite parecia pesado demais.",
+      "lego_prompt": "An empty Lego campsite at night with a glowing campfire surrounded by pine trees, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "campsite_friends_fire"
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Fiquei acordada esperando... quando ouvi galhos secos se quebrando lá fora.",
+      "lego_prompt": "A Lego minifigure sitting up inside a sleeping bag looking toward the tent entrance, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      }
+    },
+    {
+      "index": 5,
+      "narration": "De repente... passos apressados vieram correndo na direção da nossa barraca.",
+      "lego_prompt": "Fast motion camera view of shadows on a forest floor under dark moonlight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Ele se jogou pra dentro... com o rosto pálido e a voz trêmula.",
+      "lego_prompt": "A terrified male Lego minifigure ducking inside a green tent with open zipper, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      }
+    },
+    {
+      "index": 7,
+      "narration": "Ele contou que viu um homem extremamente alto... parado na escuridão.",
+      "lego_prompt": "A tall shadowy humanoid Lego figure standing between tall dark trees in foggy night, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      }
+    },
+    {
+      "index": 8,
+      "narration": "A figura encarou ele... e de repente se dobrou toda em quatro patas.",
+      "lego_prompt": "A strange eerie tall Lego shadow monster bending down on four legs on the dirt road, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      }
+    },
+    {
+      "index": 9,
+      "narration": "Aquela coisa disparou como um bicho frenético... sumindo no meio dos arbustos.",
+      "lego_prompt": "A fast blurry shadowy Lego creature running rapidly into dark thick forest bushes, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      }
+    },
+    {
+      "index": 10,
+      "narration": "Meu namorado é cético... mas ficou profundamente perturbado com aquela visão.",
+      "lego_prompt": "Two frightened Lego minifigures sitting together inside a tent illuminated by flashlight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "backyard_night_watch"
+      }
+    },
+    {
+      "index": 11,
+      "narration": "Sempre acampei nessa região... mas jamais pensei em encarar algo tão medonho.",
+      "lego_prompt": "Wide cinematic shot of a misty dark lake campsite under a starry pitch-black sky, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "campsite_friends_fire"
+      }
+    },
+    {
+      "index": 12,
+      "narration": "E você... já viu alguma criatura bizarra solta no meio da noite?",
+      "lego_prompt": "A Lego minifigure holding a lantern looking into scary pitch black woods, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "porch_night_watch"
+      }
+    }
+  ],
+  "youtube_title": "O Homem de Quatro Patas na Floresta Relato de Terror",
+  "caption_text": "O que você faria se visse uma figura humana virar um bicho na floresta? Deixe seu relato nos comentários! (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "skinwalker",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "explorer_night",
+    "character_type": "explorer_hiker"
+  }
+}

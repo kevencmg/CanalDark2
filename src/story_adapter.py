@@ -484,31 +484,302 @@ def _build_protagonist_profile(gender: str, low_text: str, main_location: str) -
     }
 
 
+_DANGLING_END_WORDS: frozenset[str] = frozenset(
+    {
+        "o", "a", "os", "as", "um", "uma", "uns", "umas",
+        "de", "do", "da", "dos", "das", "dum", "duma",
+        "em", "no", "na", "nos", "nas", "num", "numa",
+        "ao", "aos", "à", "às", "por", "pelo", "pela", "pelos", "pelas",
+        "para", "pra", "pro", "com", "sem", "sob", "sobre", "entre", "até", "após", "contra",
+        "e", "ou", "mas", "nem", "que", "se", "como", "quando", "onde", "porque", "pois", "então",
+        "meu", "minha", "meus", "minhas", "seu", "sua", "seus", "suas", "nosso", "nossa",
+        "este", "esta", "estes", "estas", "esse", "essa", "esses", "essas",
+        "aquele", "aquela", "aqueles", "aquelas", "algum", "alguma", "nenhum", "nenhuma",
+        "cada", "todo", "toda", "todos", "todas", "muito", "muita", "pouco", "pouca",
+        "mais", "menos", "tão", "não", "nem", "me", "te", "lhe", "nos", "vos",
+    }
+)
+
+_FINITE_VERBS_PT: frozenset[str] = frozenset(
+    {
+        "é", "era", "eram", "foi", "fui", "foram", "será", "seria", "sou", "são", "somos",
+        "está", "estão", "estava", "estavam", "estive", "esteve", "estiveram", "estou", "estamos",
+        "tem", "têm", "tinha", "tinham", "teve", "tive", "tiveram", "tenho", "terá", "teria",
+        "há", "havia", "haviam", "houve", "houveram",
+        "vai", "vão", "ia", "iam", "vou", "vamos", "iria",
+        "faz", "fazia", "faziam", "fez", "fiz", "fizeram", "faço",
+        "diz", "dizia", "diziam", "disse", "disseram", "digo",
+        "vi", "viu", "via", "viam", "viram", "vejo", "vê", "veem",
+        "ouvi", "ouviu", "ouvia", "ouviam", "ouviram", "ouço", "ouve",
+        "veio", "vim", "vieram", "vinha", "vinham", "vem", "vêm",
+        "deu", "dei", "deram", "dava", "davam", "dou", "dá",
+        "pude", "pôde", "podia", "podiam", "pode", "podem", "posso", "puderam",
+        "quis", "quiseram", "queria", "queriam", "quer", "querem", "quero",
+        "soube", "sabia", "sabiam", "sabe", "sabem", "sei", "souberam",
+        "trouxe", "trouxemos", "trouxeram", "trazia",
+        "cai", "caí", "caiu", "caíram", "caía",
+        "sai", "saí", "saiu", "saíram", "saía",
+        "fui", "senti", "sentiu", "sentia", "sentiram", "sinto",
+        "percebi", "percebeu", "percebia", "perceberam",
+        "corri", "correu", "corria", "corriam", "correram",
+        "fugi", "fugiu", "fugia", "fugiam", "fugiram",
+        "abri", "abriu", "abria", "abriram", "abro", "abre",
+        "segui", "seguiu", "seguia", "seguiam", "seguiram",
+        "desci", "desceu", "descia", "desceram",
+        "subi", "subiu", "subia", "subiram",
+        "escondi", "escondeu", "escondia", "esconderam",
+        "dormi", "dormiu", "dormia", "dormiram",
+        "descobri", "descobriu", "descobriram",
+        "consegui", "conseguiu", "conseguia", "conseguiram",
+        "parece", "parecia", "pareciam", "pareceu",
+        "acontece", "acontecia", "aconteceu",
+        "aparece", "aparecia", "apareceu", "reapareceu", "apareceram",
+        "sumiu", "desapareceu", "desapareceram",
+        "respondeu", "respondi", "respondia",
+        "bateu", "bati", "batia", "batiam", "bateram",
+        "estendeu", "stendeu", "manteve", "deteve",
+        "posso", "preciso", "acho", "penso", "lembro", "esqueço", "acredito",
+    }
+)
+
+_NON_VERB_SUFFIX_FALSE_POSITIVES: frozenset[str] = frozenset(
+    {
+        "família", "história", "memória", "matéria", "alegria", "energia", "fantasia",
+        "delegacia", "farmácia", "padaria", "cafeteria", "bateria", "companhia", "agonia",
+        "fobia", "mania", "vigília", "mobília", "pia", "tia", "via", "dia", "fria", "sombria",
+        "lei", "rei", "meu", "seu", "céu", "véu", "frio", "rio", "tio", "fio",
+        "pescoço", "braço", "pedaço", "espaço", "abraço", "laço",
+        "cabelo", "joelho", "espelho", "velho", "vermelho",
+        "carro", "barro", "ferro", "morro", "cachorro", "socorro",
+        "quarto", "porto", "morto", "corpo", "rosto", "gosto", "posto",
+        "medo", "dedo", "segredo", "cedo", "tarde", "noite", "pele", "árvore",
+        "janela", "porta", "casa", "mata", "floresta", "trilha", "sombra", "criatura",
+        "alta", "baixo", "curvada", "pálida", "saltada", "comprida", "escura", "branca",
+    }
+)
+
+_CLITIC_TAIL_RE = re.compile(r"-(?:me|te|se|lhe|lhes|nos|vos|lo|la|los|las|no|na|nos|nas)$", re.I)
+_CLAUSE_CONJUNCTION_SPLIT_RE = re.compile(
+    r"(?<=[;:])\s+"
+    r"|,\s+(?=(?:mas|por[ée]m|contudo|entretanto|todavia|ent[ãa]o|quando|enquanto|porque|pois|"
+    r"at[ée]\s+que|antes\s+que|depois\s+que|logo\s+que|assim\s+que|embora|"
+    r"e\s+(?:eu|ele|ela|n[óo]s|eles|elas|ent[ãa]o|de\s+repente|logo|quando|ali|l[áa]|n[ãa]o|"
+    r"foi|fui|vi|ouvi|corri|tranquei|percebi|senti|entrei|voltei|olhei|fechei|abri))\b)"
+    r"|\s+(?=(?:mas|por[ée]m|enquanto|porque|quando|logo\s+que|assim\s+que|at[ée]\s+que)\s+)",
+    re.IGNORECASE,
+)
+
+
+def _clean_word_token(token: str) -> str:
+    return re.sub(r"^[^a-zA-ZÀ-ÿ0-9-]+|[^a-zA-ZÀ-ÿ0-9-]+$", "", token).lower()
+
+
+def _ends_with_dangling_word(text: str) -> bool:
+    """Retorna True se o trecho termina em artigo, preposição, conjunção ou pronome pendente."""
+    stripped = re.sub(r'[.!?…,:;"\'\)\]]+\s*$', "", (text or "").strip())
+    if not stripped:
+        return True
+    tokens = stripped.split()
+    last = _clean_word_token(tokens[-1])
+    if not last:
+        return True
+    return last in _DANGLING_END_WORDS
+
+
+def _has_finite_predicate(text: str) -> bool:
+    """Verifica se o trecho possui verbo finito/predicado em PT-BR (evita fragmentos nominais soltos)."""
+    for raw_tok in (text or "").split():
+        tok = _clean_word_token(raw_tok)
+        if not tok:
+            continue
+        base = _CLITIC_TAIL_RE.sub("", tok)
+        if base in _FINITE_VERBS_PT or tok in _FINITE_VERBS_PT:
+            return True
+        if base in _NON_VERB_SUFFIX_FALSE_POSITIVES or len(base) < 4:
+            continue
+        if re.search(
+            r"(?:aram|eram|iram|ava|avam|ávamos|íamos|iam|ei|ou|eu|iu|amos|emos|imos|aste|este|iste)$",
+            base,
+        ):
+            return True
+    return False
+
+
+def _is_complete_clause(text: str, min_words: int = 8) -> bool:
+    """Garante oração sintaticamente completa (mínimo de palavras, verbo finito e sem palavra solta no fim)."""
+    words = (text or "").split()
+    if len(words) < min_words:
+        return False
+    if _ends_with_dangling_word(text):
+        return False
+    return _has_finite_predicate(text)
+
+
+def _join_narration_parts(left: str, right: str) -> str:
+    """Une dois fragmentos adjacentes limpando reticências artificiais no corte e preservando fluidez."""
+    l_txt = (left or "").strip()
+    r_txt = (right or "").strip()
+    if not l_txt:
+        return r_txt
+    if not r_txt:
+        return l_txt
+    if _ends_with_dangling_word(l_txt):
+        l_clean = re.sub(r"(?:\.\.\.|…|[.,;:])+\s*$", "", l_txt).strip()
+        if r_txt and r_txt[0].isupper() and not re.match(r"^(?:Eu|E|O|A|Mas)\b", r_txt):
+            r_txt = r_txt[0].lower() + r_txt[1:]
+        elif r_txt and len(r_txt) > 1 and r_txt[0].isupper() and r_txt[1].islower():
+            # Evita maiúscula no meio da frase após artigo/preposição (ex: "tranquei a" + "Porta")
+            if r_txt.split()[0].lower() not in {"eu", "deus", "brasil"}:
+                r_txt = r_txt[0].lower() + r_txt[1:]
+        return f"{l_clean} {r_txt}".strip()
+    if not l_txt.endswith((".", "!", "?", "…")):
+        l_clean = re.sub(r"[,;:]+\s*$", "", l_txt).strip()
+        if r_txt and len(r_txt) > 1 and r_txt[0].isupper() and r_txt[1].islower():
+            if r_txt.split()[0].lower() not in {"eu", "deus", "brasil"}:
+                r_txt = r_txt[0].lower() + r_txt[1:]
+        return f"{l_clean} {r_txt}".strip()
+    return f"{l_txt} {r_txt}".strip()
+
+
+def _merge_incomplete_segments(segments: list[str], min_words: int = 8) -> list[str]:
+    """Funde fragmentos curtos ou incompletos adjacentes antes de gerar cenas."""
+    cleaned = [s.strip() for s in segments if s and s.strip()]
+    if not cleaned:
+        return []
+
+    merged: list[str] = []
+    i = 0
+    while i < len(cleaned):
+        cur = cleaned[i]
+        while i + 1 < len(cleaned):
+            cur_words = len(cur.split())
+            nxt = cleaned[i + 1]
+            nxt_complete = _is_complete_clause(nxt, min_words=min_words)
+            cur_needs_merge = (
+                _ends_with_dangling_word(cur)
+                or not _has_finite_predicate(cur)
+                or cur_words < min_words
+                or not cur.endswith((".", "!", "?", "…"))
+                or not nxt_complete
+            )
+            # Se ambos já são completos e cur já tem tamanho suficiente, não força fusão com próxima frase completa
+            if _is_complete_clause(cur, min_words=min_words) and cur.endswith((".", "!", "?", "…")) and nxt_complete:
+                cur_needs_merge = False
+            if not cur_needs_merge:
+                break
+            cur = _join_narration_parts(cur, nxt)
+            i += 1
+        merged.append(cur)
+        i += 1
+
+    # Garante que o último segmento não fique abaixo de min_words nem incompleto
+    if len(merged) >= 2 and not _is_complete_clause(merged[-1], min_words=min_words):
+        tail = merged.pop()
+        merged[-1] = _join_narration_parts(merged[-1], tail)
+
+    out: list[str] = []
+    for seg in merged:
+        s = re.sub(r"\s{2,}", " ", seg).strip()
+        if s and s[0].islower():
+            s = s[0].upper() + s[1:]
+        if s and s[-1] not in ".!?…":
+            s = s.rstrip(",;:") + "."
+        out.append(s)
+    return out
+
+
+def _split_at_syntactic_boundary(text: str, min_words: int = 8, max_words: int = 20) -> list[str]:
+    """Divide trechos longos SOMENTE em pausas sintáticas completas com sujeito/predicado e >= min_words."""
+    s = re.sub(r"\s{2,}", " ", (text or "").strip())
+    if not s:
+        return []
+    if len(s.split()) <= max_words:
+        return [s]
+
+    # 1) Tenta primeiro pontuação final real (. ! ? …)
+    end_parts = [p.strip() for p in re.split(r"(?<=[.!?…])\s+", s) if p.strip()]
+    if len(end_parts) > 1:
+        grouped = _merge_incomplete_segments(end_parts, min_words=min_words)
+        result: list[str] = []
+        for g in grouped:
+            if len(g.split()) > max_words + 4:
+                result.extend(_split_single_sentence_at_clause(g, min_words=min_words, max_words=max_words))
+            else:
+                result.append(g)
+        return _merge_incomplete_segments(result, min_words=min_words)
+
+    # 2) Sentença única longa: busca divisão sintática completa em pausa oracional
+    return _split_single_sentence_at_clause(s, min_words=min_words, max_words=max_words)
+
+
+def _split_single_sentence_at_clause(sentence: str, min_words: int = 8, max_words: int = 20) -> list[str]:
+    """Divide uma única sentença longa apenas se AMBOS os lados forem orações completas (>= min_words)."""
+    words = sentence.split()
+    if len(words) <= max_words + 4:
+        return [sentence]
+
+    candidates: list[tuple[int, str, str]] = []
+    for m in _CLAUSE_CONJUNCTION_SPLIT_RE.finditer(sentence):
+        left = sentence[: m.start()].strip()
+        right = sentence[m.end() :].strip()
+        if not left or not right:
+            continue
+        # Remove vírgula/ponto-e-vírgula sobrando no fim do lado esquerdo
+        left_clean = re.sub(r"[,;:]+\s*$", "", left).strip()
+        if not _is_complete_clause(left_clean, min_words=min_words):
+            continue
+        if not _is_complete_clause(right, min_words=min_words):
+            continue
+        if not left_clean.endswith((".", "!", "?", "…")):
+            left_clean = f"{left_clean}."
+        if right[0].islower():
+            right = right[0].upper() + right[1:]
+        if not right.endswith((".", "!", "?", "…")):
+            right = right.rstrip(",;:") + "."
+        diff = abs(len(left_clean.split()) - len(words) / 2.0)
+        candidates.append((int(diff * 10), left_clean, right))
+
+    if not candidates:
+        return [sentence]
+
+    candidates.sort(key=lambda item: item[0])
+    _, best_left, best_right = candidates[0]
+    out: list[str] = []
+    for piece in (best_left, best_right):
+        if len(piece.split()) > max_words + 8 and piece != sentence:
+            out.extend(_split_single_sentence_at_clause(piece, min_words=min_words, max_words=max_words))
+        else:
+            out.append(piece)
+    return out
+
+
 def _polish_spoken_rhythm_pt_br(sentences: list[str], is_terror: bool = True) -> list[str]:
-    """Quebra frases longas apenas em vírgulas/conjunções naturais (8–18 palavras) e insere pausas '...' antes de revelações."""
+    """Funde fragmentos incompletos, divide apenas em pausas sintáticas completas e insere '...' antes de revelações."""
+    merged_in = _merge_incomplete_segments(sentences, min_words=8)
     out: list[str] = []
     reveal_re = re.compile(
-        r"\b(?:vi|olhei|abriu|apareceu|estava\s+parad|vulto|olhos|espelho|janela|sof[áa]|porta|ma[çc]aneta)\b",
+        r"\b(?:vi|olhei|abriu|apareceu|reapareceu|estava\s+parad|vulto|olhos|espelho|janela|sof[áa]|porta|ma[çc]aneta)\b",
         re.I,
     )
-    for sent in sentences:
+    for sent in merged_in:
         s = sent.strip()
         if not s:
             continue
-        if len(s.split()) > 22:
-            parts = [
-                p.strip()
-                for p in re.split(r"(?<=[;:])\s+|,\s+(?=[a-zA-ZÀ-Ÿ]{2,})", s)
-                if p.strip()
-            ]
-            for p in parts:
-                out.append((p[0].upper() + p[1:]) if p and p[0].islower() else p)
+        if len(s.split()) > 24:
+            out.extend(_split_at_syntactic_boundary(s, min_words=8, max_words=20))
         else:
             out.append(s)
 
+    out = _merge_incomplete_segments(out, min_words=8)
+
     if is_terror and len(out) >= 3:
         for i in range(1, len(out)):
-            if reveal_re.search(out[i]) and not out[i - 1].endswith(("...", "!", "?")):
+            if (
+                reveal_re.search(out[i])
+                and not out[i - 1].endswith(("...", "!", "?", "…"))
+                and not _ends_with_dangling_word(out[i - 1])
+                and _has_finite_predicate(out[i - 1])
+            ):
                 out[i - 1] = out[i - 1].rstrip(".,;:") + "..."
     return out
 
@@ -1110,6 +1381,7 @@ def _adapt_without_api_key(story: RedditStory, channel_key: str = "relatos") -> 
     chunks = _partition_into_six_beats(trimmed_sentences, target_scenes=target_n)
     if hook_q and chunks:
         chunks[-1] = f"{chunks[-1]} {hook_q}".strip()
+    chunks = _merge_incomplete_segments(chunks, min_words=8)
 
     from src.story_director import _EXPLICIT_VISUAL_THREAT_RE, select_scene_template
 
@@ -1268,68 +1540,65 @@ def assign_3d_scene_metadata(
 def split_long_scenes_for_pacing(
     script: AdaptedScript,
     max_words_per_scene: int = 16,
+    min_words_per_scene: int = 8,
 ) -> AdaptedScript:
-    """Frente 4: quebra trechos descritivos longos (>18 palavras / >6s) em sub-cenas curtas de 4–6 segundos."""
+    """Frente 4: funde fragmentos incompletos e divide apenas em pausas sintáticas completas (>= min_words_per_scene)."""
     if not script.scenes:
         return script
-    new_scenes: list[SceneSpec] = []
+
+    # Passo 1: Funde cenas adjacentes curtas ou sintaticamente incompletas antes de re-dividir
+    coalesced: list[SceneSpec] = []
     for sc in script.scenes:
         text = (sc.narration or "").strip()
-        words = text.split()
-        if len(words) <= max_words_per_scene + 2:
-            new_scenes.append(
+        if not text:
+            continue
+        if not coalesced:
+            coalesced.append(
                 SceneSpec(
-                    index=len(new_scenes) + 1,
+                    index=1,
                     narration=text,
                     lego_prompt=sc.lego_prompt,
                     shot_config=dict(sc.shot_config) if isinstance(sc.shot_config, dict) else None,
                 )
             )
             continue
+        prev = coalesced[-1]
+        prev_complete = _is_complete_clause(prev.narration, min_words=min_words_per_scene) and prev.narration.endswith((".", "!", "?", "…"))
+        cur_complete = _is_complete_clause(text, min_words=min_words_per_scene)
+        if not prev_complete or not cur_complete:
+            prev.narration = _join_narration_parts(prev.narration, text)
+        else:
+            coalesced.append(
+                SceneSpec(
+                    index=len(coalesced) + 1,
+                    narration=text,
+                    lego_prompt=sc.lego_prompt,
+                    shot_config=dict(sc.shot_config) if isinstance(sc.shot_config, dict) else None,
+                )
+            )
 
-        # Divide em sentenças ou cláusulas naturais
-        raw_parts = [p.strip() for p in re.split(r"(?<=[.!?…])\s+", text) if p.strip()]
-        units: list[str] = []
-        for rp in raw_parts:
-            if len(rp.split()) > max_words_per_scene + 2:
-                sub = [c.strip() for c in re.split(r"(?<=[,;:])\s+", rp) if c.strip()]
-                units.extend(sub)
-            else:
-                units.append(rp)
-
-        buckets: list[str] = []
-        cur: list[str] = []
-        cur_w = 0
-        for u in units:
-            uw = len(u.split())
-            if cur and cur_w + uw > max_words_per_scene and cur_w >= 6:
-                buckets.append(" ".join(cur))
-                cur = [u]
-                cur_w = uw
-            else:
-                cur.append(u)
-                cur_w += uw
-        if cur:
-            if buckets and cur_w < 5:
-                buckets[-1] = f"{buckets[-1]} {' '.join(cur)}".strip()
-            else:
-                buckets.append(" ".join(cur))
-
-        # Se ainda restou um bloco gigante sem pontuação, divide equilibrado por palavras
-        final_chunks: list[str] = []
-        for b in buckets:
-            bw = b.split()
-            if len(bw) > max_words_per_scene + 4:
-                mid = len(bw) // 2
-                final_chunks.append(" ".join(bw[:mid]).rstrip(",;:") + "...")
-                final_chunks.append(" ".join(bw[mid:]))
-            else:
-                final_chunks.append(b)
+    # Passo 2: Divide apenas cenas realmente longas em pausas sintáticas completas (nunca no meio da ação)
+    new_scenes: list[SceneSpec] = []
+    for sc in coalesced:
+        text = (sc.narration or "").strip()
+        words = text.split()
+        if len(words) <= max_words_per_scene + 4:
+            final_chunks = [text]
+        else:
+            final_chunks = _split_at_syntactic_boundary(
+                text,
+                min_words=min_words_per_scene,
+                max_words=max_words_per_scene,
+            )
 
         for chunk_txt in final_chunks:
             chunk_clean = chunk_txt.strip()
-            if chunk_clean and chunk_clean[0].islower():
+            if not chunk_clean:
+                continue
+            if chunk_clean[0].islower():
                 chunk_clean = chunk_clean[0].upper() + chunk_clean[1:]
+            if chunk_clean[-1] not in ".!?…":
+                chunk_clean = chunk_clean.rstrip(",;:") + "."
             new_scenes.append(
                 SceneSpec(
                     index=len(new_scenes) + 1,
@@ -1338,6 +1607,16 @@ def split_long_scenes_for_pacing(
                     shot_config=dict(sc.shot_config) if isinstance(sc.shot_config, dict) else None,
                 )
             )
+
+    # Passo 3: Passagem final garantindo nenhuma cena órfã/truncada no fim
+    if len(new_scenes) >= 2 and not _is_complete_clause(new_scenes[-1].narration, min_words=min_words_per_scene):
+        tail_sc = new_scenes.pop()
+        new_scenes[-1].narration = _join_narration_parts(new_scenes[-1].narration, tail_sc.narration)
+        if new_scenes[-1].narration and new_scenes[-1].narration[-1] not in ".!?…":
+            new_scenes[-1].narration = new_scenes[-1].narration.rstrip(",;:") + "."
+
+    for idx, sc in enumerate(new_scenes, start=1):
+        sc.index = idx
     script.scenes = new_scenes
     return script
 
@@ -1346,6 +1625,7 @@ def adapt_story(
     story: RedditStory,
     channel_key: str = "relatos",
     theme_override: str = "",
+    visual_style: str = "lowpoly3d",
 ) -> AdaptedScript:
     """Adapta um post do Reddit para o canal escolhido ('relatos' ou 'terror'), sempre 100% em PT-BR."""
     import src.config as _cfg
@@ -1362,14 +1642,14 @@ def adapt_story(
 
     script = ensure_script_pt_br(script)
     if channel_key == "terror":
-        script = split_long_scenes_for_pacing(script, max_words_per_scene=16)
+        script = split_long_scenes_for_pacing(script, max_words_per_scene=16, min_words_per_scene=8)
         script.horror_theme = detect_horror_theme(
             f"{story.title}\n{story.selftext}",
             script.full_narration(),
             subreddit=story.subreddit,
             explicit_theme=theme_override or getattr(story, "detected_theme", ""),
         )
-    if channel_key in ("terror", "lendas", "apocalipse"):
+    if visual_style == "lowpoly3d" and channel_key in ("terror", "lendas", "apocalipse"):
         script = assign_3d_scene_metadata(script, channel_key=channel_key, theme_override=theme_override)
 
     out_file = STORIES_DIR / f"script_{channel_key}_{script.story_id}.json"

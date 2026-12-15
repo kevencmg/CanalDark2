@@ -25,10 +25,18 @@ _TRANSIENT_MARKERS: tuple[str, ...] = (
 )
 
 
+def _is_daily_quota_error(exc: Exception) -> bool:
+    """Identifica erro de limite diário esgotado (perday/per_day), que não deve gastar retries no mesmo modelo."""
+    msg = str(exc or "").lower()
+    return "perday" in msg or "per_day" in msg
+
+
 def _is_transient_gemini_error(exc: Exception) -> bool:
-    """Identifica erros transitórios (503 UNAVAILABLE, 429 RESOURCE_EXHAUSTED, timeout/rede)."""
+    """Identifica erros transitórios (503 UNAVAILABLE, 429 RESOURCE_EXHAUSTED, timeout/rede), exceto cota diária."""
     if isinstance(exc, (TimeoutError, requests.Timeout)):
         return True
+    if _is_daily_quota_error(exc):
+        return False
     msg = str(exc or "").lower()
     return any(marker in msg for marker in _TRANSIENT_MARKERS)
 
@@ -75,6 +83,12 @@ def _call_gemini_with_retry(
                 return active_client.models.generate_content(**kwargs)
             except Exception as exc:
                 last_exc = exc
+                if _is_daily_quota_error(exc):
+                    print(
+                        f"[Aviso] Gemini ({cur_model}) atingiu limite diário de cota ({exc}); "
+                        "pulando imediatamente para o próximo modelo."
+                    )
+                    break
                 if not _is_transient_gemini_error(exc):
                     raise
                 print(

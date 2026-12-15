@@ -80,6 +80,41 @@
       "source_mode": "llm",
       "vertex_count": 2448,
       "parts_count": 2
+    },
+    "uncanny_deer": {
+      "asset_id": "uncanny_deer",
+      "kind": "entity",
+      "module_path": "uncanny_deer.py",
+      "description": "An unnervingly tall deer with an asymmetric, twisted spine, elongated thin limbs, patchy dark fur, and wide, unblinking eyes staring unnaturally with a human-like demeanor. Stands around 1.6 meters tall.",
+      "fallback_native": "skinwalker_creature",
+      "biome_tags": [],
+      "source_mode": "llm_retry",
+      "vertex_count": 1620,
+      "parts_count": 12
+    },
+    "spirit_planchette": {
+      "asset_id": "spirit_planchette",
+      "kind": "prop",
+      "module_path": "spirit_planchette.py",
+      "description": "Low-poly 3D prop 'spirit_planchette' referenced in scene narration: Usamos um tabuleiro de invocação... e a ponteira se moveu sozinha, soletrando o nome Gus.",
+      "fallback_native": "cardboard_box_stack",
+      "biome_tags": [
+        "living_room"
+      ],
+      "source_mode": "llm",
+      "vertex_count": 252,
+      "parts_count": 2
+    },
+    "hunched_pale_creature": {
+      "asset_id": "hunched_pale_creature",
+      "kind": "entity",
+      "module_path": "hunched_pale_creature.py",
+      "description": "An unnaturally tall (around 2.5 meters), sickly pale humanoid with a severely hunched posture, long emaciated limbs, and a prominently protruding spine visible under stretched, translucent skin.",
+      "fallback_native": "skinwalker_biped",
+      "biome_tags": [],
+      "source_mode": "llm_retry",
+      "vertex_count": 2304,
+      "parts_count": 12
     }
   }
 }

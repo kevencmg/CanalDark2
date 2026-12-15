@@ -3,17 +3,17 @@
   "series_title": "DIÁRIO DA ZONA MORTA",
   "apocalypse_type": "zumbi",
   "planned_parts": 8,
-  "last_completed_part": 4,
-  "current_day": 2,
+  "last_completed_part": 5,
+  "current_day": 3,
   "protagonist_lego": "a gritty survivor yellow LEGO minifigure with messy dark hair, stubble, an olive-green tactical LEGO jacket, and a brown plastic LEGO backpack",
-  "current_location": "Túneis do metrô abandonado",
+  "current_location": "Plataforma interditada da Estação Sé",
   "inventory": [
     "Pé de cabra vermelho",
     "2 garrafas d'água",
     "Mapa do metrô (Helena)",
     "Sinalizador (Helena)"
   ],
-  "last_cliffhanger": "Encontraram uma barricada militar abandonada no metrô com algo assustador dentro das caixas e nos trilhos à frente.",
+  "last_cliffhanger": "Presos no topo da escada do metrô com a grade soldada por fora enquanto o sinalizador apaga lá embaixo.",
   "history": [
     {
       "part": 1,
@@ -38,6 +38,12 @@
       "day": 2,
       "location": "Túneis do metrô abandonado",
       "cliffhanger": "Encontraram uma barricada militar abandonada no metrô com algo assustador dentro das caixas e nos trilhos à frente."
+    },
+    {
+      "part": 5,
+      "day": 3,
+      "location": "Plataforma interditada da Estação Sé",
+      "cliffhanger": "Presos no topo da escada do metrô com a grade soldada por fora enquanto o sinalizador apaga lá embaixo."
     }
   ]
 }

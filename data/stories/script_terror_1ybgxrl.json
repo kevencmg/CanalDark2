@@ -1,0 +1,477 @@
+{
+  "story_id": "1ybgxrl",
+  "subreddit": "Ghosts",
+  "author": "GenerationX-cat",
+  "upvotes_display": "120",
+  "comments_display": "120",
+  "hook_title_pt": "Nunca convide o que bate à sua porta na escuridão...",
+  "protagonist_lego": "Lego minifigure young male wearing a grey hoodie, dark pants, looking anxious",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Toda noite, exatamente ao entardecer, batidas fortes ecoavam... na nossa porta da frente.",
+      "lego_prompt": "Lego living room at dusk with glowing television screen casting faint blue light, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "tv_static_living_room",
+        "environment_type": "home_hallway",
+        "location_context": "home_hallway",
+        "character_outfit": "casual_home",
+        "camera_action": "look_around",
+        "camera_shot": "action_focus",
+        "lighting_mood": "warm_domestic",
+        "entity": "none",
+        "camera_mode": "action_focus",
+        "focus_prop": "door_with_handle",
+        "required_props": [
+          "door",
+          "door_with_handle"
+        ],
+        "prop_action": "vibrate_shake",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "role": "protagonist",
+            "anim": "idle_nervous",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 2,
+      "narration": "O cachorro corria apavorado até a entrada... latindo furiosamente para o nada.",
+      "lego_prompt": "Lego dog barking at a closed front wooden door in a dim hallway, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "door_handle_shaking_hallway",
+        "environment_type": "living_room",
+        "location_context": "living_room",
+        "character_outfit": "casual_home",
+        "camera_action": "panic_run",
+        "camera_shot": "over_shoulder",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "over_shoulder",
+        "focus_prop": "wall_frames",
+        "required_props": [
+          "wall_frames"
+        ],
+        "prop_action": "vibrate_shake",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "role": "protagonist",
+            "anim": "look_back",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Eu olhava imediatamente pela janela... mas a rua escura estava completamente vazia.",
+      "lego_prompt": "Lego minifigure peering out of a dimly lit window into a dark empty suburban yard, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "looking_out_window_at_yard",
+        "environment_type": "living_room",
+        "location_context": "living_room",
+        "character_outfit": "casual_home",
+        "camera_action": "creep_zoom",
+        "camera_shot": "mirror_or_window_view",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "mirror_or_window_view",
+        "focus_prop": "window_with_glass",
+        "required_props": [
+          "window",
+          "window_with_glass"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "role": "protagonist",
+            "anim": "looking_out_window",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 4,
+      "narration": "Cansado de levantar da mola do sofá, eu cometi um erro e gritei... Pode entrar!",
+      "lego_prompt": "Lego minifigure shouting towards a closed front door from the hallway at night, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "porch_night_watch",
+        "environment_type": "bedroom_night",
+        "location_context": "bedroom_night",
+        "character_outfit": "casual_home",
+        "camera_action": "walk_forward",
+        "camera_shot": "over_shoulder",
+        "lighting_mood": "warm_domestic",
+        "entity": "none",
+        "camera_mode": "over_shoulder",
+        "focus_prop": "sofa_couch",
+        "required_props": [
+          "sofa",
+          "sofa_couch"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "role": "protagonist",
+            "anim": "idle_nervous",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 5,
+      "narration": "As batidas pararam no mesmo segundo... deixando um silêncio pesado e gélido.",
+      "lego_prompt": "Lego hallway rendered in heavy shadows and total quiet after sudden sound stop, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "hallway_transition_casual",
+        "environment_type": "living_room",
+        "location_context": "living_room",
+        "character_outfit": "casual_home",
+        "camera_action": "look_around",
+        "camera_shot": "pov_look",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "pov_look",
+        "focus_prop": "door_with_handle",
+        "required_props": [
+          "door_with_handle"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "role": "protagonist",
+            "anim": "sitting_couch",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 6,
+      "narration": "O arrependimento foi imediato... percebi que tinha acabado de autorizar uma presença a entrar.",
+      "lego_prompt": "Lego minifigure sitting wide awake in bed at night with a terrified expression, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise",
+        "environment_type": "living_room",
+        "location_context": "living_room",
+        "character_outfit": "casual_home",
+        "camera_action": "walk_forward",
+        "camera_shot": "action_focus",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "action_focus",
+        "focus_prop": "ceiling_pull_bulb",
+        "required_props": [
+          "ceiling_pull_bulb"
+        ],
+        "prop_action": "power_on_flicker",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "role": "protagonist",
+            "anim": "recoil_fear",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 7,
+      "narration": "A partir daquela madrugada... pesadelos macabros e vultos passaram a tomar a casa.",
+      "lego_prompt": "Lego minifigure staring at a dark bathroom mirror with sinister shadows behind, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "mirror_reflection_bathroom",
+        "environment_type": "bedroom_night",
+        "location_context": "bedroom_night",
+        "character_outfit": "casual_home",
+        "camera_action": "look_around",
+        "camera_shot": "medium_character",
+        "lighting_mood": "warm_domestic",
+        "entity": "none",
+        "camera_mode": "medium_character",
+        "focus_prop": "wall_mirror",
+        "required_props": [
+          "wall_mirror"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "role": "protagonist",
+            "anim": "idle_nervous",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 8,
+      "narration": "Reunimos dois amigos na escuridão da sala... para tentar entender o que nos perseguia.",
+      "lego_prompt": "Four Lego minifigures sitting in a circle around a wooden table lit by a single candle, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "hallway_transition_casual",
+        "environment_type": "living_room",
+        "location_context": "living_room",
+        "character_outfit": "casual_home",
+        "camera_action": "panic_run",
+        "camera_shot": "over_shoulder",
+        "lighting_mood": "pitch_dark",
+        "entity": "none",
+        "camera_mode": "over_shoulder",
+        "focus_prop": "table_lamp",
+        "required_props": [
+          "sofa",
+          "table_lamp"
+        ],
+        "prop_action": "power_on_flicker",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 3,
+        "group_mode": true,
+        "characters": [
+          {
+            "type": "protagonist",
+            "role": "protagonist",
+            "anim": "sitting_couch",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          },
+          {
+            "type": "partner_or_friend",
+            "role": "supporting",
+            "anim": "sitting_couch",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "outfit": "casual_home"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 9,
+      "narration": "Usamos um tabuleiro de invocação... e a ponteira se moveu sozinha, soletrando o nome Gus.",
+      "lego_prompt": "Lego hands holding a wooden planchette moving across a detailed letter board on a table, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "cup_sliding_kitchen",
+        "environment_type": "living_room",
+        "location_context": "living_room",
+        "character_outfit": "casual_home",
+        "camera_action": "walk_forward",
+        "camera_shot": "action_focus",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "action_focus",
+        "focus_prop": "spirit_planchette",
+        "required_props": [
+          "spirit_planchette"
+        ],
+        "prop_action": "slide_across",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "role": "protagonist",
+            "anim": "idle_nervous",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          },
+          {
+            "type": "partner_or_friend",
+            "role": "supporting",
+            "anim": "idle_nervous",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "outfit": "casual_home"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 10,
+      "narration": "Perguntamos se era essa criança que batia na porta... e a resposta foi um assustador NÃO.",
+      "lego_prompt": "Close up of Lego wooden planchette pointing towards the word NO on the board, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "cup_sliding_kitchen",
+        "environment_type": "bedroom_night",
+        "location_context": "bedroom_night",
+        "character_outfit": "casual_home",
+        "camera_action": "look_around",
+        "camera_shot": "medium_character",
+        "lighting_mood": "warm_domestic",
+        "entity": "none",
+        "camera_mode": "medium_character",
+        "focus_prop": "spirit_planchette",
+        "required_props": [
+          "door",
+          "spirit_planchette"
+        ],
+        "prop_action": "slide_across",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "role": "protagonist",
+            "anim": "recoil_fear",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          },
+          {
+            "type": "partner_or_friend",
+            "role": "supporting",
+            "anim": "recoil_fear",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "outfit": "casual_home"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 11,
+      "narration": "A peça então deslizou com força bruta pelo tabuleiro... soletrando devagar a palavra... ÓDIO.",
+      "lego_prompt": "Lego board game table with terrifying dark aura and planchette moving rapidly, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "cup_sliding_kitchen",
+        "environment_type": "living_room",
+        "location_context": "living_room",
+        "character_outfit": "casual_home",
+        "camera_action": "walk_forward",
+        "camera_shot": "action_focus",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "action_focus",
+        "focus_prop": "spirit_planchette",
+        "required_props": [
+          "spirit_planchette"
+        ],
+        "prop_action": "vibrate_shake",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "protagonist",
+            "role": "protagonist",
+            "anim": "sitting_couch",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    }
+  ],
+  "youtube_title": "Gritei 'Pode Entrar' para as batidas na porta... e me arrependi!",
+  "caption_text": "Você teria coragem de responder a batidas misteriosas na porta à noite? Deixe seu relato nos comentários! (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "assombracao",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "casual_home",
+    "character_type": "male_casual"
+  }
+}

@@ -1,4 +1,4 @@
-"""CLI Multi-Canal para os 4 Canais Dark (Padrão: Motor 3D Low-Poly / Terror PS1, com suporte a Flat 2.5D e Lego)."""
+"""CLI Multi-Canal para os 4 Canais Dark (Padrão: Flat Design 2.5D / flat25d, com suporte a Low-Poly 3D e Lego)."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ def _slugify(text: str, max_len: int = 38) -> str:
 
 def run_long_pipeline(
     channel_key: str = "terror",
-    visual_style: str = "lowpoly3d",
+    visual_style: str = "flat25d",
     subreddit: str | None = None,
     prefer_lang: str = "any",
     topic: str | None = None,
@@ -218,7 +218,7 @@ def run_long_pipeline(
 
 def run_pipeline(
     channel_key: str = "terror",
-    visual_style: str = "lowpoly3d",
+    visual_style: str = "flat25d",
     mode: str = "short",
     subreddit: str | None = None,
     prefer_lang: str = "any",
@@ -288,6 +288,7 @@ def run_pipeline(
             story,
             channel_key=channel_key,
             theme_override="" if theme == "auto" else theme,
+            visual_style=visual_style,
         )
         mark_post_seen(story.post_id)
 
@@ -402,7 +403,7 @@ def run_pipeline(
 
 
 def run_daily_batch(
-    visual_style: str = "lowpoly3d",
+    visual_style: str = "flat25d",
     apocalypse_type: str = "zumbi",
     count_per_channel: int = 1,
 ) -> list[Path]:
@@ -454,9 +455,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--style",
-        choices=["lowpoly3d", "flat25d", "lego"],
-        default="lowpoly3d",
-        help="Estilo visual de animação (padrão: lowpoly3d = 3D Low-Poly / Terror PS1; ou flat25d / lego)",
+        choices=["flat25d", "lowpoly3d", "lego"],
+        default="flat25d",
+        help="Estilo visual de animação (padrão: flat25d = Flat Design 2.5D; ou lowpoly3d / lego)",
     )
     parser.add_argument(
         "--mode",

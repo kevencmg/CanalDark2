@@ -1,0 +1,412 @@
+{
+  "story_id": "1xuysgf",
+  "subreddit": "CrawlerSightings",
+  "author": "BathroomExcellent431",
+  "upvotes_display": "120",
+  "comments_display": "120",
+  "hook_title_pt": "Algo pálido e curvado me observava no escuro da floresta...",
+  "protagonist_lego": "Lego young male minifigure wearing a dark hoodie, jeans, and holding a small smartphone.",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Era de noite quando sentei na varanda... e percebi algo me observando do escuro.",
+      "lego_prompt": "Lego young male sitting on wooden porch stairs at night with smartphone glow on his face., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "porch_night_watch",
+        "environment_type": "porch_night",
+        "location_context": "front_porch_night",
+        "character_outfit": "casual_home",
+        "camera_action": "walk_forward",
+        "camera_shot": "action_focus",
+        "lighting_mood": "warm_domestic",
+        "entity": "none",
+        "camera_mode": "action_focus",
+        "focus_prop": "rocking_chair",
+        "required_props": [
+          "rocking_chair"
+        ],
+        "prop_action": "swing_or_rock",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "idle_nervous",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 2,
+      "narration": "Minha mãe tinha acabado de entrar, me deixando sozinho no silêncio perturbador... da mata.",
+      "lego_prompt": "Lego male standing on porch looking into pitch black dense forest., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "looking_out_window_at_yard",
+        "environment_type": "home_hallway",
+        "location_context": "home_hallway",
+        "character_outfit": "casual_home",
+        "camera_action": "look_around",
+        "camera_shot": "over_shoulder",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "over_shoulder",
+        "focus_prop": "door_with_handle",
+        "required_props": [
+          "tree",
+          "door_with_handle"
+        ],
+        "prop_action": "creak_open",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "look_back",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 3,
+      "narration": "Ao olhar entre os troncos, avistei uma figura bizarramente alta... e totalmente pálida.",
+      "lego_prompt": "Tall pale thin Lego monster figure peeking from behind dark pine tree trunks., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees",
+        "environment_type": "front_porch_night",
+        "location_context": "front_porch_night",
+        "character_outfit": "casual_home",
+        "camera_action": "creep_zoom",
+        "camera_shot": "entity_reveal",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "entity_reveal",
+        "focus_prop": "dead_tree",
+        "required_props": [
+          "dead_tree"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "recoil_fear",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          },
+          {
+            "type": "hunched_pale_creature",
+            "role": "main_villain",
+            "anim": "turn_head_slow",
+            "has_backpack": false,
+            "has_flashlight": false
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 4,
+      "narration": "A coisa era curvada, com a coluna vertebral... saltada na pele esticada.",
+      "lego_prompt": "Spooky pale hunched Lego creature with visible spine standing in dark woods., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees",
+        "environment_type": "bedroom_door",
+        "location_context": "bedroom_door",
+        "character_outfit": "casual_home",
+        "camera_action": "walk_forward",
+        "camera_shot": "pov_look",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "pov_look",
+        "focus_prop": "deer_skull_totem",
+        "required_props": [
+          "deer_skull_totem"
+        ],
+        "prop_action": "vibrate_shake",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 5,
+      "narration": "O pavor tomou conta. Entrei correndo em casa... e tranquei a porta trêmulo.",
+      "lego_prompt": "Lego male frantically holding door handle inside dark hallway., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "door_handle_shaking_hallway",
+        "environment_type": "bedroom_door",
+        "location_context": "bedroom_door",
+        "character_outfit": "casual_home",
+        "camera_action": "look_around",
+        "camera_shot": "medium_character",
+        "lighting_mood": "warm_domestic",
+        "entity": "none",
+        "camera_mode": "medium_character",
+        "focus_prop": "door_with_handle",
+        "required_props": [
+          "door",
+          "door_handle",
+          "door_with_handle"
+        ],
+        "prop_action": "topple_fall",
+        "has_backpack": false,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "panic_run",
+            "outfit": "casual_home",
+            "has_backpack": false,
+            "has_flashlight": false,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini",
+        "has_flashlight": false
+      }
+    },
+    {
+      "index": 6,
+      "narration": "Semanas depois, cometi o erro de voltar à mata ao entardecer... para brincar.",
+      "lego_prompt": "Lego male walking with flashlight through dark misty forest at dusk., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight",
+        "environment_type": "forest_night",
+        "location_context": "forest_trail",
+        "character_outfit": "explorer_night",
+        "camera_action": "walk_forward",
+        "camera_shot": "action_focus",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "action_focus",
+        "focus_prop": "flashlight_beam",
+        "required_props": [
+          "tree",
+          "flashlight_beam"
+        ],
+        "prop_action": "power_on_flicker",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "sneak",
+            "outfit": "explorer_night",
+            "has_backpack": true,
+            "has_flashlight": true,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini"
+      }
+    },
+    {
+      "index": 7,
+      "narration": "De repente, o som dos insetos parou... e um silêncio absoluto tomou o lugar.",
+      "lego_prompt": "Lego male holding a shovel looking startled in creepy silent forest., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight",
+        "environment_type": "forest_night",
+        "location_context": "forest_trail",
+        "character_outfit": "explorer_night",
+        "camera_action": "look_around",
+        "camera_shot": "over_shoulder",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "over_shoulder",
+        "focus_prop": "boulder_cluster",
+        "required_props": [
+          "boulder_cluster"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "idle_nervous",
+            "outfit": "explorer_night",
+            "has_backpack": true,
+            "has_flashlight": true,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini"
+      }
+    },
+    {
+      "index": 8,
+      "narration": "A poucos metros de mim, no meio da escuridão... a mesma criatura pálida reapareceu.",
+      "lego_prompt": "Terrifying pale skinny Lego creature standing very close behind a thick tree., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees",
+        "environment_type": "campsite_forest",
+        "location_context": "campsite_forest",
+        "character_outfit": "explorer_night",
+        "camera_action": "walk_forward",
+        "camera_shot": "entity_reveal",
+        "lighting_mood": "pitch_dark",
+        "entity": "none",
+        "camera_mode": "entity_reveal",
+        "focus_prop": "dead_tree",
+        "required_props": [
+          "dead_tree"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "recoil_fear",
+            "outfit": "explorer_night",
+            "has_backpack": true,
+            "has_flashlight": true,
+            "hair": "short"
+          },
+          {
+            "type": "hunched_pale_creature",
+            "role": "main_villain",
+            "anim": "lurk_peek"
+          }
+        ],
+        "storyboard_source": "gemini"
+      }
+    },
+    {
+      "index": 9,
+      "narration": "Não pensei duas vezes. Corri feito louco... disparado para longe da floresta.",
+      "lego_prompt": "Lego male running fast through woods away from dark figure., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight",
+        "environment_type": "forest_night",
+        "location_context": "forest_trail",
+        "character_outfit": "explorer_night",
+        "camera_action": "panic_run",
+        "camera_shot": "action_focus",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "action_focus",
+        "focus_prop": "rural_mailbox",
+        "required_props": [
+          "rural_mailbox"
+        ],
+        "prop_action": "topple_fall",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "panic_run",
+            "outfit": "explorer_night",
+            "has_backpack": true,
+            "has_flashlight": true,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini"
+      }
+    },
+    {
+      "index": 10,
+      "narration": "Nunca mais entrei naquela mata. Você teria coragem de voltar... a um lugar assim?",
+      "lego_prompt": "Lego male standing inside looking through dark glass window into pitch black woods., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "backyard_night_watch",
+        "environment_type": "forest_night",
+        "location_context": "forest_trail",
+        "character_outfit": "explorer_night",
+        "camera_action": "walk_forward",
+        "camera_shot": "mirror_or_window_view",
+        "lighting_mood": "cold_moonlight",
+        "entity": "none",
+        "camera_mode": "mirror_or_window_view",
+        "focus_prop": "window_with_glass",
+        "required_props": [
+          "tree",
+          "window_with_glass"
+        ],
+        "prop_action": "idle_subtle",
+        "has_backpack": true,
+        "has_exit_sign": false,
+        "npc_count": 0,
+        "group_mode": false,
+        "characters": [
+          {
+            "type": "explorer_hiker",
+            "role": "protagonist",
+            "anim": "looking_out_window",
+            "outfit": "explorer_night",
+            "has_backpack": true,
+            "has_flashlight": true,
+            "hair": "short"
+          }
+        ],
+        "storyboard_source": "gemini"
+      }
+    }
+  ],
+  "youtube_title": "Vi uma CRIATURA PÁLIDA na Floresta e Nunca Mais Voltei",
+  "caption_text": "O silêncio absoluto da floresta é o maior aviso de perigo... Você teria coragem de voltar? Conte nos comentários! 🌲😨 (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "skinwalker",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "explorer_night",
+    "character_type": "explorer_hiker"
+  }
+}
