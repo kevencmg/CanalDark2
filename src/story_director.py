@@ -110,7 +110,7 @@ ENTITY_APPEARANCE_PRESETS: dict[str, dict[str, Any]] = {
         "pants_rgb": (0.82, 0.88, 0.95),
         "skin_rgb": (0.96, 0.98, 1.0),
         "hair_rgb": (0.92, 0.95, 1.0),
-        "emotion": "shadow_eyes",
+        "emotion": "hollow_dark_eyes",
         "alpha": 0.94,
     },
     "ghost_pale": {
@@ -118,7 +118,7 @@ ENTITY_APPEARANCE_PRESETS: dict[str, dict[str, Any]] = {
         "pants_rgb": (0.66, 0.76, 0.86),
         "skin_rgb": (0.88, 0.93, 0.98),
         "hair_rgb": (0.72, 0.80, 0.90),
-        "emotion": "shadow_eyes",
+        "emotion": "hollow_dark_eyes",
         "alpha": 0.58,
     },
     "silhouette_red_eyes": {
@@ -136,9 +136,8 @@ _ENT_RED_EYES_RE = re.compile(
     re.IGNORECASE,
 )
 _ENT_WHITE_GLOW_RE = re.compile(
-    r"(?:\b(?:figura|vulto|silhueta|criatura|mulher|homem|pessoa|forma|entidade|ser)\s+(?:toda?\s+)?branc[oa]\b"
+    r"(?:\b(?:figura|vulto|silhueta|criatura|mulher|homem|pessoa|forma|entidade|ser)\s+(?:(?:tod[oa]|totalmente|completamente)\s+)?branc[oa]\b"
     r"|\b(?:vestido\s+branco|roupa\s+branca|luminos[oa]|brilhante|clar[ãa]o|incandescente|radiante)\b"
-    r"|\bbranc[oa]\b|\bbranco\b|\bbranca\b"
     r"|\b(?:emana\w*|irradia\w*|cercad[oa]\s+de|feito\s+de|brilhava\s+com)\s+luz\b"
     r"|\bluz\s+(?:branca|forte|intensa|cegante|estranha)\b)",
     re.IGNORECASE,
@@ -5550,7 +5549,8 @@ def render_directed_scene_frame(
 
     # 5) Partículas atmosféricas APENAS em ambientes externos ou cenas de terror sobrenatural
     is_outdoor_particle_env = directive.env_id in (
-        "street_night_bus", "forest_woods", "woods_basement", "house_exterior", "parking_garage"
+        "street_night_bus", "forest_woods", "woods_basement", "house_exterior",
+        "parking_garage", "car_road_night", "gas_station_night", "recreation_park",
     )
     if directive.weather == "rain" and is_outdoor_particle_env:
         _draw_snow_or_dust(ctx, particles, t, cam_x, mode="rain")

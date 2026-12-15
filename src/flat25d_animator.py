@@ -88,14 +88,14 @@ def _draw_stylized_rig(
         skin_rgb = (0.96, 0.98, 1.0)
         hair_rgb = (0.92, 0.95, 1.0)
         if emotion not in ("faceless", "creepy_smile", "hollow_red_eyes"):
-            emotion = "shadow_eyes"
+            emotion = "hollow_dark_eyes"
     elif preset == "ghost_pale":
         coat_rgb = (0.76, 0.84, 0.92)
         pants_rgb = (0.66, 0.76, 0.86)
         skin_rgb = (0.88, 0.93, 0.98)
         hair_rgb = (0.72, 0.80, 0.90)
-        if emotion not in ("faceless", "creepy_smile"):
-            emotion = "shadow_eyes"
+        if emotion not in ("faceless", "creepy_smile", "hollow_red_eyes"):
+            emotion = "hollow_dark_eyes"
     elif preset == "silhouette_red_eyes":
         coat_rgb = (0.04, 0.05, 0.08)
         pants_rgb = (0.03, 0.04, 0.07)
@@ -496,7 +496,7 @@ def _draw_stylized_rig(
         ctx.fill()
 
     # Olhos expressivos + direção do olhar
-    blinking = (t % 3.7) > 3.56 and emotion not in ("shadow_eyes", "hollow_red_eyes", "terrified", "shocked")
+    blinking = (t % 3.7) > 3.56 and emotion not in ("shadow_eyes", "hollow_red_eyes", "hollow_dark_eyes", "terrified", "shocked")
     eye_y = -54.0
     if emotion == "asleep":
         blinking = True
@@ -510,6 +510,10 @@ def _draw_stylized_rig(
         elif emotion == "hollow_red_eyes":
             ctx.set_source_rgba(1.0, 0.24, 0.28, 0.95)
             ctx.arc(ex, eye_y, 5.2, 0, math.tau)
+            ctx.fill()
+        elif emotion == "hollow_dark_eyes":
+            ctx.set_source_rgba(0.06, 0.08, 0.12, 0.92)
+            ctx.arc(ex, eye_y, 5.0, 0, math.tau)
             ctx.fill()
         elif blinking:
             ctx.set_source_rgb(0.12, 0.13, 0.17)

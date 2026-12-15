@@ -650,6 +650,11 @@ def test_visual_presets_autofacing_props_rain_and_username() -> None:
 
     # 1) Detector local de aparência da entidade + override por JSON + fallback inválido
     assert sd.detect_entity_appearance("Uma figura branca e luminosa apareceu na mata.") == "white_glow"
+    assert sd.detect_entity_appearance("Uma figura totalmente branca apareceu no corredor.") == "white_glow"
+    assert sd.detect_entity_appearance("Um ser completamente branco observava da janela.") == "white_glow"
+    assert sd.detect_entity_appearance("Um carro branco passou devagar pela estrada.") == "shadow"
+    assert sd.detect_entity_appearance("A porta branca do quarto estava encostada.") == "shadow"
+    assert sd.detect_entity_appearance("Ele usava uma camisa branca na foto.") == "shadow"
     assert sd.detect_entity_appearance("Um clarão brilhante tomou o vulto.") == "white_glow"
     assert sd.detect_entity_appearance("Um fantasma pálido e transparente flutuava ali.") == "ghost_pale"
     assert sd.detect_entity_appearance("O demônio tinha olhos vermelhos brilhando.") == "silhouette_red_eyes"
@@ -749,6 +754,8 @@ def test_visual_presets_autofacing_props_rain_and_username() -> None:
 
     # Renderização completa de chuva (traços inclinados) e presets no render_directed_scene_frame
     cast_p = sd.build_story_cast(parsed_script, "terror")
+    assert sd._entity_emotion(cast_p.antagonist, "white_glow") == "hollow_dark_eyes"
+    assert sd._entity_emotion(cast_p.antagonist, "ghost_pale") == "hollow_dark_eyes"
     surf_full = cairo.ImageSurface(cairo.FORMAT_ARGB32, sd.W, sd.H)
     ctx_full = cairo.Context(surf_full)
     rng = np.random.default_rng(7)
@@ -756,6 +763,11 @@ def test_visual_presets_autofacing_props_rain_and_username() -> None:
         [rng.uniform(0, sd.W, 40), rng.uniform(0, sd.H, 40), rng.uniform(2.0, 5.0, 40), rng.uniform(40.0, 90.0, 40), rng.uniform(0.5, 1.5, 40)]
     )
     sd.render_directed_scene_frame(ctx_full, dirs_p[1], cast_p, prog=0.5, t=1.5, particles=parts, duration_sec=6.0)
+    road_rain_dir = sd.SceneDirective(
+        1, 1, "car_road_night", "car_followed_night", "wide_pan", "23:30",
+        "", "rain", "closed", "fog", True,
+    )
+    sd.render_directed_scene_frame(ctx_full, road_rain_dir, cast_p, prog=0.5, t=1.5, particles=parts, duration_sec=6.0)
 
     # 4) Sanitização de username no card do Reddit
     bad_authors = ["u/PoopIFart", "MemeLord69", "troll_420_lol", "", "[deleted]", "ButtMaster"]
