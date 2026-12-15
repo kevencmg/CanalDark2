@@ -1,0 +1,138 @@
+{
+  "story_id": "1yfqpvk",
+  "subreddit": "Paranormal",
+  "author": "MangoEven8066",
+  "upvotes_display": "120",
+  "comments_display": "120",
+  "hook_title_pt": "Eram exatamente uma e quinze da manhã quando ouvi a porta dos fundos ranger...",
+  "protagonist_lego": "caucasian man in his 40s wearing a dark t-shirt and sweatpants, holding a black pistol and an illuminated smartphone in a dark house",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Eram exatamente uma e quinze da manhã quando ouvi a porta dos fundos ranger e abrir...",
+      "lego_prompt": "caucasian man lying in a dark bed awake at night, eyes wide open listening closely, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 2,
+      "narration": "Levantei em silêncio absoluto no escuro e peguei minha pistola na gaveta...",
+      "lego_prompt": "man quietly reaching into a bedside drawer to grab a black handgun in the dark, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 3,
+      "narration": "Liguei a lanterna do celular e fui em direção à sala de estar...",
+      "lego_prompt": "man walking down a dark hallway holding a glowing smartphone shining a bright light, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "hallway_transition_casual"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 4,
+      "narration": "Meu cachorro beagle estava deitado no sofá, apenas olhando fixamente para mim...",
+      "lego_prompt": "cute beagle dog lying on a living room sofa staring straight ahead with alert eyes, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "cup_sliding_kitchen"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 5,
+      "narration": "Vistoriei todos os cômodos principais acendendo as luzes... mas não achei nada.",
+      "lego_prompt": "man looking around a brightly lit empty living room holding a pistol cautiously, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "security_monitors_shift"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 6,
+      "narration": "Fui conferir a porta dos fundos e a tranca estava firmemente fechada...",
+      "lego_prompt": "man checking a heavy wooden back door with deadbolt locks securely fastened, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "door_handle_shaking_hallway"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 7,
+      "narration": "Mas para o meu pavor... a porta da frente estava completamente destrancada.",
+      "lego_prompt": "man standing by a front wooden door realizing the handle turns freely without a lock, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "door_handle_shaking_hallway"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 8,
+      "narration": "Perguntei ao meu filho mais velho se ele tinha aberto alguma coisa...",
+      "lego_prompt": "young man in his bedroom doorway looking sleepy talking to his father at night, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "hallway_transition_casual"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 9,
+      "narration": "Ele disse que achava que era eu andando pela casa...",
+      "lego_prompt": "young man standing inside his dark bedroom looking confused and tired, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 10,
+      "narration": "Abri a porta dos fundos de propósito e ouvi exatamente o mesmo rangido alto...",
+      "lego_prompt": "man opening a squeaky back door revealing a pitch black dark backyard outside, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "backyard_night_watch"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 11,
+      "narration": "Não havia ninguém lá fora e nem pegadas no chão...",
+      "lego_prompt": "man shining a powerful flashlight beam across an empty dark backyard lawn, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "looking_out_window_at_yard"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 12,
+      "narration": "Voltei para o quarto e percebi que a porta estava aberta exatamente um quarto...",
+      "lego_prompt": "bedroom door cracked open partially in a dark hallway with light coming from inside, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "door_handle_shaking_hallway"
+      },
+      "entity_appearance": ""
+    }
+  ],
+  "youtube_title": "O barulho na porta às 1h15 da manhã #HistorinhasAssombradas",
+  "caption_text": "Se a tranca estava fechada e os cães não latiram, quem abriu a porta da frente? Comente sua teoria! @HistorinhasAssombradas",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "assombracao",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "casual_home",
+    "character_type": "male_casual"
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "story_id": "1wx99i6",
+  "subreddit": "BackwoodsCreepy",
+  "author": "TJLaserShepard",
+  "upvotes_display": "159",
+  "comments_display": "120",
+  "hook_title_pt": "Aquela coisa correu ao lado da minha caminhonete na mata...",
+  "protagonist_lego": "A 30-year-old male with stubble, wearing a worn denim jacket, driving a pickup truck at night.",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Eram duas horas da manhã quando voltei às velhas estradas de terra da minha cidade...",
+      "lego_prompt": "First-person view from inside a pickup truck driving down a dark dirt road at night, lit by headlights., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "car_headlights_empty_road"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 2,
+      "narration": "Chamei meu velho amigo de infância, jogamos cerveja no cooler e entramos na reserva...",
+      "lego_prompt": "Two friends sitting inside a pickup truck at night, drinking beer, surrounded by dark woods., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "campsite_friends_fire"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 3,
+      "narration": "Nossas terras sempre tiveram lendas de monstros e gritos na colina escura...",
+      "lego_prompt": "Dense, eerie dark forest illuminated faintly by a strong flashlight beam cutting through the fog., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 4,
+      "narration": "Estávamos no meio do nada quando meu parceiro perguntou se eu tinha visto aquilo...",
+      "lego_prompt": "Driver gripping the steering wheel tightly, looking sideways with a tense and confused expression., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "car_headlights_empty_road"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 5,
+      "narration": "Neguei com a cabeça e ele acendeu o holofote potente em direção às árvores...",
+      "lego_prompt": "A powerful spotlight cutting through the dark woods, illuminating the edge of the dense forest., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 6,
+      "narration": "Eu juro por Deus... havia algo correndo perfeitamente ao lado da minha caminhonete.",
+      "lego_prompt": "A tall, bipedal dark silhouette running at terrifying speed parallel to the moving truck inside the woods., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 7,
+      "narration": "Aquela coisa bizarra corria sobre duas pernas acompanhando a nossa velocidade...",
+      "lego_prompt": "Side mirror view showing a distorted, fast-moving shadow chasing the vehicle in the darkness., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "car_headlights_empty_road"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 8,
+      "narration": "Começou a setenta por hora... e não parava de jeito nenhum para nos alcançar.",
+      "lego_prompt": "A menacing tall entity sprinting through trees, keeping pace with a fast vehicle., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 9,
+      "narration": "Só sumiu quando chegamos perto das primeiras casas da área residencial...",
+      "lego_prompt": "The pickup truck speeding past a distant streetlamp as it reaches civilization., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "car_headlights_empty_road"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 10,
+      "narration": "Nós crescemos na floresta e nunca vimos nada tão aterrorizante quanto aquilo...",
+      "lego_prompt": "The protagonist sitting awake in a dark room, staring blankly ahead in absolute shock., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      },
+      "entity_appearance": ""
+    }
+  ],
+  "youtube_title": "O monstro que correu a 70km ou h ao lado do meu carro na mata esc",
+  "caption_text": "Você teria coragem de descer da caminhonete para ver o que era? Comente aqui embaixo! 🌲👀 #HistorinhasAssombradas",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "skinwalker",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "explorer_night",
+    "character_type": "explorer_hiker"
+  }
+}

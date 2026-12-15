@@ -794,6 +794,355 @@ def test_visual_presets_autofacing_props_rain_and_username() -> None:
     print("[9/9 OK] Presets de entidade, auto-facing, persistência de props, chuva em traços e filtro de username validados.")
 
 
+def test_descend_flashlight_basement_guard() -> None:
+    import json
+    import cairo
+
+    # 1) Sanitização no planejador Gemini (_plan_25d_directives_with_gemini)
+    script_gemini = AdaptedScript.from_dict(
+        {
+            "story_id": "test_descend_guard_01",
+            "subreddit": "nosleep",
+            "author": "NightWatcher",
+            "upvotes_display": "900",
+            "comments_display": "40",
+            "hook_title_pt": "Descendo as escadas",
+            "protagonist_lego": "explorer",
+            "youtube_title": "Descendo as escadas",
+            "caption_text": "Comente!",
+            "hashtags": ["#terror"],
+            "scenes": [
+                {"index": 1, "narration": "Caminhei pela mata escura tentando ouvir algo.", "lego_prompt": "woods"},
+                {"index": 2, "narration": "Desci os degraus do porão com a lanterna acesa.", "lego_prompt": "cellar"},
+            ],
+        }
+    )
+    mock_payload = json.dumps(
+        {
+            "directives": [
+                {
+                    "index": 1,
+                    "env_id": "woods_basement",
+                    "action_beat": "descend_flashlight",
+                    "camera_mode": "wide_pan",
+                    "prop_main": "",
+                    "door_state": "closed",
+                    "overlay_cue": "",
+                    "extras": [],
+                },
+                {
+                    "index": 2,
+                    "env_id": "basement_cellar",
+                    "action_beat": "descend_flashlight",
+                    "camera_mode": "wide_pan",
+                    "prop_main": "flashlight",
+                    "door_state": "closed",
+                    "overlay_cue": "",
+                    "extras": [],
+                },
+            ]
+        }
+    )
+    with patch.object(cfg, "GEMINI_API_KEY", "fake-key"), patch(
+        "src.gemini_client._call_gemini_with_retry", return_value=SimpleNamespace(text=mock_payload)
+    ):
+        g_dirs = sd._plan_25d_directives_with_gemini(script_gemini, channel_key="terror")
+    assert g_dirs is not None and len(g_dirs) == 2
+    assert g_dirs[0].env_id == "woods_basement" and g_dirs[0].action_beat == "investigate_darkness", g_dirs[0]
+    assert g_dirs[0].prop_main == "flashlight", g_dirs[0]
+    assert g_dirs[1].env_id == "basement_cellar" and g_dirs[1].action_beat == "descend_flashlight", g_dirs[1]
+
+    # 2) Sanitização no fallback offline (shot_config com descend_flashlight fora de basement_cellar)
+    script_offline = AdaptedScript.from_dict(
+        {
+            "story_id": "test_descend_guard_02",
+            "subreddit": "nosleep",
+            "author": "NightWatcher",
+            "upvotes_display": "500",
+            "comments_display": "20",
+            "hook_title_pt": "Trilha na floresta",
+            "protagonist_lego": "explorer",
+            "youtube_title": "Trilha na floresta",
+            "caption_text": "Comente!",
+            "hashtags": ["#terror"],
+            "scenes": [
+                {
+                    "index": 1,
+                    "narration": "Segui pela trilha na floresta escura.",
+                    "lego_prompt": "woods",
+                    "shot_config": {"env_id": "woods_basement", "action_beat": "descend_flashlight"},
+                }
+            ],
+        }
+    )
+    with patch.object(cfg, "GEMINI_API_KEY", ""):
+        off_dirs = sd.plan_story_directives(script_offline, channel_key="terror")
+    assert off_dirs[0].env_id == "woods_basement"
+    assert off_dirs[0].action_beat == "investigate_darkness", off_dirs[0]
+    assert off_dirs[0].prop_main == "flashlight", off_dirs[0]
+
+    # 3) Guard de renderização em _render_horror_beat (não descer do céu fora de basement_cellar)
+    cast = sd.build_story_cast(script_gemini, "terror")
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 64, 64)
+    ctx = cairo.Context(surf)
+    calls: list[tuple[float, float, int, str]] = []
+
+    def _capture_draw_char(_ctx, _look, x, foot_y, _scale, facing, _pose, _em, _t, **kwargs):
+        calls.append((float(x), float(foot_y), int(facing), str(kwargs.get("prop", ""))))
+
+    floor_y = 1200.0
+    d_woods = sd.SceneDirective(1, 1, "woods_basement", "descend_flashlight", "wide_pan", "23:00", "", "fog", "closed", "", True)
+    d_cellar = sd.SceneDirective(1, 1, "basement_cellar", "descend_flashlight", "wide_pan", "23:05", "flashlight", "fog", "closed", "", True)
+
+    with patch.object(sd, "_draw_char", side_effect=_capture_draw_char):
+        calls.clear()
+        sd._render_horror_beat(ctx, d_woods, cast, prog=0.0, t=0.5, cam_x=0.0, floor_y=floor_y, anchor_x=540.0, dim=1.0, extras_entity_x=150.0)
+        assert len(calls) == 1 and calls[0][1] == 1246.0 and calls[0][2] == -1 and calls[0][3] == "flashlight", calls
+
+        calls.clear()
+        sd._render_horror_beat(ctx, d_woods, cast, prog=0.0, t=0.5, cam_x=0.0, floor_y=floor_y, anchor_x=540.0, dim=1.0, extras_entity_x=850.0)
+        assert len(calls) == 1 and calls[0][1] == 1246.0 and calls[0][2] == 1 and calls[0][3] == "flashlight", calls
+
+        calls.clear()
+        sd._render_horror_beat(ctx, d_cellar, cast, prog=0.0, t=0.5, cam_x=0.0, floor_y=floor_y, anchor_x=540.0, dim=1.0)
+        sd._render_horror_beat(ctx, d_cellar, cast, prog=0.7, t=2.0, cam_x=0.0, floor_y=floor_y, anchor_x=540.0, dim=1.0)
+        assert len(calls) == 2 and calls[0][1] == 606.0 and calls[1][1] == 1206.0, calls
+
+    print("[10/10 OK] Guard de descend_flashlight fora de basement_cellar validado (planejador + renderer).")
+
+
+def test_cinematic_camera_transform_and_shake() -> None:
+    import math
+    import cairo
+    import numpy as np
+
+    # 1) Revelação / tensão: zoom crescente, pivô rosto/tronco deslocado para entidade à direita, pulso de impacto
+    d_rev = sd.SceneDirective(
+        1, 5, "woods_basement", "monster_or_stalker_reveal", "push_in", "23:10",
+        "flashlight", "fog", "closed", "heartbeat", True, extras=("entity",),
+    )
+    c0 = sd.compute_camera_transform(d_rev, prog=0.0, t=0.0, duration_sec=6.0)
+    c_impact = sd.compute_camera_transform(d_rev, prog=0.20, t=1.2, duration_sec=6.0)
+    c_mid = sd.compute_camera_transform(d_rev, prog=0.55, t=3.3, duration_sec=6.0)
+    c1 = sd.compute_camera_transform(d_rev, prog=1.0, t=6.0, duration_sec=6.0)
+    assert c0["zoom"] < c_mid["zoom"] < c1["zoom"], (c0, c_mid, c1)
+    assert c1["zoom"] >= 1.22, c1
+    assert 0.49 * sd.H <= c_mid["pivot_y"] <= 0.53 * sd.H, c_mid
+    assert c_mid["pivot_x"] > sd.W * 0.50, c_mid
+    assert abs(c_impact["shake_x"]) > 1.0 and c_impact["zoom"] >= 1.06, c_impact
+
+    # 2) Fuga / perseguição: shake screen-space não nulo + overscan garantindo que nenhum canto vaze
+    d_flee = sd.SceneDirective(
+        2, 5, "woods_basement", "flee_escape", "handheld_tense", "23:15",
+        "flashlight", "fog", "closed", "", True,
+    )
+    saw_nonzero_shake = False
+    for prog_v, t_v in ((0.15, 0.8), (0.50, 2.5), (0.85, 4.1)):
+        cf = sd.compute_camera_transform(d_flee, prog=prog_v, t=t_v, duration_sec=5.0)
+        assert cf["zoom"] >= 1.06, cf
+        if abs(cf["shake_x"]) > 1.0 and abs(cf["shake_y"]) > 1.0 and abs(cf["shake_rot"]) > 0.0005:
+            saw_nonzero_shake = True
+        theta = cf["tilt"] + cf["shake_rot"]
+        cos_t, sin_t = math.cos(theta), math.sin(theta)
+        for sx, sy in ((0.0, 0.0), (float(sd.W), 0.0), (0.0, float(sd.H)), (float(sd.W), float(sd.H))):
+            dx = sx - (cf["pivot_x"] + cf["shake_x"])
+            dy = sy - (cf["pivot_y"] + cf["cam_y"] + cf["shake_y"])
+            wx = cf["pivot_x"] + (dx * cos_t + dy * sin_t) / cf["zoom"]
+            wy = cf["pivot_y"] + (-dx * sin_t + dy * cos_t) / cf["zoom"]
+            assert -1e-4 <= wx <= sd.W + 1e-4 and -1e-4 <= wy <= sd.H + 1e-4, (wx, wy, cf)
+    assert saw_nonzero_shake, "flee_escape deveria produzir camera shake não nulo"
+
+    # 3) Cena calma: shake zerado e drift/zoom suave
+    d_calm = sd.SceneDirective(
+        1, 4, "bathroom_mirror", "alone_routine", "wide_pan", "22:10",
+        "", "fog", "closed", "", True,
+    )
+    cc0 = sd.compute_camera_transform(d_calm, prog=0.0, t=0.0, duration_sec=5.0)
+    cc1 = sd.compute_camera_transform(d_calm, prog=1.0, t=5.0, duration_sec=5.0)
+    assert cc0["shake_x"] == 0.0 and cc0["shake_y"] == 0.0 and cc0["shake_rot"] == 0.0, cc0
+    assert cc1["shake_x"] == 0.0 and cc1["shake_y"] == 0.0 and cc1["shake_rot"] == 0.0, cc1
+    assert 0.07 <= (cc1["zoom"] - cc0["zoom"]) <= 0.14, (cc0["zoom"], cc1["zoom"])
+
+    # 4) Renderização real de frames em render_directed_scene_frame para fuga e revelação
+    script_cam = AdaptedScript.from_dict(
+        {
+            "story_id": "test_cam_01",
+            "subreddit": "nosleep",
+            "author": "NightWatcher",
+            "upvotes_display": "500",
+            "comments_display": "25",
+            "hook_title_pt": "Fuga na floresta",
+            "protagonist_lego": "explorer",
+            "youtube_title": "Fuga na floresta",
+            "caption_text": "Comente!",
+            "hashtags": ["#terror"],
+            "scenes": [{"index": 1, "narration": "Corri pela mata com a lanterna.", "lego_prompt": "woods"}],
+        }
+    )
+    cast = sd.build_story_cast(script_cam, "terror")
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, sd.W, sd.H)
+    ctx = cairo.Context(surf)
+    rng = np.random.default_rng(11)
+    parts = np.column_stack(
+        [rng.uniform(0, sd.W, 30), rng.uniform(0, sd.H, 30), rng.uniform(2.0, 5.0, 30), rng.uniform(40.0, 90.0, 30), rng.uniform(0.5, 1.5, 30)]
+    )
+    sd.render_directed_scene_frame(ctx, d_flee, cast, prog=0.45, t=2.2, particles=parts, duration_sec=5.5)
+    sd.render_directed_scene_frame(ctx, d_rev, cast, prog=0.22, t=1.3, particles=parts, duration_sec=6.0)
+
+    print("[11/11 OK] Câmera 2.5D cinematográfica (zoom smoothstep, foco, shake screen-space e overscan) validada.")
+
+
+def test_narrative_coherence_five_fixes() -> None:
+    import cairo
+    import numpy as np
+
+    # 1) Caminhonete em estrada de terra a 70 por hora -> car_driving_night (e não woods_basement)
+    # + 2) Cena final com "só sumiu quando chegamos perto das primeiras casas da área residencial"
+    #      não corta para bedroom_night e não inclui entity / threat_present
+    truck_script = AdaptedScript.from_dict(
+        {
+            "story_id": "test_truck_01",
+            "subreddit": "nosleep",
+            "author": "EstradaNoturna",
+            "upvotes_display": "1.1k",
+            "comments_display": "42",
+            "hook_title_pt": "Algo nos seguiu na estrada de terra",
+            "protagonist_lego": "explorer",
+            "youtube_title": "Algo nos seguiu na estrada de terra",
+            "caption_text": "Comente!",
+            "hashtags": ["#terror"],
+            "scenes": [
+                {
+                    "index": 1,
+                    "narration": "Eu dirigia minha caminhonete por uma estrada de terra deserta a 70 por hora quando meu amigo de infância apontou para fora.",
+                    "lego_prompt": "pickup truck dirt road",
+                },
+                {
+                    "index": 2,
+                    "narration": "Uma criatura pálida corria ao lado das árvores acompanhando a velocidade pelo para-brisa.",
+                    "lego_prompt": "creature alongside truck",
+                },
+                {
+                    "index": 3,
+                    "narration": "A coisa só sumiu quando chegamos perto das primeiras casas da área residencial.",
+                    "lego_prompt": "vanished near houses",
+                },
+            ],
+        }
+    )
+    with patch.object(cfg, "GEMINI_API_KEY", ""):
+        t_dirs = sd.plan_story_directives(truck_script, channel_key="terror")
+    assert t_dirs[0].env_id == "car_driving_night", t_dirs[0]
+    assert t_dirs[1].env_id == "car_driving_night", t_dirs[1]
+    assert t_dirs[2].env_id not in ("bedroom_night", "dark_hallway_door", "woods_basement"), t_dirs[2]
+    assert "entity" not in t_dirs[2].extras and "threat_present" not in t_dirs[2].extras, t_dirs[2]
+    assert t_dirs[2].action_beat not in ("bed_intruder_reveal", "monster_or_stalker_reveal", "intruder_on_couch_reveal"), t_dirs[2]
+
+    # Mesmo via Gemini mockado tentando devolver bedroom_night + entity + over_shoulder externo + flashback falso
+    bad_llm_payload = json.dumps(
+        {
+            "directives": [
+                {"index": 1, "env_id": "woods_basement", "action_beat": "memory_flashback_friends", "camera_mode": "over_shoulder", "prop_main": "", "door_state": "closed", "overlay_cue": "", "extras": []},
+                {"index": 2, "env_id": "woods_basement", "action_beat": "monster_or_stalker_reveal", "camera_mode": "push_in", "prop_main": "", "door_state": "closed", "overlay_cue": "heartbeat", "extras": ["entity"]},
+                {"index": 3, "env_id": "bedroom_night", "action_beat": "bed_intruder_reveal", "camera_mode": "push_in", "prop_main": "", "door_state": "closed", "overlay_cue": "heartbeat", "extras": ["entity", "threat_present"]},
+            ]
+        }
+    )
+    with patch.object(cfg, "GEMINI_API_KEY", "fake-key"), patch(
+        "src.gemini_client._call_gemini_with_retry", return_value=SimpleNamespace(text=bad_llm_payload)
+    ):
+        g_truck = sd._plan_25d_directives_with_gemini(truck_script, channel_key="terror")
+    assert g_truck is not None
+    assert g_truck[0].env_id == "car_driving_night", g_truck[0]
+    assert g_truck[0].action_beat != "memory_flashback_friends", g_truck[0]
+    assert g_truck[0].camera_mode != "over_shoulder", g_truck[0]
+    assert g_truck[1].env_id == "car_driving_night", g_truck[1]
+    assert g_truck[2].env_id not in ("bedroom_night", "dark_hallway_door"), g_truck[2]
+    assert "entity" not in g_truck[2].extras and "threat_present" not in g_truck[2].extras, g_truck[2]
+    assert g_truck[2].action_beat not in ("bed_intruder_reveal", "monster_or_stalker_reveal", "intruder_on_couch_reveal"), g_truck[2]
+
+    # 3) Duas cenas consecutivas com criatura na mata não repetem monster_or_stalker_reveal seguidas
+    repeat_script = AdaptedScript.from_dict(
+        {
+            "story_id": "test_no_repeat_01",
+            "subreddit": "nosleep",
+            "author": "Matagal",
+            "upvotes_display": "600",
+            "comments_display": "19",
+            "hook_title_pt": "Na mata",
+            "protagonist_lego": "explorer",
+            "youtube_title": "Na mata",
+            "caption_text": "Comente!",
+            "hashtags": ["#terror"],
+            "scenes": [
+                {"index": 1, "narration": "Na floresta, uma criatura pálida e curvada apareceu atrás da árvore.", "lego_prompt": "woods"},
+                {"index": 2, "narration": "A criatura pálida continuava parada me olhando no escuro entre as árvores.", "lego_prompt": "woods2"},
+            ],
+        }
+    )
+    with patch.object(cfg, "GEMINI_API_KEY", ""):
+        rep_off = sd.plan_story_directives(repeat_script, channel_key="terror")
+    assert rep_off[0].action_beat == "monster_or_stalker_reveal", rep_off
+    assert rep_off[1].action_beat != "monster_or_stalker_reveal", rep_off
+
+    rep_llm = json.dumps(
+        {
+            "directives": [
+                {"index": 1, "env_id": "woods_basement", "action_beat": "monster_or_stalker_reveal", "camera_mode": "push_in", "prop_main": "flashlight", "door_state": "closed", "overlay_cue": "heartbeat", "extras": ["entity"]},
+                {"index": 2, "env_id": "woods_basement", "action_beat": "monster_or_stalker_reveal", "camera_mode": "push_in", "prop_main": "flashlight", "door_state": "closed", "overlay_cue": "heartbeat", "extras": ["entity"]},
+            ]
+        }
+    )
+    with patch.object(cfg, "GEMINI_API_KEY", "fake-key"), patch(
+        "src.gemini_client._call_gemini_with_retry", return_value=SimpleNamespace(text=rep_llm)
+    ):
+        rep_g = sd._plan_25d_directives_with_gemini(repeat_script, channel_key="terror")
+    assert rep_g is not None and rep_g[0].action_beat == "monster_or_stalker_reveal"
+    assert rep_g[1].action_beat != "monster_or_stalker_reveal", rep_g
+
+    # 4) over_shoulder em woods_basement NÃO desenha a barra preta vertical (260 x H+200)
+    # + 5) flee_escape anima a entidade com pose="walk"
+    cast = sd.build_story_cast(repeat_script, "terror")
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, sd.W, sd.H)
+    ctx = cairo.Context(surf)
+    rng = np.random.default_rng(17)
+    parts = np.column_stack(
+        [rng.uniform(0, sd.W, 20), rng.uniform(0, sd.H, 20), rng.uniform(2.0, 5.0, 20), rng.uniform(40.0, 90.0, 20), rng.uniform(0.5, 1.5, 20)]
+    )
+    rects_seen: list[tuple[float, float, float, float]] = []
+    orig_rr = sd._rounded_rect
+
+    def _spy_rr(c, x, y, w, h, r):
+        rects_seen.append((float(x), float(y), float(w), float(h)))
+        return orig_rr(c, x, y, w, h, r)
+
+    d_os_woods = sd.SceneDirective(1, 1, "woods_basement", "investigate_darkness", "over_shoulder", "23:10", "flashlight", "fog", "closed", "", True)
+    d_os_hall = sd.SceneDirective(1, 1, "dark_hallway_door", "investigate_darkness", "over_shoulder", "23:10", "flashlight", "fog", "closed", "", True)
+    with patch.object(sd, "_rounded_rect", side_effect=_spy_rr):
+        rects_seen.clear()
+        sd.render_directed_scene_frame(ctx, d_os_woods, cast, prog=0.5, t=2.0, particles=parts, duration_sec=5.0)
+        assert not any(abs(w - 260.0) < 1e-3 and abs(h - (sd.H + 200.0)) < 1e-3 for _, _, w, h in rects_seen), rects_seen
+
+        rects_seen.clear()
+        sd.render_directed_scene_frame(ctx, d_os_hall, cast, prog=0.5, t=2.0, particles=parts, duration_sec=5.0)
+        assert any(abs(w - 260.0) < 1e-3 and abs(h - (sd.H + 200.0)) < 1e-3 for _, _, w, h in rects_seen), rects_seen
+
+    d_flee = sd.SceneDirective(1, 1, "woods_basement", "flee_escape", "handheld_tense", "23:15", "flashlight", "fog", "closed", "", True)
+    drawn_poses: list[tuple[bool, str, float]] = []
+    orig_dp = sd._draw_protagonist
+
+    def _spy_dp(_ctx, look, x, foot_y, scale, facing, pose, emotion, t, **kwargs):
+        drawn_poses.append((look is cast.antagonist, str(pose), float(t)))
+        return orig_dp(_ctx, look, x, foot_y, scale, facing, pose, emotion, t, **kwargs)
+
+    with patch.object(sd, "_draw_protagonist", side_effect=_spy_dp):
+        sd.render_directed_scene_frame(ctx, d_flee, cast, prog=0.5, t=2.5, particles=parts, duration_sec=5.0)
+    ent_poses = [p for is_ent, p, _ in drawn_poses if is_ent]
+    assert ent_poses and all(p == "walk" for p in ent_poses), drawn_poses
+
+    print("[12/12 OK] Coerência caminhonete, sumiço sem quarto, anti-repetição, over_shoulder externo, flee_escape e flashback validados.")
+
+
 def main() -> None:
     test_default_style_is_flat25d()
     test_daily_quota_skips_retries()
@@ -804,6 +1153,9 @@ def main() -> None:
     test_horror_beat_refinements()
     test_long_draft_tts_display_and_manifest_regressions()
     test_visual_presets_autofacing_props_rain_and_username()
+    test_descend_flashlight_basement_guard()
+    test_cinematic_camera_transform_and_shake()
+    test_narrative_coherence_five_fixes()
     print("\nALL_FLAT25D_DIRECTOR_TESTS_OK")
 
 

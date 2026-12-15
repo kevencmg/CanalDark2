@@ -192,6 +192,88 @@
       "source_mode": "llm",
       "vertex_count": 828,
       "parts_count": 3
+    },
+    "bedside_nightstand": {
+      "asset_id": "bedside_nightstand",
+      "kind": "prop",
+      "module_path": "bedside_nightstand.py",
+      "description": "Small wooden bedside table, 0.6 meters tall, dark brown finish with a single drawer.",
+      "fallback_native": "bed_with_blanket",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 252,
+      "parts_count": 2
+    },
+    "security_desk_microphone": {
+      "asset_id": "security_desk_microphone",
+      "kind": "prop",
+      "module_path": "security_desk_microphone.py",
+      "description": "Black gooseneck desk microphone with a wired base, 0.3 meters tall, used for communication in the reception area.",
+      "fallback_native": "cardboard_box_stack",
+      "biome_tags": [],
+      "source_mode": "llm_retry",
+      "vertex_count": 648,
+      "parts_count": 3
+    },
+    "underground_parking_pillar": {
+      "asset_id": "underground_parking_pillar",
+      "kind": "prop",
+      "module_path": "underground_parking_pillar.py",
+      "description": "Concrete rectangular support pillar, 3.0 meters tall, gray weathered texture with yellow and black hazard stripes near the base.",
+      "fallback_native": "boulder_cluster",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 936,
+      "parts_count": 1
+    },
+    "time_punch_clock": {
+      "asset_id": "time_punch_clock",
+      "kind": "prop",
+      "module_path": "time_punch_clock.py",
+      "description": "Old metal time punch clock mounted on a dark wall, with a digital red display showing 00:00 and paper time cards sticking out of the slot, dimensions 0.3m x 0.4m x 0.2m.",
+      "fallback_native": "cardboard_box_stack",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 324,
+      "parts_count": 2
+    },
+    "oil_lantern": {
+      "asset_id": "oil_lantern",
+      "kind": "prop",
+      "module_path": "oil_lantern.py",
+      "description": "Brass oil lantern (0.42m tall) with swinging handle and warm flickering emissive glass flame core.",
+      "fallback_native": "table_lamp",
+      "biome_tags": [
+        "forest_trail_night",
+        "campsite_forest",
+        "attic_or_storage",
+        "front_porch_night"
+      ],
+      "source_mode": "llm",
+      "vertex_count": 468,
+      "parts_count": 2
+    },
+    "bedroom_wardrobe": {
+      "asset_id": "bedroom_wardrobe",
+      "kind": "prop",
+      "module_path": "bedroom_wardrobe.py",
+      "description": "A tall wooden bedroom wardrobe with two doors, dark brown finish, standing 2.1 meters high, 1.2 meters wide.",
+      "fallback_native": "bed_with_blanket",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 288,
+      "parts_count": 3
+    },
+    "flashing_security_monitors": {
+      "asset_id": "flashing_security_monitors",
+      "kind": "prop",
+      "module_path": "flashing_security_monitors.py",
+      "description": "A wall-mounted bank of security monitor screens flickering with static and erratic glitched surveillance footage, displaying dark hallways and glowing green error codes in a dim room.",
+      "fallback_native": "security_monitors",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 1620,
+      "parts_count": 5
     }
   }
 }
