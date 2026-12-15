@@ -758,14 +758,18 @@ def _plan_legacy_directives(script: AdaptedScript, channel_key: str) -> list[Sce
             any(
                 k in narr_low
                 for k in (
-                    "tranquei", "trancar", "trancando", "trancamos",
-                    "batendo na porta", "corri para o meu quarto", "corri para dentro",
-                    "fechei a porta", "fechei a janela", "fugi para dentro",
+                    "tranquei", "trancar", "trancando", "trancamos", "me tranquei",
+                    "batendo na porta", "corri para o meu quarto", "corri para o quarto",
+                    "corri para dentro", "fechei a porta", "fechei a janela",
+                    "fugi para dentro", "escorei a porta", "travei a porta", "passei a chave",
                 )
             )
             or (
                 best_env in ("woods_basement", "house_exterior", "street_night_bus")
-                and any(k in narr_low for k in ("voltei para casa", "entrei em casa", "porta", "janela", "quarto"))
+                and any(
+                    k in narr_low
+                    for k in ("voltei para casa", "voltei pra casa", "entrei em casa", "voltei para dentro", "entramos em casa")
+                )
                 and "porta do carro" not in narr_low
                 and "porta do ônibus" not in narr_low
             )
@@ -944,13 +948,22 @@ _CREATURE_NO_ESCURO_RE = re.compile(
     re.IGNORECASE,
 )
 _HOME_RETURN_LOCK_RE = re.compile(
-    r"\b(?:tranquei|trancar|trancando|trancamos|me\s+tranquei|fechei\s+a\s+(?:porta|janela)|fechadura|"
+    r"\b(?:tranquei|trancar|trancando|trancamos|me\s+tranquei|fechei\s+a\s+(?:porta|janela)|"
     r"escorei\s+a\s+porta|escorar\s+a\s+porta|travei\s+a\s+porta|passei\s+a\s+chave|"
-    r"porta|janela|quarto|corri\s+para\s+dentro|corri\s+(?:para|pro|at[ée])\s+(?:o\s+(?:meu\s+)?)?quarto|"
+    r"corri\s+para\s+dentro|corri\s+(?:para|pro|at[ée])\s+(?:o\s+(?:meu\s+)?)?quarto|"
     r"fugi\s+(?:para|pra)\s+(?:dentro|casa|o\s+(?:meu\s+)?quarto)|"
     r"voltei\s+(?:correndo\s+)?(?:para|pra)\s+(?:casa|dentro)|entrei\s+em\s+casa|"
     r"entramos\s+(?:em|na)\s+(?:casa|cabana))\b",
     re.IGNORECASE,
+)
+_FACADE_BEATS: frozenset[str] = frozenset(
+    {
+        "approach_ring_bell",
+        "muddy_boots_doorstep",
+        "ring_bell_door_opens_reveal",
+        "arrival_at_door",
+        "doorstep_visitors",
+    }
 )
 _REFLECTIVE_MEM_RE = re.compile(
     r"\b(?:at[ée]\s+hoje|anos\s+depois|meses\s+depois|nunca\s+mais\s+esqueci|jamais\s+esqueci|"
@@ -1120,7 +1133,9 @@ def _detect_horror_beat(
         beat = "window_peek_outside"
         env_force = env if env == "bedroom_night" else "living_room_couch"
     elif _rx(r"sentado no (?:meu )?sofá|quem é você|cara assustador|olhos enormes|olhos brilh", low):
-        beat, cue, door = ("intruder_on_couch_reveal" if _rx(r"sofá|sala", low) else "monster_or_stalker_reveal"), "heartbeat", "open_dark"
+        beat = "intruder_on_couch_reveal" if _rx(r"sofá|sala", low) else "monster_or_stalker_reveal"
+        cue = "heartbeat"
+        door = "closed" if (beat == "monster_or_stalker_reveal" and env in ("woods_basement", "street_night_bus", "car_driving_night", "car_road_night")) else "open_dark"
         if beat == "intruder_on_couch_reveal":
             env_force = "living_room_couch"
     elif f["n_kids"] and _rx(r"desculpe|gritou para|todos pararam|em coro", low):
@@ -1151,7 +1166,8 @@ def _detect_horror_beat(
         env_force, door, cue = "dark_hallway_door", "creaking", "heartbeat"
         beat = "monster_or_stalker_reveal" if (_has_creature_presence(low) or _rx(r"algu[ée]m|homem|mulher|estranho|figura|vulto|rosto|sombra", low)) else "search_look"
     elif _has_creature_presence(low):
-        beat, cue, door = "monster_or_stalker_reveal", "heartbeat", "open_dark"
+        beat, cue = "monster_or_stalker_reveal", "heartbeat"
+        door = "closed" if env in ("woods_basement", "street_night_bus", "car_driving_night", "car_road_night") else "open_dark"
         if _rx(r"lanterna", low) or env == "woods_basement":
             prop = "flashlight"
     elif _rx(r"corri|saí correndo|fugi|correu|escap", low):
@@ -1170,7 +1186,7 @@ def _detect_horror_beat(
         beat = "hear_strange_sound"
         door = "closed" if env in ("woods_basement", "street_night_bus", "car_driving_night", "car_road_night") else "creaking"
         cue = "heartbeat" if _rx(r"respira[çc][ãa]o|ofegante|sussurr", low) else ""
-    elif _rx(r"procurei|procurando|vasculhei|examinou|examinei|olhei em volta|olhando", low):
+    elif _rx(r"procurei|procurando|procurava|vasculhei|vasculhava|examinou|examinei|examinava|olhei em volta|olhando", low):
         beat = "search_look"
     elif idx == total:
         beat = "lingering_horror_ending"
@@ -1199,7 +1215,8 @@ def _detect_horror_beat(
             beat, door = "hear_strange_sound", "creaking"
         else:
             beat = next(b for b in ("search_look", "hear_strange_sound", "alone_disturbed_reflection") if b != prev_beat)
-            door = "creaking" if beat == "hear_strange_sound" else door
+            if beat == "hear_strange_sound":
+                door = "closed" if env in ("woods_basement", "street_night_bus", "car_driving_night", "car_road_night") else "creaking"
     if beat == prev_beat == "recline_noise":
         beat = "kids_chaos" if f["n_kids"] else "alone_disturbed_reflection"
     if beat == prev_beat == "family_packing" and _rx(r"gritar|correndo|silêncio", low):
@@ -1306,9 +1323,18 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
         # Regra (c): Retorno coerente para casa/porta trancada — nunca prender em cenário externo ao voltar/trancar
         is_vehicle_door = _rx(r"porta do carro|porta do [ôo]nibus|banco de tr[áa]s", low)
         is_outdoor_env = cur_env in ("woods_basement", "house_exterior", "street_night_bus") or env in ("woods_basement", "house_exterior", "street_night_bus")
-        if is_outdoor_env and _HOME_RETURN_LOCK_RE.search(low) and not is_vehicle_door:
+        is_explicit_lock = bool(
+            _rx(
+                r"tranquei|trancar|trancando|trancamos|me\s+tranquei|fechei\s+a\s+(?:porta|janela)|"
+                r"escorei\s+a\s+porta|escorar\s+a\s+porta|travei\s+a\s+porta|passei\s+a\s+chave|"
+                r"corri\s+para\s+dentro|corri\s+(?:para|pro|at[ée])\s+(?:o\s+(?:meu\s+)?)?quarto|"
+                r"fugi\s+(?:para|pra)\s+(?:dentro|o\s+(?:meu\s+)?quarto)",
+                low,
+            )
+        )
+        if is_outdoor_env and _HOME_RETURN_LOCK_RE.search(low) and not is_vehicle_door and (beat not in _FACADE_BEATS or is_explicit_lock):
             env = "bedroom_night" if _rx(r"quarto|janela|cama", low) else "dark_hallway_door"
-            if _rx(r"tranquei|trancar|trancando|trancamos|me\s+tranquei|fechei\s+a\s+(?:porta|janela)|fechadura|escorei\s+a\s+porta|escorar\s+a\s+porta|travei\s+a\s+porta|passei\s+a\s+chave|porta|janela|quarto|corri\s+para\s+dentro|fugi\s+(?:para|pra)\s+(?:dentro|o\s+(?:meu\s+)?quarto)", low):
+            if is_explicit_lock:
                 beat = "panic_lock_door"
                 door = "pounding"
                 if not cue:
@@ -1615,12 +1641,28 @@ def _plan_25d_directives_with_gemini(script: AdaptedScript, channel_key: str) ->
                 extras_list = list(base_dir.extras)
 
             # Garantias determinísticas sobre o output do LLM
-            if is_horror and _HOME_RETURN_LOCK_RE.search(narr_low) and env_id in ("woods_basement", "house_exterior", "street_night_bus") and not _rx(r"porta do carro|porta do [ôo]nibus", narr_low):
+            is_explicit_lock_llm = bool(
+                _rx(
+                    r"tranquei|trancar|trancando|trancamos|me\s+tranquei|fechei\s+a\s+(?:porta|janela)|"
+                    r"escorei\s+a\s+porta|escorar\s+a\s+porta|travei\s+a\s+porta|passei\s+a\s+chave|"
+                    r"corri\s+para\s+dentro|corri\s+(?:para|pro|at[ée])\s+(?:o\s+(?:meu\s+)?)?quarto|"
+                    r"fugi\s+(?:para|pra)\s+(?:dentro|o\s+(?:meu\s+)?quarto)",
+                    narr_low,
+                )
+            )
+            if (
+                is_horror
+                and _HOME_RETURN_LOCK_RE.search(narr_low)
+                and env_id in ("woods_basement", "house_exterior", "street_night_bus")
+                and not _rx(r"porta do carro|porta do [ôo]nibus", narr_low)
+                and (action_beat not in _FACADE_BEATS or is_explicit_lock_llm)
+            ):
                 env_id = "bedroom_night" if _rx(r"quarto|janela|cama", narr_low) else "dark_hallway_door"
-                action_beat = "panic_lock_door"
-                door_state = "pounding"
-                if not overlay_cue:
-                    overlay_cue = "sound_knock"
+                if is_explicit_lock_llm:
+                    action_beat = "panic_lock_door"
+                    door_state = "pounding"
+                    if not overlay_cue:
+                        overlay_cue = "sound_knock"
             if is_horror and _has_creature_presence(narr_low) and action_beat in (
                 "search_look", "hear_strange_sound", "alone_routine",
                 "alone_disturbed_reflection", "investigate_darkness",

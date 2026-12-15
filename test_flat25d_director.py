@@ -470,7 +470,37 @@ def test_horror_beat_refinements() -> None:
         assert d_tense[1].action_beat == "car_followed_night" and d_tense[1].camera_mode in ("handheld_tense", "medium_two"), d_tense[1]
         assert d_tense[2].action_beat == "window_peek_outside" and d_tense[2].camera_mode in ("handheld_tense", "push_in"), d_tense[2]
 
-    print("[7/7 OK] Refinamentos de door_state, props, falsos positivos, PT-BR e _TENSE_BEATS validados.")
+        # 6) Regressão Regra (c): house_exterior com 'porta da frente'/'porta se abriu' mantém fachada e seus beats
+        s_facade = AdaptedScript(
+            story_id="ref_facade_guard",
+            subreddit="nosleep",
+            author="u/entregador",
+            upvotes_display="950",
+            comments_display="60",
+            hook_title_pt="Entrega noturna na casa escura",
+            protagonist_lego="delivery",
+            scenes=[
+                SceneSpec(1, "Caminhei até a porta da frente e toquei a campainha no silêncio da varanda.", ""),
+                SceneSpec(2, "Vi botas molhadas de lama na porta da frente antes mesmo de alguém responder.", ""),
+                SceneSpec(3, "A porta se abriu devagar revelando uma jovem parada com vestido branco.", ""),
+            ],
+            youtube_title="Entrega noturna",
+            caption_text="Comente!",
+            hashtags=["#terror"],
+        )
+        d_facade = sd.plan_story_directives(s_facade, channel_key="terror")
+        for d in d_facade:
+            _validate_valid_sets(d)
+        assert d_facade[0].env_id == "house_exterior" and d_facade[0].action_beat == "approach_ring_bell", d_facade[0]
+        assert d_facade[1].env_id == "house_exterior" and d_facade[1].action_beat == "muddy_boots_doorstep", d_facade[1]
+        assert d_facade[2].env_id == "house_exterior" and d_facade[2].action_beat == "ring_bell_door_opens_reveal", d_facade[2]
+
+        # 7) monster_or_stalker_reveal em ambiente aberto (woods_basement) mantém door_state='closed'
+        d_forest_check = sd.plan_story_directives(_build_forest_creature_script(), channel_key="terror")
+        assert d_forest_check[2].action_beat == "monster_or_stalker_reveal"
+        assert d_forest_check[2].door_state == "closed", d_forest_check[2]
+
+    print("[7/7 OK] Refinamentos de door_state, props, falsos positivos, PT-BR, fachada e _TENSE_BEATS validados.")
 
 
 def main() -> None:

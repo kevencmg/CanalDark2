@@ -170,6 +170,28 @@
       "source_mode": "llm",
       "vertex_count": 684,
       "parts_count": 2
+    },
+    "flashing_security_monitor": {
+      "asset_id": "flashing_security_monitor",
+      "kind": "prop",
+      "module_path": "flashing_security_monitor.py",
+      "description": "An old wall-mounted CRT security monitor with a flickering green screen glitching out, showing static and distorted scanlines, approximately 0.5 meters wide, mounted on a dark office wall.",
+      "fallback_native": "security_monitors",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 576,
+      "parts_count": 2
+    },
+    "underground_garage_gate": {
+      "asset_id": "underground_garage_gate",
+      "kind": "prop",
+      "module_path": "underground_garage_gate.py",
+      "description": "A heavy industrial metal roll-up security gate for a parking garage, painted dull grey with rust streaks, about 3 meters tall and 4 meters wide, with a manual chain hoist mechanism on the side.",
+      "fallback_native": "cardboard_box_stack",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 828,
+      "parts_count": 3
     }
   }
 }
