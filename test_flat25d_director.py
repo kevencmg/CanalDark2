@@ -1143,6 +1143,136 @@ def test_narrative_coherence_five_fixes() -> None:
     print("[12/12 OK] Coerência caminhonete, sumiço sem quarto, anti-repetição, over_shoulder externo, flee_escape e flashback validados.")
 
 
+def test_entity_pacing_and_extras_restraint() -> None:
+    import cairo
+
+    # 1) Sequência de 5 cenas mencionando criatura -> apply_entity_pacing impede 3 cenas consecutivas com entidade
+    #    e abertura sem aparição física explícita não mostra "entity"
+    pacing_script = AdaptedScript.from_dict(
+        {
+            "story_id": "test_pacing_01",
+            "subreddit": "nosleep",
+            "author": "RespiroVisual",
+            "upvotes_display": "850",
+            "comments_display": "35",
+            "hook_title_pt": "Trilha sob vigia",
+            "protagonist_lego": "explorer",
+            "youtube_title": "Trilha sob vigia",
+            "caption_text": "Comente!",
+            "hashtags": ["#terror"],
+            "scenes": [
+                {"index": 1, "narration": "Caminhei pela floresta com a lanterna procurando a saída da trilha.", "lego_prompt": "woods"},
+                {"index": 2, "narration": "Uma criatura pálida e curvada apareceu atrás da árvore me olhando.", "lego_prompt": "creature1"},
+                {"index": 3, "narration": "A silhueta continuava parada entre os troncos no escuro me observando.", "lego_prompt": "creature2"},
+                {"index": 4, "narration": "Outra aparição alta com olhos brilhantes surgiu na clareira escura.", "lego_prompt": "creature3"},
+                {"index": 5, "narration": "Corri pela mata e tranquei a porta do quarto ofegante.", "lego_prompt": "lock"},
+            ],
+        }
+    )
+    # Testando direto apply_entity_pacing sobre diretivas artificiais onde todas teriam entidade
+    raw_dirs = [
+        sd.SceneDirective(1, 5, "woods_basement", "monster_or_stalker_reveal", "push_in", "23:00", "flashlight", "heartbeat", "closed", "fog", True, extras=("entity",)),
+        sd.SceneDirective(2, 5, "woods_basement", "monster_or_stalker_reveal", "push_in", "23:05", "flashlight", "heartbeat", "closed", "fog", True, extras=("entity",)),
+        sd.SceneDirective(3, 5, "woods_basement", "monster_or_stalker_reveal", "push_in", "23:10", "flashlight", "heartbeat", "closed", "fog", True, extras=("entity",)),
+        sd.SceneDirective(4, 5, "woods_basement", "monster_or_stalker_reveal", "push_in", "23:15", "flashlight", "heartbeat", "closed", "fog", True, extras=("entity",)),
+        sd.SceneDirective(5, 5, "bedroom_night", "monster_or_stalker_reveal", "push_in", "23:20", "flashlight", "heartbeat", "closed", "fog", True, extras=("entity",)),
+    ]
+    paced = sd.apply_entity_pacing(raw_dirs, pacing_script.scenes)
+    assert "entity" not in paced[0].extras and paced[0].action_beat != "monster_or_stalker_reveal", paced[0]
+
+    # Verifica que nunca há 3 cenas consecutivas exibindo entidade (direta ou via extras)
+    raw_dirs2 = [
+        sd.SceneDirective(1, 5, "woods_basement", "search_look", "wide_pan", "23:00", "flashlight", "", "closed", "fog", True, extras=()),
+        sd.SceneDirective(2, 5, "woods_basement", "monster_or_stalker_reveal", "push_in", "23:05", "flashlight", "heartbeat", "closed", "fog", True, extras=("entity",)),
+        sd.SceneDirective(3, 5, "woods_basement", "bed_intruder_reveal", "push_in", "23:10", "flashlight", "heartbeat", "closed", "fog", True, extras=("entity",)),
+        sd.SceneDirective(4, 5, "woods_basement", "monster_or_stalker_reveal", "push_in", "23:15", "flashlight", "heartbeat", "closed", "fog", True, extras=("entity", "threat_present")),
+        sd.SceneDirective(5, 5, "bedroom_night", "panic_lock_door", "handheld_tense", "23:20", "", "sound_knock", "pounding", "fog", True, extras=()),
+    ]
+    paced2 = sd.apply_entity_pacing(raw_dirs2, pacing_script.scenes)
+    assert "entity" not in paced2[3].extras and "threat_present" not in paced2[3].extras, paced2[3]
+    assert paced2[3].action_beat in ("investigate_darkness", "hear_strange_sound", "search_look"), paced2[3]
+    assert paced2[3].overlay_cue == "", paced2[3]
+
+    # 2) Limpeza de "entity" e "heartbeat" quando _avoid_repeated_dramatic_beat alterna reveal repetido
+    with patch.object(cfg, "GEMINI_API_KEY", ""):
+        off_dirs = sd.plan_story_directives(pacing_script, channel_key="terror")
+    assert "entity" not in off_dirs[0].extras, off_dirs[0]
+    assert off_dirs[1].action_beat == "monster_or_stalker_reveal"
+    assert off_dirs[2].action_beat in ("investigate_darkness", "hear_strange_sound", "search_look", "alone_disturbed_reflection"), off_dirs[2]
+    assert "entity" not in off_dirs[2].extras and "threat_present" not in off_dirs[2].extras, off_dirs[2]
+    assert off_dirs[2].overlay_cue != "heartbeat", off_dirs[2]
+
+    rep_gemini_payload = json.dumps(
+        {
+            "directives": [
+                {"index": 1, "env_id": "woods_basement", "action_beat": "search_look", "camera_mode": "wide_pan", "prop_main": "flashlight", "door_state": "closed", "overlay_cue": "", "extras": ["entity"]},
+                {"index": 2, "env_id": "woods_basement", "action_beat": "monster_or_stalker_reveal", "camera_mode": "push_in", "prop_main": "flashlight", "door_state": "closed", "overlay_cue": "heartbeat", "extras": ["entity"]},
+                {"index": 3, "env_id": "woods_basement", "action_beat": "monster_or_stalker_reveal", "camera_mode": "push_in", "prop_main": "flashlight", "door_state": "closed", "overlay_cue": "heartbeat", "extras": ["entity", "threat_present"]},
+                {"index": 4, "env_id": "woods_basement", "action_beat": "investigate_darkness", "camera_mode": "medium_two", "prop_main": "flashlight", "door_state": "closed", "overlay_cue": "", "extras": []},
+                {"index": 5, "env_id": "bedroom_night", "action_beat": "panic_lock_door", "camera_mode": "handheld_tense", "prop_main": "", "door_state": "pounding", "overlay_cue": "sound_knock", "extras": []},
+            ]
+        }
+    )
+    with patch.object(cfg, "GEMINI_API_KEY", "fake-key"), patch(
+        "src.gemini_client._call_gemini_with_retry", return_value=SimpleNamespace(text=rep_gemini_payload)
+    ):
+        gem_dirs = sd._plan_25d_directives_with_gemini(pacing_script, channel_key="terror")
+    assert gem_dirs is not None
+    assert "entity" not in gem_dirs[0].extras, gem_dirs[0]
+    assert gem_dirs[2].action_beat in ("investigate_darkness", "hear_strange_sound", "search_look", "alone_disturbed_reflection"), gem_dirs[2]
+    assert "entity" not in gem_dirs[2].extras and "threat_present" not in gem_dirs[2].extras, gem_dirs[2]
+
+    # 3) _draw_scene_extras NÃO desenha entidade nos beats focados no protagonista/objeto/porta
+    cast = sd.build_story_cast(pacing_script, "terror")
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 64, 64)
+    ctx = cairo.Context(surf)
+    drawn_extras: list[tuple[str, float, float]] = []
+
+    def _spy_draw_char(_ctx, look, _x, _foot_y, scale, _facing, _pose, _em, _t, **kwargs):
+        if look is cast.antagonist:
+            drawn_extras.append((str(_pose), float(kwargs.get("alpha", 1.0)), float(scale)))
+
+    with patch.object(sd, "_draw_char", side_effect=_spy_draw_char):
+        for blocked_beat in ("search_look", "alone_disturbed_reflection", "read_document", "phone_message", "panic_lock_door"):
+            drawn_extras.clear()
+            d_blk = sd.SceneDirective(1, 1, "bedroom_night", blocked_beat, "medium_two", "23:10", "", "fog", "closed", "", True, extras=("entity",))
+            sd._draw_scene_extras(ctx, d_blk, cast, prog=0.5, t=1.5, cam_x=0.0, floor_y=1385.0)
+            assert not drawn_extras, f"{blocked_beat} não deveria desenhar entidade em _draw_scene_extras: {drawn_extras}"
+
+        for allowed_beat in ("hear_strange_sound", "investigate_darkness"):
+            drawn_extras.clear()
+            d_ok = sd.SceneDirective(1, 1, "woods_basement", allowed_beat, "medium_two", "23:10", "flashlight", "fog", "closed", "", True, extras=("entity",))
+            sd._draw_scene_extras(ctx, d_ok, cast, prog=0.5, t=1.5, cam_x=0.0, floor_y=1385.0)
+            assert len(drawn_extras) == 1 and drawn_extras[0][1] <= 0.55 and drawn_extras[0][2] <= 0.90, drawn_extras
+
+    # 4) Cenas com luzes acesas ou rotina/busca sem presença física explícita não recebem "entity"
+    lights_script = AdaptedScript.from_dict(
+        {
+            "story_id": "test_lights_01",
+            "subreddit": "nosleep",
+            "author": "LuzAcesa",
+            "upvotes_display": "400",
+            "comments_display": "12",
+            "hook_title_pt": "Luzes da casa",
+            "protagonist_lego": "explorer",
+            "youtube_title": "Luzes da casa",
+            "caption_text": "Comente!",
+            "hashtags": ["#terror"],
+            "scenes": [
+                {"index": 1, "narration": "Noite no quarto, vi uma criatura alta parada ao pé da cama.", "lego_prompt": "bed"},
+                {"index": 2, "narration": "Acendi as luzes do quarto e olhei cada sombra do cômodo vazio.", "lego_prompt": "lights"},
+                {"index": 3, "narration": "Procurei por trás dos móveis tentando achar qualquer pista da criatura.", "lego_prompt": "search"},
+            ],
+        }
+    )
+    with patch.object(cfg, "GEMINI_API_KEY", ""):
+        l_dirs = sd.plan_story_directives(lights_script, channel_key="terror")
+    assert "entity" not in l_dirs[1].extras, l_dirs[1]
+    assert "entity" not in l_dirs[2].extras, l_dirs[2]
+
+    print("[13/13 OK] Pacing de entidade, limpeza pós-anti-repetição, restrição em _draw_scene_extras e luzes acesas validados.")
+
+
 def main() -> None:
     test_default_style_is_flat25d()
     test_daily_quota_skips_retries()
@@ -1156,6 +1286,7 @@ def main() -> None:
     test_descend_flashlight_basement_guard()
     test_cinematic_camera_transform_and_shake()
     test_narrative_coherence_five_fixes()
+    test_entity_pacing_and_extras_restraint()
     print("\nALL_FLAT25D_DIRECTOR_TESTS_OK")
 
 

@@ -274,6 +274,28 @@
       "source_mode": "llm",
       "vertex_count": 1620,
       "parts_count": 5
+    },
+    "bedroom_floor_boards": {
+      "asset_id": "bedroom_floor_boards",
+      "kind": "prop",
+      "module_path": "bedroom_floor_boards.py",
+      "description": "Wooden floorboards in a bedroom, dark brown planks that creak under pressure, 0.05 meters thickness, worn texture.",
+      "fallback_native": "bed_with_blanket",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 216,
+      "parts_count": 1
+    },
+    "living_room_rug": {
+      "asset_id": "living_room_rug",
+      "kind": "prop",
+      "module_path": "living_room_rug.py",
+      "description": "A dark rectangular living room rug with faded geometric patterns, placed on the floor, 2x1.5 meters in size.",
+      "fallback_native": "sofa_couch",
+      "biome_tags": [],
+      "source_mode": "llm",
+      "vertex_count": 252,
+      "parts_count": 1
     }
   }
 }

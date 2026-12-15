@@ -1011,7 +1011,7 @@ def _plan_legacy_directives(script: AdaptedScript, channel_key: str) -> list[Sce
         prev_beat = action_beat
         prev_cam = cam
 
-    return apply_prop_persistence(directives, script.scenes)
+    return apply_entity_pacing(apply_prop_persistence(directives, script.scenes), script.scenes)
 
 
 # ------------------------------------------------------------------------------
@@ -1186,6 +1186,31 @@ _DRAMATIC_NO_REPEAT_BEATS: frozenset[str] = frozenset(
         "panic_lock_door", "flee_escape", "handover_and_flee_house",
     }
 )
+_BREATHER_OBSERVE_BEATS: frozenset[str] = frozenset(
+    {"investigate_darkness", "hear_strange_sound", "search_look", "alone_disturbed_reflection"}
+)
+_REVEAL_CONVERTIBLE_BEATS: frozenset[str] = frozenset(
+    {
+        "monster_or_stalker_reveal", "bed_intruder_reveal", "intruder_on_couch_reveal",
+        "mirror_scare", "captive_reveal", "ring_bell_door_opens_reveal",
+    }
+)
+_ROUTINE_NO_ENTITY_BEATS: frozenset[str] = frozenset(
+    {
+        "alone_routine", "search_look", "read_document", "phone_message",
+        "panic_lock_door", "safe_home_exhausted", "alone_disturbed_reflection",
+    }
+)
+_ENTITY_DIRECT_BEATS: frozenset[str] = frozenset(
+    {
+        "monster_or_stalker_reveal", "bed_intruder_reveal", "intruder_on_couch_reveal",
+        "mirror_scare", "captive_reveal", "ring_bell_door_opens_reveal",
+        "wake_spouse", "entity_retreat", "flee_escape", "handover_and_flee_house",
+        "street_stalker_following", "car_followed_night", "car_window_confrontation",
+        "bus_driver_turns_climax", "bus_stalker_behind", "bus_stalker_moves_next",
+        "under_bed_claw_reach", "under_bed_ominous_ending",
+    }
+)
 
 
 def _avoid_repeated_dramatic_beat(
@@ -1269,6 +1294,70 @@ def _has_creature_presence(low: str) -> bool:
         ):
             return True
     return False
+
+
+def apply_entity_pacing(directives: list[SceneDirective], scenes: list[Any]) -> list[SceneDirective]:
+    """Garante respiro visual: impede entidade na abertura sem aparição física e limita aparições consecutivas a no máximo 2 cenas."""
+    if not directives:
+        return directives
+
+    total = len(directives)
+    consec_entity = 0
+    prev_beat = ""
+
+    for idx, d in enumerate(directives):
+        sc = scenes[idx] if idx < len(scenes) else None
+        narr_low = str(getattr(sc, "narration", "") or "").lower()
+        extras = list(d.extras)
+        is_last = (idx == total - 1)
+
+        # Cena 1 (abertura): não exibe silhueta/entidade se o texto da abertura não descreve aparição física
+        if (
+            idx == 0
+            and d.is_horror
+            and not _has_creature_presence(narr_low)
+            and d.action_beat not in ("flee_escape", "bed_intruder_reveal", "intruder_on_couch_reveal", "ring_bell_door_opens_reveal")
+        ):
+            extras = [e for e in extras if e not in ("entity", "threat_present")]
+            if d.action_beat == "monster_or_stalker_reveal":
+                d.action_beat = "investigate_darkness" if (d.env_id == "woods_basement" or d.prop_main == "flashlight") else "search_look"
+                if d.overlay_cue == "heartbeat":
+                    d.overlay_cue = ""
+
+        # Com luzes acesas ou lights_on_empty, nunca exibe silhueta de entidade oculta
+        if "lights_on" in extras or d.action_beat == "lights_on_empty":
+            extras = [e for e in extras if e not in ("entity", "threat_present")]
+
+        shows_entity = (
+            (d.action_beat in _ENTITY_DIRECT_BEATS)
+            or ("entity" in extras)
+            or ("threat_present" in extras)
+        )
+        is_final_climax = is_last and d.action_beat in (
+            "monster_or_stalker_reveal", "lingering_horror_ending",
+            "bed_intruder_reveal", "bus_driver_turns_climax", "under_bed_ominous_ending",
+        )
+
+        # Cooldown: nunca mais de 2 cenas consecutivas exibindo a entidade (exceto fuga/clímax final)
+        if shows_entity and consec_entity >= 2 and d.action_beat != "flee_escape" and not is_final_climax:
+            extras = [e for e in extras if e not in ("entity", "threat_present")]
+            if d.action_beat in _REVEAL_INTRUDER_BEATS or d.action_beat in _ENTITY_DIRECT_BEATS:
+                if d.env_id == "car_driving_night":
+                    breathers = ("car_night_drive",)
+                elif d.env_id == "car_road_night":
+                    breathers = ("bus_night_ride",)
+                else:
+                    breathers = ("investigate_darkness", "hear_strange_sound", "search_look")
+                d.action_beat = next((b for b in breathers if b != prev_beat), breathers[0])
+                if d.overlay_cue == "heartbeat":
+                    d.overlay_cue = ""
+            shows_entity = False
+
+        d.extras = tuple(dict.fromkeys(extras))
+        consec_entity = consec_entity + 1 if shows_entity else 0
+        prev_beat = d.action_beat
+
+    return directives
 
 
 def _detect_horror_beat(
@@ -1595,7 +1684,15 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
         if entity_vanished and beat in _REVEAL_INTRUDER_BEATS:
             beat = "car_night_drive" if env == "car_driving_night" else ("lingering_horror_ending" if idx == total else "alone_disturbed_reflection")
             cue = ""
+        beat_before_dedup = beat
         beat = _avoid_repeated_dramatic_beat(beat, prev_beat, low, idx, total, env)
+        was_reveal_cooled = (
+            beat != beat_before_dedup
+            and beat_before_dedup in _REVEAL_CONVERTIBLE_BEATS
+            and beat in _BREATHER_OBSERVE_BEATS
+        )
+        if was_reveal_cooled and cue == "heartbeat":
+            cue = ""
 
         if idx > 1 and env == "living_room_couch" and (
             _rx(r"largando aquele trabalho|estou pensando demais|não consigo tirar essa imagem|ainda penso nisso", low)
@@ -1662,14 +1759,19 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
             if facts["has_spouse"] and "spouse" not in extras:
                 extras.append("spouse")
 
-        creature_in_scene = (not entity_vanished) and (beat == "monster_or_stalker_reveal" or _has_creature_presence(low))
+        has_creature = _has_creature_presence(low)
+        creature_in_scene = (
+            (not entity_vanished)
+            and (not was_reveal_cooled)
+            and (not lights_turned_on)
+            and (beat == "monster_or_stalker_reveal" or (has_creature and beat not in _ROUTINE_NO_ENTITY_BEATS))
+        )
         if creature_in_scene or (
             not entity_vanished
+            and not was_reveal_cooled
+            and not lights_turned_on
             and facts["has_visible_threat"]
-            and (
-                beat in ("bed_intruder_reveal", "wake_spouse", "entity_retreat")
-                or (not lights_turned_on and _rx(r"figura|vulto|sombra|olhos|fantasma|observando|criatura", low))
-            )
+            and beat in ("bed_intruder_reveal", "wake_spouse", "entity_retreat", "intruder_on_couch_reveal")
         ):
             extras.append("entity")
 
@@ -1679,10 +1781,17 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
             if "entity" not in extras:
                 extras.append("entity")
 
-        if not entity_vanished and idx == total and beat == "lingering_horror_ending" and facts["has_visible_threat"]:
+        if (
+            not entity_vanished
+            and not was_reveal_cooled
+            and not lights_turned_on
+            and idx == total
+            and beat == "lingering_horror_ending"
+            and facts["has_visible_threat"]
+        ):
             if _rx(r"sombra|vulto|monstro|olhos|atrás de mim|no quarto|na janela|porta|ainda está", low) and not _rx(r"larguei|largando|fugi|nunca mais|manhã seguinte|dia seguinte|estou pensando demais|ainda penso nisso", low):
                 extras.append("threat_present")
-        if entity_vanished:
+        if entity_vanished or was_reveal_cooled or lights_turned_on or beat == "lights_on_empty":
             extras = [e for e in extras if e not in ("entity", "threat_present")]
 
         if beat in _REVEAL_BEATS or beat == "bus_driver_turns_climax":
@@ -1720,7 +1829,7 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
         )
         prev_beat, prev_cam, prev_prop = beat, cam, prop
 
-    return apply_prop_persistence(directives, script.scenes)
+    return apply_entity_pacing(apply_prop_persistence(directives, script.scenes), script.scenes)
 
 
 _VALID_25D_ENV_IDS: frozenset[str] = frozenset(
@@ -1947,7 +2056,17 @@ def _plan_25d_directives_with_gemini(script: AdaptedScript, channel_key: str) ->
             ):
                 action_beat = "monster_or_stalker_reveal"
 
+            beat_before_dedup_llm = action_beat
             action_beat = _avoid_repeated_dramatic_beat(action_beat, prev_beat, narr_low, idx, total, env_id)
+            was_reveal_cooled_llm = (
+                action_beat != beat_before_dedup_llm
+                and beat_before_dedup_llm in _REVEAL_CONVERTIBLE_BEATS
+                and action_beat in _BREATHER_OBSERVE_BEATS
+            )
+            if was_reveal_cooled_llm or "lights_on" in extras_list or action_beat == "lights_on_empty":
+                extras_list = [e for e in extras_list if e not in ("entity", "threat_present")]
+                if was_reveal_cooled_llm and overlay_cue == "heartbeat":
+                    overlay_cue = ""
 
             if action_beat == "monster_or_stalker_reveal" and not entity_vanished_llm:
                 camera_mode = "push_in"
@@ -1993,7 +2112,7 @@ def _plan_25d_directives_with_gemini(script: AdaptedScript, channel_key: str) ->
             prev_cam = camera_mode
             prev_beat = action_beat
             prev_env = env_id
-        return apply_prop_persistence(out, script.scenes)
+        return apply_entity_pacing(apply_prop_persistence(out, script.scenes), script.scenes)
     except Exception as exc:
         print(f"[Aviso] Diretor 2.5D Gemini indisponível ({exc}); usando storyboard determinístico.")
         return None
@@ -4886,6 +5005,7 @@ _EXTRA_FRIENDLY_BEATS = {
     "hear_strange_sound", "alone_disturbed_reflection", "search_look", "investigate_darkness",
     "read_document", "phone_message", "lingering_horror_ending", "panic_lock_door",
 }
+_EXTRAS_ENTITY_ALLOWED_BEATS: frozenset[str] = frozenset({"hear_strange_sound", "investigate_darkness"})
 
 
 def _draw_scene_extras(ctx: cairo.Context, d: SceneDirective, cast: StoryCast, prog: float, t: float, cam_x: float, floor_y: float) -> None:
@@ -4898,23 +5018,19 @@ def _draw_scene_extras(ctx: cairo.Context, d: SceneDirective, cast: StoryCast, p
         _draw_kids(ctx, cast, cam_x, floor_y, t, "freeze", x0=640, x1=1010)
     if "cat" in d.extras:
         _draw_house_cat(ctx, 690 - cam_x * 0.76, floor_y + 42, t, dim=0.92)
-    if "entity" in d.extras and d.action_beat not in (
-        "bed_intruder_reveal", "wake_spouse", "entity_retreat",
-        "monster_or_stalker_reveal", "intruder_on_couch_reveal",
-        "flee_escape", "lingering_horror_ending",
-    ):
+    if "entity" in d.extras and d.action_beat in _EXTRAS_ENTITY_ALLOWED_BEATS:
         ent_preset = _effective_entity_preset(d, cast)
         _draw_char(
             ctx,
             cast.antagonist,
-            845 - cam_x * 0.66,
-            floor_y + 30,
-            0.98,
+            865 - cam_x * 0.62,
+            floor_y + 24,
+            0.88,
             -1,
             "stand_watch",
             _entity_emotion(cast.antagonist, ent_preset),
             t * 0.35,
-            alpha=0.88,
+            alpha=0.50,
             entity_preset=ent_preset,
         )
 
@@ -5366,14 +5482,9 @@ def render_directed_scene_frame(
     has_extras_entity = (
         "entity" in directive.extras
         and directive.env_id != "car_road_night"
-        and beat in _EXTRA_FRIENDLY_BEATS
-        and beat not in (
-            "bed_intruder_reveal", "wake_spouse", "entity_retreat",
-            "monster_or_stalker_reveal", "intruder_on_couch_reveal",
-            "flee_escape", "lingering_horror_ending",
-        )
+        and beat in _EXTRAS_ENTITY_ALLOWED_BEATS
     )
-    extras_entity_x = (845 - cam_x * 0.66) if has_extras_entity else None
+    extras_entity_x = (865 - cam_x * 0.62) if has_extras_entity else None
 
     if directive.env_id in ("car_road_night", "car_driving_night"):
         pass
