@@ -110,6 +110,62 @@ def has_visual_stageable_action(title: str, body: str) -> tuple[bool, str, int]:
     return True, "visual_action", total_distinct
 
 
+_CAIRO_25D_UNSUPPORTED_RE = re.compile(
+    r"\b(?:little\s+people|tiny\s+people|miniature\s+people|30\s*cm|\d+\s*inch(?:es)?\s+tall|"
+    r"pessoinhas|homenzinhos|gnomes?|gnomos?|fair(?:y|ies)|fadas?|tentacles?|tent[áa]culos?|"
+    r"spider\s+creature|centipede|centopeia|skinwalker\s+deer|antlered\s+(?:beast|creature)|"
+    r"swarm|underwater|airplane|hospital\s+surgery|winged\s+monster)\b",
+    re.I,
+)
+
+_CAIRO_25D_PILLARS: list[tuple[str, re.Pattern[str]]] = [
+    (
+        "humanoid_stalker",
+        re.compile(
+            r"\b(?:shadow\s+figure|shadow\s+person|tall\s+figure|pale\s+(?:woman|man|figure|face|creature)|"
+            r"stalker|stranger|hooded|watching\s+me|staring\s+at\s+me|intruder|"
+            r"vulto|sombra|estranho|encapuzad[oa]|intrus[oa]|invasor|silhueta)\b",
+            re.I,
+        ),
+    ),
+    (
+        "home_haunting",
+        re.compile(
+            r"\b(?:bedroom|hallway|corridor|living\s+room|bathroom|mirror|window|door|closet|basement|"
+            r"quarto|corredor|sala|banheiro|espelho|janela|porta|por[ãa]o)\b",
+            re.I,
+        ),
+    ),
+    (
+        "night_road_vehicle",
+        re.compile(
+            r"\b(?:car|highway|rural\s+road|dirt\s+road|empty\s+road|bus|headlights|driver|pickup|truck|"
+            r"carro|estrada|rodovia|[ôo]nibus|far[óo]is|farol|motorista)\b",
+            re.I,
+        ),
+    ),
+    (
+        "woods_cabin",
+        re.compile(
+            r"\b(?:woods|forest|trail|cabin|camp(?:ing)?|backwoods|floresta|mata|trilha|cabana|acampamento)\b",
+            re.I,
+        ),
+    ),
+]
+
+
+def is_cairo_25d_compatible(title: str, body: str) -> tuple[bool, str]:
+    """Valida se a história se encaixa nos 4 pilares encenáveis pelo catálogo visual Cairo 2.5D."""
+    combined = f"{title or ''}\n{body or ''}"
+    if _CAIRO_25D_UNSUPPORTED_RE.search(combined):
+        return False, "out_of_cairo_25d_catalog"
+
+    matched_pillars = [name for name, pat in _CAIRO_25D_PILLARS if pat.search(combined)]
+    if not matched_pillars:
+        return False, "no_cairo_25d_pillar"
+    return True, f"cairo_25d:{matched_pillars[0]}"
+
+
 @dataclass
 class RedditStory:
     post_id: str
@@ -192,6 +248,10 @@ def compute_horror_relevance_score(
     if not is_visual:
         return -1.0, "", [visual_reason]
 
+    is_cairo_ok, cairo_reason = is_cairo_25d_compatible(t_clean, body)
+    if not is_cairo_ok:
+        return -1.0, "", [cairo_reason]
+
     # Sinais temáticos (Skinwalker/Mimic/Mata vs Assombração/Paranormal)
     skinwalker_pts = 0.0
     haunt_pts = 0.0
@@ -239,9 +299,11 @@ def compute_horror_relevance_score(
     engagement_bonus = min(18.0, math.log1p(max(0, upvotes)) * 2.5)
     structure_bonus = 5.0 if body.count("\n") >= 2 else 0.0
     visual_bonus = min(12.0, visual_count * 1.8)
+    cairo_bonus = 10.0
     matched.append("visual_action")
+    matched.append("cairo_25d_compatible")
 
-    total = skinwalker_pts + haunt_pts + fp_bonus + theme_bonus + engagement_bonus + structure_bonus + visual_bonus
+    total = skinwalker_pts + haunt_pts + fp_bonus + theme_bonus + engagement_bonus + structure_bonus + visual_bonus + cairo_bonus
     return round(total, 2), detected_theme, matched[:8]
 
 

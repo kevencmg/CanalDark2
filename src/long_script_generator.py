@@ -378,11 +378,75 @@ _VEHICLE_SENSORY_BRIDGES: list[str] = [
 _SENSORY_ELABORATION_BRIDGES: list[str] = list(_INDOOR_SENSORY_BRIDGES)
 
 
+_LONG_REDDIT_META_PREFIX_RE = re.compile(
+    r"^\s*(?:"
+    r"postei\s+isso\s+primeiro[^.!?]*[.!?]*"
+    r"|postei\s+originalmente[^.!?]*[.!?]*"
+    r"|postagem\s+cruzada[^.!?]*[.!?]*"
+    r"|espreitador(?:a)?\s+de\s+longa\s+data[^.!?]*[.!?]*"
+    r"|leitor(?:a)?\s+de\s+longa\s+data[^.!?]*[.!?]*"
+    r"|long[\s-]+time\s+lurker[^.!?]*[.!?]*"
+    r"|first[\s-]+time\s+post(?:er|ing)[^.!?]*[.!?]*"
+    r"|(?:conta\s+descart[áa]vel|throwaway(?:\s+account)?(?:\s+for\s+obvious\s+reasons)?)[^.!?]*[.!?]*"
+    r"|(?:desculp(?:e|em)\s+(?:a\s+formata[çc][ãa]o|os\s+erros)|sorry\s+for\s+(?:the\s+)?formatting|on\s+mobile(?:\s*,?\s*so\s+sorry)?)[^.!?]*[.!?]*"
+    r"|(?:ingl[êe]s\s+n[ãa]o\s+[ée]\s+minha\s+primeira\s+l[íi]ngua|english\s+is\s+not\s+my\s+first\s+language)[^.!?]*[.!?]*"
+    r")\s*",
+    re.IGNORECASE,
+)
+
+_LONG_REDDIT_META_SENTENCE_RE = re.compile(
+    r"(?:"
+    r"\bpostei\s+isso\s+primeiro\b"
+    r"|\bpostei\s+originalmente\b"
+    r"|\bespreitador(?:a)?\s+de\s+longa\s+data\b"
+    r"|\bnunca\s+comenta(?:va|ndo)?\b"
+    r"|\blong[\s-]+time\s+lurker\b"
+    r"|\bfirst[\s-]+time\s+post(?:er|ing)\b"
+    r"|\bthrowaway(?:\s+account)?\b"
+    r"|\bconta\s+descart[áa]vel\b"
+    r"|\bdesculp(?:e|em)\s+(?:a\s+formata[çc][ãa]o|se\s+o\s+post\s+ficar\s+longo)\b"
+    r"|\bon\s+mobile\s+so\s+sorry\b"
+    r"|\bcross[\s-]?post(?:ed|ando)?\b"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def _strip_long_reddit_meta(text: str) -> str:
+    """Remove frases e prefixos meta de abertura típicos de posts do Reddit nos capítulos longos."""
+    raw = str(text or "").strip()
+    if not raw:
+        return ""
+    # Remove prefixos encadeados no início do parágrafo
+    cleaned = raw
+    for _ in range(4):
+        nxt = _LONG_REDDIT_META_PREFIX_RE.sub("", cleaned).strip()
+        if nxt == cleaned:
+            break
+        cleaned = nxt
+
+    sents = [s.strip() for s in re.split(r"(?<=[.!?…])\s+", cleaned) if s.strip()]
+    if len(sents) > 1:
+        kept = [s for s in sents if not _LONG_REDDIT_META_SENTENCE_RE.search(s)]
+        if kept:
+            cleaned = " ".join(kept).strip()
+    return cleaned
+
+
 def _sanitize_chapter_paragraphs(text: str) -> str:
     """Limpa parágrafo a parágrafo antes do TTS/legendas preservando as quebras de respiro."""
     paras = [p.strip() for p in re.split(r"\n{2,}", text or "") if p.strip()]
-    cleaned = [_sanitize_narration_text(p) for p in paras]
-    return "\n\n".join(p for p in cleaned if p)
+    cleaned: list[str] = []
+    for p in paras:
+        stripped = _strip_long_reddit_meta(p)
+        if not stripped:
+            continue
+        sanitized = _sanitize_narration_text(stripped)
+        if sanitized and not _LONG_REDDIT_META_SENTENCE_RE.search(sanitized):
+            cleaned.append(sanitized)
+        elif sanitized and not cleaned and len(paras) == 1:
+            cleaned.append(sanitized)
+    return "\n\n".join(cleaned)
 
 
 def _word_count(text: str) -> int:
@@ -818,6 +882,14 @@ _VEHICLE_CTX_RE = re.compile(
     re.IGNORECASE,
 )
 
+_VEHICLE_ENV_VARIANTS: tuple[str, ...] = (
+    "POV from inside a dark car windshield with warm amber headlights cutting through dense misty rural road",
+    "car headlights illuminating tall dark pine trees along the edge of a lonely night asphalt road",
+    "dim interior car rearview mirror reflecting an empty pitch-black highway and faint red tail light glow",
+    "deserted roadside shoulder at night beside a parked dark vehicle surrounded by swirling slate-blue fog",
+    "dark car dashboard and rain-streaked side window revealing shadowy roadside woods at night",
+)
+
 _VISUAL_ENV_RULES: list[tuple[str, re.Pattern[str], str]] = [
     ("outdoor_park",
      re.compile(r"\b(?:parque|gramado|pra[çc]a|bosque|jardim|campo\s+aberto|campinho)\b", re.I),
@@ -827,7 +899,7 @@ _VISUAL_ENV_RULES: list[tuple[str, re.Pattern[str], str]] = [
      "dense nocturnal woodland trail bordered by tall jagged pine silhouettes and cold slate-blue mist"),
     ("vehicle",
      re.compile(r"\b(?:carro|caminhonete|picape|pickup|volante|retrovisor|para-brisa|parabrisa|farol|far[óo]is|t[úu]nel|banco\s+de\s+tr[áa]s|cabine)\b", re.I),
-     "dark interior silhouette of a night vehicle windshield looking out onto a misty rural road lit by warm amber beam"),
+     _VEHICLE_ENV_VARIANTS[0]),
     ("outdoor_road",
      re.compile(r"\b(?:estrada|estradas\s+de\s+terra|rodovia|pista|asfalto|serra|acostamento)\b", re.I),
      "lonely rural night road disappearing into dense slate-blue mist bordered by tall tree silhouettes and wooden posts"),
@@ -865,6 +937,16 @@ _VISUAL_ENV_MAP: list[tuple[re.Pattern[str], str]] = [
 ]
 
 _VISUAL_ACTION_MAP: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"(?:no\s+alto\s+d[aeo]|copa\s+d[aeo]|em\s+cima\s+d[aeo]\s+[áa]rvore|torre\s+de\s+vigia|no\s+telhado|empoleirad|olhando\s+de\s+cima)", re.I),
+     "eerie humanoid silhouette perched high above in dark branches or tower watching motionless from above"),
+    (re.compile(r"(?:cabana|chal[ée]|casebre|casa\s+abandonada|galp[ãa]o|celeiro)", re.I),
+     "isolated weathered wooden cabin in deep night woods with a single dim amber window glowing in the fog"),
+    (re.compile(r"(?:cervo|veado|alce|cachorro|c[ãa]o|lobo|coiote|animal\s+estranho|bicho|coruja|corvo|uivo|latid)", re.I),
+     "unnatural gaunt animal silhouette standing frozen in the mist with eerie pale reflective eyes"),
+    (re.compile(r"(?:(?:janela|vidra[çc]a|porta|batente).{0,45}(?:silhueta|vulto|rosto|sombra|figura|olhando|parad[oa]|espiando)|(?:silhueta|vulto|rosto|sombra|figura|espiando).{0,45}(?:janela|vidra[çc]a|porta|batente))", re.I),
+     "ominous shadowy silhouette pressed close outside a dark window or ajar doorframe with faint rim light"),
+    (re.compile(r"(?:criatura|skinwalker|wendigo|crawler|monstro|p[áa]lid[oa]|esgui[oa]|curvad[oa]|olhos\s+brilh)", re.I),
+     "tall gaunt pale-limbed creature half-hidden in darkness with two faint glowing eyes staring forward"),
     (re.compile(r"(lanterna|luz|olhou|olhei|viu|vi|apontei)", re.I),
      "lone protagonist silhouette holding a narrow flashlight beam piercing deep shadows"),
     (re.compile(r"(vulto|sombra|figura|estranho|alguém|olhos)", re.I),
@@ -956,6 +1038,21 @@ def _build_scene_visual_prompt(
         env_desc = chap_desc or (
             "atmospheric dark interior room with deep slate shadows and selective warm amber doorway light"
         )
+        if not matched_cat and chap_cat:
+            matched_cat = chap_cat
+
+    if matched_cat == "vehicle":
+        low_n = narration.lower()
+        if "retrovisor" in low_n or "espelho" in low_n:
+            env_desc = _VEHICLE_ENV_VARIANTS[2]
+        elif "acostamento" in low_n or "estacion" in low_n or "parado" in low_n:
+            env_desc = _VEHICLE_ENV_VARIANTS[3]
+        elif "pinheir" in low_n or "farol" in low_n or "faróis" in low_n or "farois" in low_n:
+            env_desc = _VEHICLE_ENV_VARIANTS[1]
+        elif "chuva" in low_n or "janela" in low_n or "painel" in low_n:
+            env_desc = _VEHICLE_ENV_VARIANTS[4]
+        else:
+            env_desc = _VEHICLE_ENV_VARIANTS[(scene_id - 1) % len(_VEHICLE_ENV_VARIANTS)]
 
     act_desc = "clean minimalist human silhouette framed off-center in eerie stillness"
     for pat, desc in _VISUAL_ACTION_MAP:
@@ -987,7 +1084,7 @@ def _build_scene_visual_prompt(
     elif chapter_role == "cta":
         mood_tag = "haunting lingering aftermath, quiet empty horizon with fading warm streetlamp"
     else:
-        mood_tag = "subtle eerie suspense atmosphere, layered flat vector depth"
+        mood_tag = "subtle eerie suspense atmosphere, deep painterly shadows"
 
     return f"{style_prefix.strip()} {env_desc}, {act_desc}, {comp}, {mood_tag}."
 
@@ -1069,12 +1166,13 @@ def _partition_chapter_words_into_scenes(
     chapter_end: float,
     chapter_fallback_text: str,
 ) -> list[tuple[float, float, str, list[WordTiming]]]:
-    """Divide a duração do capítulo em micro-cenas rápidas de 4–6s sincronizadas com os limites de frases/palavras."""
+    """Divide a duração do capítulo em cenas de 8–12s sincronizadas com os limites de frases/palavras."""
     chap_dur = max(2.0, chapter_end - chapter_start)
     if chap_dur <= LONG_SCENE_MAX_SEC + 1.0:
         return [(chapter_start, chapter_end, chapter_fallback_text.strip(), words)]
 
-    target_count = max(2, int(round(chap_dur / 5.2)))
+    ideal_scene_sec = (LONG_SCENE_MIN_SEC + LONG_SCENE_MAX_SEC) * 0.5
+    target_count = max(2, int(round(chap_dur / ideal_scene_sec)))
     avg_dur = chap_dur / target_count
     if avg_dur < LONG_SCENE_MIN_SEC:
         target_count = max(1, int(chap_dur // LONG_SCENE_MIN_SEC))
@@ -1122,8 +1220,9 @@ def _partition_chapter_words_into_scenes(
         if should_cut:
             next_start = words[idx + 1].start_sec if idx + 1 < len(words) else wt.end_sec
             cut_time = round(min(chapter_end, (wt.end_sec + next_start) * 0.5), 3)
-            # Evita cenas menores que 4.0s
-            if cut_time - cur_start >= 4.0:
+            # Evita cenas curtas demais antes do próximo ponto de corte
+            min_cut_dur = max(4.0, LONG_SCENE_MIN_SEC * 0.75)
+            if cut_time - cur_start >= min_cut_dur:
                 results.append((round(cur_start, 3), cut_time, " ".join(w.word for w in cur_words), cur_words))
                 cur_words = []
                 cur_start = cut_time

@@ -916,54 +916,67 @@ def test_cinematic_camera_transform_and_shake() -> None:
     import cairo
     import numpy as np
 
-    # 1) Revelação / tensão: zoom crescente, pivô rosto/tronco deslocado para entidade à direita, pulso de impacto
+    def _assert_no_shake_and_monotonic_zoom(directive: sd.SceneDirective, duration_sec: float = 6.0) -> None:
+        prev_zoom = 0.0
+        for step in range(11):
+            p_val = step / 10.0
+            c = sd.compute_camera_transform(directive, prog=p_val, t=p_val * duration_sec, duration_sec=duration_sec)
+            assert c["shake_x"] == 0.0, (directive.camera_mode, directive.action_beat, c)
+            assert c["shake_y"] == 0.0, (directive.camera_mode, directive.action_beat, c)
+            assert c["shake_rot"] == 0.0, (directive.camera_mode, directive.action_beat, c)
+            assert c["tilt"] == 0.0, (directive.camera_mode, directive.action_beat, c)
+            assert c["zoom"] >= prev_zoom - 1e-12, (directive.camera_mode, p_val, prev_zoom, c["zoom"])
+            prev_zoom = c["zoom"]
+            # Overscan garante que nenhum canto da tela exponha borda vazia
+            for sx, sy in ((0.0, 0.0), (float(sd.W), 0.0), (0.0, float(sd.H)), (float(sd.W), float(sd.H))):
+                dx = sx - c["pivot_x"]
+                dy = sy - (c["pivot_y"] + c["cam_y"])
+                wx = c["pivot_x"] + dx / c["zoom"]
+                wy = c["pivot_y"] + dy / c["zoom"]
+                assert -1e-4 <= wx <= sd.W + 1e-4 and -1e-4 <= wy <= sd.H + 1e-4, (wx, wy, c)
+
+    # 1) Revelação / tensão: zoom monotonicamente crescente, pivô deslocado para entidade à direita, sem shake
     d_rev = sd.SceneDirective(
         1, 5, "woods_basement", "monster_or_stalker_reveal", "push_in", "23:10",
         "flashlight", "fog", "closed", "heartbeat", True, extras=("entity",),
     )
+    _assert_no_shake_and_monotonic_zoom(d_rev, duration_sec=6.0)
     c0 = sd.compute_camera_transform(d_rev, prog=0.0, t=0.0, duration_sec=6.0)
-    c_impact = sd.compute_camera_transform(d_rev, prog=0.20, t=1.2, duration_sec=6.0)
     c_mid = sd.compute_camera_transform(d_rev, prog=0.55, t=3.3, duration_sec=6.0)
     c1 = sd.compute_camera_transform(d_rev, prog=1.0, t=6.0, duration_sec=6.0)
     assert c0["zoom"] < c_mid["zoom"] < c1["zoom"], (c0, c_mid, c1)
     assert c1["zoom"] >= 1.22, c1
     assert 0.49 * sd.H <= c_mid["pivot_y"] <= 0.53 * sd.H, c_mid
     assert c_mid["pivot_x"] > sd.W * 0.50, c_mid
-    assert abs(c_impact["shake_x"]) > 1.0 and c_impact["zoom"] >= 1.06, c_impact
 
-    # 2) Fuga / perseguição: shake screen-space não nulo + overscan garantindo que nenhum canto vaze
+    # 2) Fuga / handheld_tense: câmera 100% estável sem shake e zoom monotônico
     d_flee = sd.SceneDirective(
         2, 5, "woods_basement", "flee_escape", "handheld_tense", "23:15",
         "flashlight", "fog", "closed", "", True,
     )
-    saw_nonzero_shake = False
-    for prog_v, t_v in ((0.15, 0.8), (0.50, 2.5), (0.85, 4.1)):
-        cf = sd.compute_camera_transform(d_flee, prog=prog_v, t=t_v, duration_sec=5.0)
-        assert cf["zoom"] >= 1.06, cf
-        if abs(cf["shake_x"]) > 1.0 and abs(cf["shake_y"]) > 1.0 and abs(cf["shake_rot"]) > 0.0005:
-            saw_nonzero_shake = True
-        theta = cf["tilt"] + cf["shake_rot"]
-        cos_t, sin_t = math.cos(theta), math.sin(theta)
-        for sx, sy in ((0.0, 0.0), (float(sd.W), 0.0), (0.0, float(sd.H)), (float(sd.W), float(sd.H))):
-            dx = sx - (cf["pivot_x"] + cf["shake_x"])
-            dy = sy - (cf["pivot_y"] + cf["cam_y"] + cf["shake_y"])
-            wx = cf["pivot_x"] + (dx * cos_t + dy * sin_t) / cf["zoom"]
-            wy = cf["pivot_y"] + (-dx * sin_t + dy * cos_t) / cf["zoom"]
-            assert -1e-4 <= wx <= sd.W + 1e-4 and -1e-4 <= wy <= sd.H + 1e-4, (wx, wy, cf)
-    assert saw_nonzero_shake, "flee_escape deveria produzir camera shake não nulo"
+    _assert_no_shake_and_monotonic_zoom(d_flee, duration_sec=5.0)
 
-    # 3) Cena calma: shake zerado e drift/zoom suave
+    # 3) medium_two: sem oscilação senoidal dependente de `t`
+    d_med = sd.SceneDirective(
+        3, 5, "living_room_couch", "alone_routine", "medium_two", "22:30",
+        "", "fog", "closed", "", True,
+    )
+    _assert_no_shake_and_monotonic_zoom(d_med, duration_sec=5.0)
+    m_a = sd.compute_camera_transform(d_med, prog=0.5, t=1.0, duration_sec=5.0)
+    m_b = sd.compute_camera_transform(d_med, prog=0.5, t=3.7, duration_sec=5.0)
+    assert m_a["cam_y"] == m_b["cam_y"] and m_a["zoom"] == m_b["zoom"], (m_a, m_b)
+
+    # 4) Cena calma (wide_pan): shake zerado e drift/zoom suave
     d_calm = sd.SceneDirective(
         1, 4, "bathroom_mirror", "alone_routine", "wide_pan", "22:10",
         "", "fog", "closed", "", True,
     )
+    _assert_no_shake_and_monotonic_zoom(d_calm, duration_sec=5.0)
     cc0 = sd.compute_camera_transform(d_calm, prog=0.0, t=0.0, duration_sec=5.0)
     cc1 = sd.compute_camera_transform(d_calm, prog=1.0, t=5.0, duration_sec=5.0)
-    assert cc0["shake_x"] == 0.0 and cc0["shake_y"] == 0.0 and cc0["shake_rot"] == 0.0, cc0
-    assert cc1["shake_x"] == 0.0 and cc1["shake_y"] == 0.0 and cc1["shake_rot"] == 0.0, cc1
     assert 0.07 <= (cc1["zoom"] - cc0["zoom"]) <= 0.14, (cc0["zoom"], cc1["zoom"])
 
-    # 4) Renderização real de frames em render_directed_scene_frame para fuga e revelação
+    # 5) Renderização real de frames em render_directed_scene_frame para fuga e revelação
     script_cam = AdaptedScript.from_dict(
         {
             "story_id": "test_cam_01",
@@ -989,7 +1002,7 @@ def test_cinematic_camera_transform_and_shake() -> None:
     sd.render_directed_scene_frame(ctx, d_flee, cast, prog=0.45, t=2.2, particles=parts, duration_sec=5.5)
     sd.render_directed_scene_frame(ctx, d_rev, cast, prog=0.22, t=1.3, particles=parts, duration_sec=6.0)
 
-    print("[11/11 OK] Câmera 2.5D cinematográfica (zoom smoothstep, foco, shake screen-space e overscan) validada.")
+    print("[11/11 OK] Câmera 2.5D estável (sem shake/oscilação, zoom smoothstep monotônico e overscan) validada.")
 
 
 def test_narrative_coherence_five_fixes() -> None:
@@ -1273,6 +1286,92 @@ def test_entity_pacing_and_extras_restraint() -> None:
     print("[13/13 OK] Pacing de entidade, limpeza pós-anti-repetição, restrição em _draw_scene_extras e luzes acesas validados.")
 
 
+def test_cairo_25d_scope_and_companion_persistence() -> None:
+    import cairo
+    import src.reddit_fetcher as rf
+
+    # 1) is_cairo_25d_compatible rejeita criaturas fora do catálogo e aprova os 4 pilares
+    bad_bodies = [
+        ("Tiny 30 cm little people in my yard", "I looked through my bedroom window and saw tiny people about 30 cm tall crawling in the grass."),
+        ("Creature with tentacles", "I saw a dark spider creature with huge tentacles staring outside the hallway door."),
+        ("Antlered beast on airplane", "I saw an antlered beast standing inside the airplane cabin near the door."),
+    ]
+    for b_title, b_text in bad_bodies:
+        ok, reason = rf.is_cairo_25d_compatible(b_title, b_text)
+        assert ok is False and reason == "out_of_cairo_25d_catalog", (b_title, ok, reason)
+        pad_body = (b_text + " ") * 15
+        score, _, sigs = rf.compute_horror_relevance_score(b_title, pad_body, upvotes=300)
+        assert score == -1.0 and "out_of_cairo_25d_catalog" in sigs, (b_title, score, sigs)
+
+    pillar_cases = [
+        ("Shadow figure watching me", "I woke up at night and saw a tall shadow figure watching me silently in the dark."),
+        ("Knocks on my bedroom door", "I heard three knocks on my bedroom door and looked at the hallway mirror."),
+        ("Alone on the rural highway", "I was driving my car down an empty highway at night when headlights flashed behind me."),
+        ("Something followed us on the trail", "We walked along the dark woods trail near our cabin with a flashlight."),
+    ]
+    for p_title, p_text in pillar_cases:
+        ok, reason = rf.is_cairo_25d_compatible(p_title, p_text)
+        assert ok is True and reason.startswith("cairo_25d:"), (p_title, ok, reason)
+        pad_body = f"I was terrified when {p_text} I saw it staring at me from the window."
+        while len(pad_body) < cfg.MIN_STORY_CHARS_SHORT + 50:
+            pad_body += " " + p_text + " I looked at the door and saw the shadow figure."
+        score, _, sigs = rf.compute_horror_relevance_score(p_title, pad_body, upvotes=250)
+        assert score > 0.0 and "cairo_25d_compatible" in sigs, (p_title, score, sigs)
+
+    # 2) build_story_cast com 'minha amiga Charlotte' cria secondary feminina com cabelo feminino
+    comp_script = AdaptedScript.from_dict(
+        {
+            "story_id": "test_charlotte_comp",
+            "subreddit": "nosleep",
+            "author": "u/caminhante",
+            "upvotes_display": "950",
+            "comments_display": "42",
+            "hook_title_pt": "Algo nos seguiu na trilha da mata",
+            "protagonist_lego": "explorer",
+            "protagonist_gender": "male",
+            "youtube_title": "Algo na trilha",
+            "caption_text": "Comente!",
+            "hashtags": ["#terror"],
+            "scenes": [
+                {"index": 1, "narration": "Eu e minha amiga Charlotte caminhávamos pela trilha da mata à noite.", "lego_prompt": "woods"},
+                {"index": 2, "narration": "Nós ouvimos um galho quebrar perto das árvores e paramos olhando em volta.", "lego_prompt": "woods2"},
+                {"index": 3, "narration": "Vimos uma figura alta e pálida parada atrás do tronco nos observando.", "lego_prompt": "creature"},
+                {"index": 4, "narration": "Nós corremos desesperados pela trilha e voltamos para dentro de casa.", "lego_prompt": "flee"},
+            ],
+        }
+    )
+    cast = sd.build_story_cast(comp_script, "terror")
+    assert cast.has_companion is True
+    assert cast.secondary.is_female is True, cast.secondary
+    assert cast.secondary.hair_style in ("long", "ponytail", "bun"), cast.secondary.hair_style
+
+    # 3) Persistência contínua de 'companion' nas diretivas e renderização de cast.secondary em _draw_scene_extras
+    with patch.object(cfg, "GEMINI_API_KEY", ""):
+        c_dirs = sd.plan_story_directives(comp_script, channel_key="terror")
+    assert all("companion" in d.extras for d in c_dirs), [d.extras for d in c_dirs]
+
+    surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, sd.W, sd.H)
+    ctx = cairo.Context(surf)
+    drawn_chars: list[bool] = []
+
+    def _spy_draw(_ctx, look, _x, _fy, _sc, _fac, _pose, _em, _t, **kwargs):
+        if look is cast.secondary:
+            drawn_chars.append(True)
+
+    with patch.object(sd, "_draw_char", side_effect=_spy_draw):
+        for d in c_dirs:
+            drawn_chars.clear()
+            sd._draw_scene_extras(ctx, d, cast, prog=0.5, t=1.5, cam_x=0.0, floor_y=1385.0)
+            assert len(drawn_chars) == 1, f"cast.secondary não foi desenhado na cena {d.scene_index} ({d.action_beat})"
+
+    # 4) Câmera sem shake
+    for d in c_dirs:
+        cam = sd.compute_camera_transform(d, prog=0.45, t=2.1, duration_sec=5.0)
+        assert cam["shake_x"] == 0.0 and cam["shake_y"] == 0.0 and cam["shake_rot"] == 0.0, cam
+
+    print("[14/14 OK] Filtro 2.5D Cairo, gênero feminino de coadjuvante ('Charlotte'), persistência de companion e câmera sem shake validados.")
+
+
 def main() -> None:
     test_default_style_is_flat25d()
     test_daily_quota_skips_retries()
@@ -1287,6 +1386,7 @@ def main() -> None:
     test_cinematic_camera_transform_and_shake()
     test_narrative_coherence_five_fixes()
     test_entity_pacing_and_extras_restraint()
+    test_cairo_25d_scope_and_companion_persistence()
     print("\nALL_FLAT25D_DIRECTOR_TESTS_OK")
 
 

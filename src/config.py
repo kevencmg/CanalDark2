@@ -36,8 +36,8 @@ LONG_VIDEO_WIDTH = 1920
 LONG_VIDEO_HEIGHT = 1080
 LONG_VIDEO_FPS = 30
 LONG_CROSSFADE_SEC = 0.4
-LONG_SCENE_MIN_SEC = 4.5
-LONG_SCENE_MAX_SEC = 6.5
+LONG_SCENE_MIN_SEC = 8.0
+LONG_SCENE_MAX_SEC = 12.0
 LONG_MIN_WORDS = 1450
 LONG_MAX_WORDS = 1650
 LONG_CHUNK_MIN_WORDS = 250
@@ -46,9 +46,12 @@ LONG_VOICE_TARGET_LUFS = -14.0
 LONG_AMBIENT_DB = -26.0
 LONG_SFX_PRE_OFFSET_SEC = 0.5
 LONG_HORROR_STYLE_PREFIX = (
-    "Minimalist 2D dark flat vector illustration, widescreen 16:9, atmospheric horror storytelling style, "
-    "deep shadows, muted desaturated slate blue and charcoal tones with selective warm orange or red accent lighting, "
-    "clean silhouettes, eerie suspense mood, no text."
+    "Dark atmospheric horror digital painting, widescreen 16:9, cinematic moody lighting, "
+    "deep shadows, rich environmental detail, eerie suspense, no text, no watermark."
+)
+SHORT_HORROR_DEPTH_STYLE_PREFIX = (
+    "Dark atmospheric horror digital painting, vertical 9:16 composition, cinematic lighting, "
+    "rich environmental detail, eerie suspense storytelling, no text, no watermark."
 )
 
 # Configurações de Voz (Edge-TTS gratuito e ElevenLabs opcional)

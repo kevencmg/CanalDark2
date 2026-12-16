@@ -1,0 +1,42 @@
+{
+  "story_id": "depth_test_autumn",
+  "subreddit": "Paranormal",
+  "author": "u/relator",
+  "upvotes_display": "800",
+  "comments_display": "120",
+  "hook_title_pt": "Vi algo na sala numa tarde de outono",
+  "protagonist_lego": "young man in autumn sweater",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Era uma tarde de outono quando olhei pela janela da sala.",
+      "lego_prompt": "Dark atmospheric horror digital painting, vertical 9:16 composition, cinematic lighting, rich environmental detail, eerie suspense storytelling, no text, no watermark. autumn fallen dry leaves and crisp cool air, man looking out living room window at autumn leaves, quiet residential house interior with moody window light and deep shadows, late afternoon overcast light with long unsettling shadows, cinematic medium wide framing.",
+      "shot_config": {
+        "scene_template": "tv_static_living_room"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 2,
+      "narration": "Uma sombra rápida cruzou o corredor iluminado pelo entardecer.",
+      "lego_prompt": "Dark atmospheric horror digital painting, vertical 9:16 composition, cinematic lighting, rich environmental detail, eerie suspense storytelling, no text, no watermark. shadow crossing residential hallway, quiet residential house interior with moody window light and deep shadows, late afternoon overcast light with long unsettling shadows, over-the-shoulder perspective.",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      },
+      "entity_appearance": ""
+    }
+  ],
+  "youtube_title": "Sombra na tarde de outono",
+  "caption_text": "Comente!",
+  "hashtags": [
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "assombracao",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "casual_home",
+    "character_type": "male_casual"
+  }
+}

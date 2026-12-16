@@ -14,6 +14,7 @@ from src.channels import get_channel
 from src.config import (
     GEMINI_API_KEY,
     GEMINI_MODEL,
+    SHORT_HORROR_DEPTH_STYLE_PREFIX,
     STORIES_DIR,
 )
 from src.reddit_fetcher import RedditStory, has_visual_stageable_action
@@ -969,7 +970,56 @@ def _ensure_pt_br(text: str, force_translate: bool = False, allow_fallback: bool
     return out
 
 
-def _adapt_with_gemini(story: RedditStory, channel_key: str = "relatos") -> AdaptedScript:
+_LEGO_PROMPT_NOISE_RE = re.compile(
+    r"\b(?:lego|minifigures?|brickfilms?|plastic|studs?|abs)\b",
+    re.IGNORECASE,
+)
+
+
+def _build_depth25d_short_prompt(narration: str, scene_idx: int, raw_desc: str = "") -> str:
+    """Constrói prompt pictórico 9:16 para `depth25d` sem LEGO, preservando local e clima real da narração."""
+    low = (narration or "").lower()
+
+    # Horário e estação reais (sem forçar floresta escura ou madrugada quando o relato é de tarde/dia/outono)
+    if re.search(r"\b(?:tarde|fim de tarde|entardecer|p[ôo]r do sol|crep[úu]sculo)\b", low):
+        time_mood = "late afternoon overcast light with long unsettling shadows"
+    elif re.search(r"\b(?:dia|manh[ãa]|sol|claro|meio-dia)\b", low):
+        time_mood = "cold pale daylight with muted atmospheric haze"
+    else:
+        time_mood = "eerie nocturnal moonlight and deep atmospheric shadows"
+
+    season_hint = "autumn fallen dry leaves and crisp cool air, " if re.search(r"\b(?:outono|folhas secas)\b", low) else ""
+
+    if re.search(r"\b(?:sala|sof[áa]|quarto|cama|cozinha|banheiro|espelho|corredor|casa|apartamento|janela)\b", low):
+        env_hint = "quiet residential house interior with moody window light and deep shadows"
+    elif re.search(r"\b(?:estrada|rodovia|carro|dirig|volante|para-brisa|parabrisa)\b", low):
+        env_hint = "lonely rural road seen from inside or beside a car with atmospheric mist"
+    elif re.search(r"\b(?:parque|rua|cal[çc]ada|bairro|pra[çc]a|poste)\b", low):
+        env_hint = "quiet neighborhood street and park sidewalk with trees and streetlamps"
+    elif re.search(r"\b(?:floresta|mata|trilha|[áa]rvore|bosque)\b", low):
+        env_hint = "woodland trail surrounded by tall trees and subtle mist"
+    else:
+        env_hint = "atmospheric storytelling scene matching the narrative moment"
+
+    clean_raw = _LEGO_PROMPT_NOISE_RE.sub("", raw_desc or "").strip(" ,.")
+    clean_raw = re.sub(r"\s{2,}", " ", clean_raw)
+    angles = (
+        "cinematic medium wide framing",
+        "over-the-shoulder perspective",
+        "low-angle dramatic composition",
+        "deep foreground-to-background depth layers",
+    )
+    angle = angles[(max(1, scene_idx) - 1) % len(angles)]
+
+    core = f"{clean_raw}, {env_hint}" if clean_raw else env_hint
+    return f"{SHORT_HORROR_DEPTH_STYLE_PREFIX} {season_hint}{core}, {time_mood}, {angle}."
+
+
+def _adapt_with_gemini(
+    story: RedditStory,
+    channel_key: str = "relatos",
+    visual_style: str = "lowpoly3d",
+) -> AdaptedScript:
     """Etapa 2 via LLM: reconta a história do zero em PT-BR falado a partir dos fatos extraídos."""
     from google.genai import types
     import src.config as _cfg
@@ -980,13 +1030,28 @@ def _adapt_with_gemini(story: RedditStory, channel_key: str = "relatos") -> Adap
     facts = extract_story_facts(story)
     valid_templates = ", ".join(sorted(SCENE_TEMPLATES.keys()))
 
+    is_depth25d = visual_style == "depth25d"
+    is_flat25d = visual_style == "flat25d"
     if channel_key == "terror":
+        time_rule = (
+            "Preserve fielmente o horário, estação e cenário reais do relato (se for à tarde, de manhã, em casa ou na rua, mantenha exatamente isso). "
+            if is_depth25d
+            else "SINCRONIA DE HORÁRIO: situe SEMPRE a cena ao entardecer, à noite ou de madrugada (NUNCA narre sol forte ou 11h da manhã). "
+        )
+        scope_rule_25d = (
+            "ESCOPO VISUAL 2.5D OBRIGATÓRIO: o relato adaptado DEVE se passar em ambientes encenáveis pelo palco 2.5D "
+            "(quarto, corredor, sala, banheiro com espelho, fachada/quintal, carro na estrada, ônibus ou trilha na mata à noite), "
+            "e a ameaça deve ser representada como vulto humanoide, figura pálida/encapuzada, intruso ou fenômeno em porta/janela/espelho. "
+            "PROIBIDO inventar criaturas minúsculas, animais deformados, monstros com tentáculos/asas ou cenários fora do catálogo. "
+            if is_flat25d
+            else ""
+        )
         tone_guide = (
             "REIMAGINE e REESCREVA essa história DO ZERO em primeira pessoa como um narrador brasileiro de terror "
             "contando um relato envolvente em voz alta para o canal Historinhas Assombradas (ElevenLabs). "
             "PROIBIDO traduzir frase por frase! Elimine 100% do traducionês ('É importante observar isso por causa de "
             "eventos posteriores', 'meu agora marido', 'sete estados de distância', 'Resumindo...', 'para dar contexto'). "
-            "SINCRONIA DE HORÁRIO: situe SEMPRE a cena ao entardecer, à noite ou de madrugada (NUNCA narre sol forte ou 11h da manhã). "
+            f"{time_rule}{scope_rule_25d}"
             "Comece direto no conflito/gancho tenso nos primeiros 3 segundos, use frases curtas e visuais (8–16 palavras) "
             "com reticências '...' antes de revelações e termine com uma pergunta natural para comentários."
         )
@@ -1053,13 +1118,18 @@ Crie entre 9 e 12 cenas curtas (4 a 6s cada). Nunca repita o gancho literal nem 
     )
 
     parsed = json.loads(response.text)
-    hook_pt = _sync_time_of_day_to_night(_sanitize_narration_text(_polish_pt_br_idioms(_ensure_pt_br(parsed["hook_title_pt"].strip()))))
+    raw_hook = _sanitize_narration_text(_polish_pt_br_idioms(_ensure_pt_br(parsed["hook_title_pt"].strip())))
+    hook_pt = raw_hook if is_depth25d else _sync_time_of_day_to_night(raw_hook)
     scenes = []
     for idx, s in enumerate(parsed["scenes"], start=1):
-        narr_pt = _sync_time_of_day_to_night(_sanitize_narration_text(_polish_pt_br_idioms(_ensure_pt_br(s["narration"].strip()))))
+        raw_narr = _sanitize_narration_text(_polish_pt_br_idioms(_ensure_pt_br(s["narration"].strip())))
+        narr_pt = raw_narr if is_depth25d else _sync_time_of_day_to_night(raw_narr)
         req_tpl = str(s.get("scene_template", "") or "").strip()
         tpl_name = select_scene_template(narr_pt, requested_template=req_tpl, horror_theme=facts.horror_theme)
-        full_prompt = f"{s['lego_prompt'].strip()}, {profile.lego_style_suffix}"
+        if is_depth25d:
+            full_prompt = _build_depth25d_short_prompt(narr_pt, idx, raw_desc=str(s.get("lego_prompt", "")))
+        else:
+            full_prompt = f"{s['lego_prompt'].strip()}, {profile.lego_style_suffix}"
         scenes.append(
             SceneSpec(
                 index=idx,
@@ -1072,6 +1142,7 @@ Crie entre 9 e 12 cenas curtas (4 a 6s cada). Nunca repita o gancho literal nem 
     detected_gender = facts.protagonist_gender or _detect_story_gender(f"{story.title} {story.selftext}", hook_pt)
     prot_prof = _build_protagonist_profile(detected_gender, f"{hook_pt} {facts.main_location}".lower(), facts.main_location)
     yt_title = _sanitize_narration_text(_ensure_pt_br(parsed.get("youtube_title", hook_pt[:65])))
+    prot_desc = _LEGO_PROMPT_NOISE_RE.sub("", parsed["protagonist_lego"]).strip() if is_depth25d else parsed["protagonist_lego"].strip()
     return AdaptedScript(
         story_id=story.post_id,
         subreddit=story.subreddit,
@@ -1079,7 +1150,7 @@ Crie entre 9 e 12 cenas curtas (4 a 6s cada). Nunca repita o gancho literal nem 
         upvotes_display=_format_count(story.score),
         comments_display=_format_count(story.num_comments),
         hook_title_pt=hook_pt,
-        protagonist_lego=parsed["protagonist_lego"].strip(),
+        protagonist_lego=prot_desc or "protagonist character",
         scenes=scenes,
         youtube_title=yt_title[:65],
         caption_text=parsed.get(
@@ -1309,10 +1380,15 @@ def _partition_into_six_beats(sentences: list[str], target_scenes: int = 6) -> l
     return chunks[:target_scenes]
 
 
-def _adapt_without_api_key(story: RedditStory, channel_key: str = "relatos") -> AdaptedScript:
+def _adapt_without_api_key(
+    story: RedditStory,
+    channel_key: str = "relatos",
+    visual_style: str = "lowpoly3d",
+) -> AdaptedScript:
     """Modo local gratuito em 2 etapas: extrai fatos, reescreve em PT-BR falado rítmico e divide em micro-cenas (4–6s)."""
     profile = get_channel(channel_key)
     facts = extract_story_facts(story)
+    is_depth25d = visual_style == "depth25d"
     needs_tx = (story.lang != "pt") or _is_mostly_english(story.title) or _is_mostly_english(story.selftext)
 
     raw_title_clean = _sanitize_narration_text(story.title)
@@ -1323,8 +1399,10 @@ def _adapt_without_api_key(story: RedditStory, channel_key: str = "relatos") -> 
     raw_title_clean = re.sub(r"\s*\(\s*\d{0,2}\s*[mfMF]\s*\d{0,2}\s*\)", "", raw_title_clean).strip()
     raw_body_prose = re.sub(r"\s*\(\s*\d{0,2}\s*[mfMF]\s*\d{0,2}\s*\)", "", raw_body_prose).strip()
 
-    title_pt = _sync_time_of_day_to_night(_sanitize_narration_text(_polish_pt_br_idioms(_ensure_pt_br(raw_title_clean, force_translate=needs_tx))))
-    body_pt = _sync_time_of_day_to_night(_sanitize_narration_text(_polish_pt_br_idioms(_ensure_pt_br(raw_body_prose, force_translate=needs_tx))))
+    title_raw_pt = _sanitize_narration_text(_polish_pt_br_idioms(_ensure_pt_br(raw_title_clean, force_translate=needs_tx)))
+    body_raw_pt = _sanitize_narration_text(_polish_pt_br_idioms(_ensure_pt_br(raw_body_prose, force_translate=needs_tx)))
+    title_pt = title_raw_pt if is_depth25d else _sync_time_of_day_to_night(title_raw_pt)
+    body_pt = body_raw_pt if is_depth25d else _sync_time_of_day_to_night(body_raw_pt)
 
     siglas = [
         (r"\bEOB\b", "eu sou o babaca"),
@@ -1385,13 +1463,15 @@ def _adapt_without_api_key(story: RedditStory, channel_key: str = "relatos") -> 
             "holding a glowing miniature LEGO flashlight"
         )
         moods = [
-            "standing alone in a dimly lit LEGO room at night with eerie long shadows",
+            "standing alone in a dimly lit room at night with eerie long shadows",
             "noticing an unsettling detail in silence under cold blue moonlight",
             "approaching a half-open door with rising suspense",
-            "freezing in shock at a terrifying unexpected sight",
-            "backing away in panic with pounding heart",
+            "freezing in shock at a humanoid shadow figure in the hallway",
+            "backing away in panic toward the bedroom door",
             "lingering haunting aftermath under flickering streetlamp light",
         ]
+        if visual_style != "flat25d":
+            moods = [m.replace("room at", "LEGO room at") for m in moods]
         cta_caption = f"{title_pt}\n\nO que você faria nessa situação? Comente! ({profile.handle})"
     else:
         if not trimmed_sentences[-1].endswith("?"):
@@ -1424,7 +1504,10 @@ def _adapt_without_api_key(story: RedditStory, channel_key: str = "relatos") -> 
     scenes: list[SceneSpec] = []
     for idx, narration in enumerate(chunks, start=1):
         mood = moods[(idx - 1) % len(moods)]
-        prompt = f"{protagonist}, {mood}, {profile.lego_style_suffix}"
+        if is_depth25d:
+            prompt = _build_depth25d_short_prompt(narration, idx)
+        else:
+            prompt = f"{protagonist}, {mood}, {profile.lego_style_suffix}"
         has_vis_threat = bool(_EXPLICIT_VISUAL_THREAT_RE.search(narration))
         tpl_name = select_scene_template(
             narration=narration,
@@ -1442,6 +1525,7 @@ def _adapt_without_api_key(story: RedditStory, channel_key: str = "relatos") -> 
 
     prot_prof = _build_protagonist_profile(detected_gender, f"{title_pt} {body_pt}".lower(), facts.main_location)
     short_title = title_pt[:62] + ("..." if len(title_pt) > 62 else "")
+    prot_field = "realistic dramatic horror protagonist silhouette" if is_depth25d else protagonist
     return AdaptedScript(
         story_id=story.post_id,
         subreddit=story.subreddit,
@@ -1449,7 +1533,7 @@ def _adapt_without_api_key(story: RedditStory, channel_key: str = "relatos") -> 
         upvotes_display=_format_count(story.score),
         comments_display=_format_count(story.num_comments),
         hook_title_pt=title_pt,
-        protagonist_lego=protagonist,
+        protagonist_lego=prot_field,
         scenes=scenes,
         youtube_title=short_title,
         caption_text=cta_caption,
@@ -1459,7 +1543,7 @@ def _adapt_without_api_key(story: RedditStory, channel_key: str = "relatos") -> 
     )
 
 
-def ensure_script_pt_br(script: AdaptedScript) -> AdaptedScript:
+def ensure_script_pt_br(script: AdaptedScript, preserve_time_of_day: bool = False) -> AdaptedScript:
     """Valida e garante que título, todas as cenas, título do YouTube e legenda estejam 100% em PT-BR."""
     if not script.protagonist_gender:
         script.protagonist_gender = _detect_story_gender("", script.full_narration())
@@ -1468,7 +1552,8 @@ def ensure_script_pt_br(script: AdaptedScript) -> AdaptedScript:
         script.hook_title_pt = _ensure_pt_br(script.hook_title_pt, force_translate=True)
         if script.hook_title_pt.isupper() and len(script.hook_title_pt) > 12:
             script.hook_title_pt = script.hook_title_pt.capitalize()
-    script.hook_title_pt = _sync_time_of_day_to_night(_sanitize_narration_text(_polish_pt_br_idioms(script.hook_title_pt)))
+    hook_clean = _sanitize_narration_text(_polish_pt_br_idioms(script.hook_title_pt))
+    script.hook_title_pt = hook_clean if preserve_time_of_day else _sync_time_of_day_to_night(hook_clean)
 
     for scene in script.scenes:
         scene.narration = _convert_bullet_list_to_narrative(scene.narration)
@@ -1479,7 +1564,8 @@ def ensure_script_pt_br(script: AdaptedScript) -> AdaptedScript:
                 for s in sents
             ]
             scene.narration = " ".join(fixed).strip()
-        scene.narration = _sync_time_of_day_to_night(_sanitize_narration_text(_polish_pt_br_idioms(scene.narration)))
+        sc_clean = _sanitize_narration_text(_polish_pt_br_idioms(scene.narration))
+        scene.narration = sc_clean if preserve_time_of_day else _sync_time_of_day_to_night(sc_clean)
         if script.protagonist_gender == "female":
             scene.narration = _fix_female_first_person_pt(scene.narration)
 
@@ -1669,14 +1755,14 @@ def adapt_story(
     active_key = (_cfg.GEMINI_API_KEY or GEMINI_API_KEY).strip()
     if active_key:
         try:
-            script = _adapt_with_gemini(story, channel_key=channel_key)
+            script = _adapt_with_gemini(story, channel_key=channel_key, visual_style=visual_style)
         except Exception as exc:
             print(f"[Aviso] Erro no Gemini após retries/fallback ({exc}). Usando adaptador local gratuito PT-BR...")
-            script = _adapt_without_api_key(story, channel_key=channel_key)
+            script = _adapt_without_api_key(story, channel_key=channel_key, visual_style=visual_style)
     else:
-        script = _adapt_without_api_key(story, channel_key=channel_key)
+        script = _adapt_without_api_key(story, channel_key=channel_key, visual_style=visual_style)
 
-    script = ensure_script_pt_br(script)
+    script = ensure_script_pt_br(script, preserve_time_of_day=(visual_style == "depth25d"))
     if channel_key == "terror":
         script = split_long_scenes_for_pacing(script, max_words_per_scene=16, min_words_per_scene=8)
         script.horror_theme = detect_horror_theme(

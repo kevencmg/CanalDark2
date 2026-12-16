@@ -1,0 +1,120 @@
+{
+  "story_id": "1xxrxwv",
+  "subreddit": "Humanoidencounters",
+  "author": "no_name_maddox",
+  "upvotes_display": "126",
+  "comments_display": "120",
+  "hook_title_pt": "Eles nos observavam do tronco na floresta escura...",
+  "protagonist_lego": "7-year-old boy in 1990s casual clothes standing frozen in a dense dark forest",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Naquela tarde de outono, eu e minha amiga Charlotte brincávamos perto da mata fechada...",
+      "lego_prompt": "Two small children playing near a massive fallen log in a dark ominous forest at dusk, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 2,
+      "narration": "De canto de olho, notei um movimento estranho bem perto do tronco caído...",
+      "lego_prompt": "Subtle shadows moving near the base of a huge mossy log in the deep woods, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 3,
+      "narration": "Tentei focar a minha visão periférica para entender o que estava se escondendo ali...",
+      "lego_prompt": "A young boy squinting his eyes trying to look into the dark shadows of the trees, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 4,
+      "narration": "Meu coração parou quando percebi que eram várias pessoinhas minúsculas olhando para nós...",
+      "lego_prompt": "Tiny humanoid figures hiding behind ferns and roots, staring directly forward, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 5,
+      "narration": "Elas vestiam roupas reais e mediam menos de trinta centímetros de altura...",
+      "lego_prompt": "Close up of tiny figures wearing miniature rustic clothing peering from the undergrowth, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 6,
+      "narration": "Olhei para a Charlotte e percebi que ela também estava paralisada e em completo silêncio...",
+      "lego_prompt": "Two children standing completely frozen in fear face to face in the woods, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "campsite_friends_fire"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 7,
+      "narration": "Assim que a Charlotte moveu os olhos, aquelas criaturas sumiram rapidamente pela mata...",
+      "lego_prompt": "Blurry small figures darting away into the dark forest shadows instantly, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 8,
+      "narration": "Voltamos para casa sem coragem de falar nada, apenas andando em silêncio...",
+      "lego_prompt": "Two terrified children walking back home through a shadowy path at twilight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "hallway_transition_casual"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 9,
+      "narration": "No quarto, escrevemos em um papel o que vimos para comparar os detalhes...",
+      "lego_prompt": "A child sitting at a desk writing frantically on a piece of paper in dim light, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "attic_boxes_falling"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 10,
+      "narration": "Até hoje eu me perguntos se a imaginação da Charlotte manifestou aquilo na floresta...",
+      "lego_prompt": "A boy lying awake in bed staring at the ceiling with wide eyes in the dark, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      },
+      "entity_appearance": ""
+    }
+  ],
+  "youtube_title": "Vimos pessoinhas na floresta em 1999 e nunca mais esquecemos",
+  "caption_text": "Você e seus amigos já viram algo impossível na infância e guardaram segredo? Comente aqui embaixo! (@HistorinhasAssombradas)",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "skinwalker",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "explorer_night",
+    "character_type": "explorer_hiker"
+  }
+}

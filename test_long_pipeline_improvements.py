@@ -283,11 +283,256 @@ def test_text_and_ass_noise_sanitization() -> None:
     print("[4/4 OK] Sanitização pré-TTS e .ASS preservando nomes próprios e removendo ruídos validada.")
 
 
+def test_long_sound_design_default_silent_sfx() -> None:
+    import math
+    import struct
+    import wave
+    import numpy as np
+    import src.sound_designer as sdes
+
+    ff_bin, _ = vc.find_ffmpeg_binaries()
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_p = Path(tmp)
+        narration_wav = tmp_p / "narration.wav"
+        n_samples = sdes.SR * 2
+        buf = bytearray(n_samples * 2)
+        for i in range(n_samples):
+            val = 0.25 * math.sin(math.tau * 220.0 * (i / sdes.SR))
+            struct.pack_into("<h", buf, i * 2, int(val * 32767))
+        with wave.open(str(narration_wav), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(sdes.SR)
+            wf.writeframes(buf)
+
+        manifest = pm.ProjectManifest(
+            story_id="test_sfx_silent",
+            title="Teste Audio Longo",
+            video_config=pm.VideoConfig(
+                total_duration_sec=2.0,
+                target_lufs=-14.0,
+                ambient_db=-26.0,
+            ),
+            chapters=[
+                pm.ChapterSpec(
+                    chapter_index=0,
+                    chapter_id="cold_open",
+                    title="Cold Open",
+                    role="cold_open",
+                    ambient_profile="cold_open_dread",
+                    narration_text="Bateram na porta no escuro.",
+                    word_count=5,
+                    start_sec=0.0,
+                    end_sec=2.0,
+                    duration_sec=2.0,
+                )
+            ],
+            scenes=[
+                pm.LongSceneSpec(
+                    scene_id=1,
+                    chapter_index=0,
+                    start_sec=0.0,
+                    end_sec=2.0,
+                    duration_sec=2.0,
+                    narration="Bateram na porta no escuro.",
+                    visual_prompt="dark door",
+                    camera_motion="slow_zoom_in",
+                    sfx=[pm.SfxCue(type="knock", cue_text="Bateram", action_offset_sec=0.8, offset_sec=0.3)],
+                )
+            ],
+        )
+
+        # 1) Padrão enable_sfx=False -> track_3_sfx.wav totalmente silencioso
+        res = sdes.build_long_sound_design(
+            manifest=manifest,
+            narration_raw_audio=narration_wav,
+            work_dir=tmp_p,
+            ffmpeg_bin=ff_bin,
+        )
+        assert res.sfx_track.exists() and res.master_audio.exists()
+        with wave.open(str(res.sfx_track), "rb") as wf:
+            assert wf.getnchannels() == 2
+            assert wf.getframerate() == sdes.SR
+            assert wf.getnframes() == n_samples
+            sfx_pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
+        assert int(np.max(np.abs(sfx_pcm))) == 0, "track_3_sfx.wav deveria ser 100% silencioso por padrão"
+
+        with wave.open(str(res.voice_track), "rb") as wf:
+            v_pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
+        with wave.open(str(res.ambient_track), "rb") as wf:
+            a_pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
+        assert int(np.max(np.abs(v_pcm))) > 1000
+        assert int(np.max(np.abs(a_pcm))) > 50
+
+        # 2) Com enable_sfx=True continua gerando SFX normalmente
+        sfx_on = tmp_p / "sfx_enabled.wav"
+        sdes.build_sfx_track(manifest, sfx_on, ff_bin, enable_sfx=True)
+        with wave.open(str(sfx_on), "rb") as wf:
+            on_pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
+        assert int(np.max(np.abs(on_pcm))) > 100
+
+    print("[5/8 OK] build_sfx_track/build_long_sound_design silenciosos por padrão (enable_sfx=False) validados.")
+
+
+def test_long_subpixel_camera_render_1080p() -> None:
+    import subprocess
+    from PIL import Image, ImageDraw
+
+    # 1) Helper puro retorna floats subpixel suaves sem saltos
+    for motion in sorted(pm.ALLOWED_CAMERA_MOTIONS):
+        b0 = vc.compute_long_camera_frame_box(motion, 0.0, 1280, 720, 1920, 1080, scene_idx=1)
+        b1 = vc.compute_long_camera_frame_box(motion, 0.01, 1280, 720, 1920, 1080, scene_idx=1)
+        b_end = vc.compute_long_camera_frame_box(motion, 1.0, 1280, 720, 1920, 1080, scene_idx=1)
+        assert all(isinstance(v, float) for v in b0 + b1 + b_end)
+        assert b0 != b1 and b1 != b_end, (motion, b0, b1, b_end)
+        for bx0, by0, bx1, by1 in (b0, b1, b_end):
+            assert 0.0 <= bx0 < bx1 <= 1280.0
+            assert 0.0 <= by0 < by1 <= 720.0
+
+    ff_bin, fp_bin = vc.find_ffmpeg_binaries()
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_p = Path(tmp)
+        img_in = tmp_p / "src_16_9.png"
+        im = Image.new("RGB", (1280, 720), (16, 22, 34))
+        draw = ImageDraw.Draw(im)
+        draw.rectangle((320, 140, 960, 580), fill=(40, 56, 78))
+        draw.ellipse((580, 260, 700, 380), fill=(210, 130, 55))
+        im.save(img_in, "PNG")
+
+        for idx, motion in enumerate(("slow_zoom_in", "pan_right", "drift_up_zoom"), start=1):
+            out_mp4 = tmp_p / f"long_{motion}.mp4"
+            vc.render_long_scene_clip(
+                ffmpeg_bin=ff_bin,
+                image_path=img_in,
+                duration_sec=0.6,
+                camera_motion=motion,
+                scene_idx=idx,
+                out_clip=out_mp4,
+                width=1920,
+                height=1080,
+                fps=30,
+            )
+            assert out_mp4.exists() and out_mp4.stat().st_size > 1000
+            probe = subprocess.run(
+                [
+                    fp_bin,
+                    "-v",
+                    "error",
+                    "-select_streams",
+                    "v:0",
+                    "-show_entries",
+                    "stream=width,height,pix_fmt",
+                    "-of",
+                    "json",
+                    str(out_mp4),
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            st = json.loads(probe.stdout)["streams"][0]
+            assert st["width"] == 1920 and st["height"] == 1080 and st["pix_fmt"] == "yuv420p", st
+
+    print("[6/8 OK] Renderização subpixel 1920x1080 em ponto flutuante (FFmpeg pipe) validada.")
+
+
+def test_generate_long_scenes_reuses_last_valid_image() -> None:
+    from PIL import Image
+    import src.image_generator as ig
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_p = Path(tmp)
+        scenes_dir = tmp_p / "scenes"
+        real_img = Image.new("RGB", (640, 360), (24, 48, 72))
+        real_img.putpixel((100, 100), (220, 140, 60))
+
+        manifest = pm.ProjectManifest(
+            story_id="test_reuse_img",
+            title="Teste Reuso",
+            video_config=pm.VideoConfig(),
+            chapters=[],
+            scenes=[
+                pm.LongSceneSpec(1, 0, 0.0, 9.0, 9.0, "Cena 1", "woods", "slow_zoom_in"),
+                pm.LongSceneSpec(2, 0, 9.0, 18.0, 9.0, "Cena 2", "road", "pan_right"),
+                pm.LongSceneSpec(3, 0, 18.0, 27.0, 9.0, "Cena 3", "window", "slow_zoom_out"),
+            ],
+        )
+
+        # Cena 1 vem da API; Cenas 2 e 3 falham -> NÃO pode usar fallback procedural
+        pol_results = iter([real_img, None, None, None, None])
+        with (
+            patch("src.image_generator._generate_with_gemini_imagen", return_value=None),
+            patch("src.image_generator._generate_with_pollinations", side_effect=lambda *a, **k: next(pol_results, None)),
+            patch("src.image_generator.time.sleep", return_value=None),
+            patch("src.image_generator._render_procedural_horror_16_9_fallback") as mock_proc,
+        ):
+            out_paths = ig.generate_long_scenes(manifest, scenes_dir, force=True, skip_remote_api=False)
+            assert mock_proc.call_count == 0, "Não deveria usar fallback procedural após imagem real válida!"
+            assert len(out_paths) == 3 and all(p.exists() for p in out_paths)
+
+        # Se nenhuma imagem real válida existir na sequência, recorre ao fallback procedural
+        scenes_dir2 = tmp_p / "scenes_empty"
+        with (
+            patch("src.image_generator._generate_with_gemini_imagen", return_value=None),
+            patch("src.image_generator._generate_with_pollinations", return_value=None),
+            patch("src.image_generator.time.sleep", return_value=None),
+            patch(
+                "src.image_generator._render_procedural_horror_16_9_fallback",
+                wraps=ig._render_procedural_horror_16_9_fallback,
+            ) as mock_proc2,
+        ):
+            out_paths2 = ig.generate_long_scenes(manifest, scenes_dir2, force=True, skip_remote_api=False)
+            assert mock_proc2.call_count == 3, f"Fallback procedural esperado sem imagem real válida, obtido {mock_proc2.call_count}"
+            assert len(out_paths2) == 3
+
+    print("[7/8 OK] Reutilização da última imagem real válida (sem fallback Paint no meio do vídeo) validada.")
+
+
+def test_long_config_scene_durations_style_and_meta_cleanup() -> None:
+    assert cfg.LONG_SCENE_MIN_SEC == 8.0, cfg.LONG_SCENE_MIN_SEC
+    assert cfg.LONG_SCENE_MAX_SEC == 12.0, cfg.LONG_SCENE_MAX_SEC
+    assert cfg.LONG_HORROR_STYLE_PREFIX.startswith("Dark atmospheric horror digital painting, widescreen 16:9")
+
+    # Variedade de composições vehicle por scene_id
+    veh_chap = "Eu dirigia meu carro pela rodovia vazia na neblina."
+    v1 = lsg._build_scene_visual_prompt("Segurei o volante na pista escura.", 1, "act_1", cfg.LONG_HORROR_STYLE_PREFIX, chapter_text=veh_chap)
+    v2 = lsg._build_scene_visual_prompt("Continuei dirigindo pela noite.", 2, "act_1", cfg.LONG_HORROR_STYLE_PREFIX, chapter_text=veh_chap)
+    v3 = lsg._build_scene_visual_prompt("Olhei pelo retrovisor no escuro.", 3, "act_1", cfg.LONG_HORROR_STYLE_PREFIX, chapter_text=veh_chap)
+    assert len({v1, v2, v3}) == 3, (v1, v2, v3)
+    assert "rearview mirror" in v3.lower()
+
+    # Novos padrões de _VISUAL_ACTION_MAP
+    p_cabin = lsg._build_scene_visual_prompt("Havia uma cabana isolada na mata fechada.", 4, "act_2", cfg.LONG_HORROR_STYLE_PREFIX)
+    p_deer = lsg._build_scene_visual_prompt("Um cervo estranho ficou imóvel na neblina.", 5, "act_2", cfg.LONG_HORROR_STYLE_PREFIX)
+    p_win = lsg._build_scene_visual_prompt("Vi uma silhueta parada na janela do quarto.", 6, "act_2", cfg.LONG_HORROR_STYLE_PREFIX)
+    assert "wooden cabin" in p_cabin.lower(), p_cabin
+    assert "animal silhouette" in p_deer.lower(), p_deer
+    assert "outside a dark window" in p_win.lower(), p_win
+
+    # Limpeza de meta-texto do Reddit nos capítulos longos
+    dirty = (
+        "Postei isso primeiro em outro lugar. Espreitador de longa data, nunca comenta, mas hoje preciso contar. "
+        "Long time lurker, first time poster on mobile so sorry. Throwaway account for obvious reasons.\n\n"
+        "Naquela madrugada ouvi passos pesados no corredor escuro."
+    )
+    cleaned = lsg._sanitize_chapter_paragraphs(dirty)
+    low_c = cleaned.lower()
+    for forbidden in ("postei isso primeiro", "espreitador de longa data", "long time lurker", "throwaway"):
+        assert forbidden not in low_c, cleaned
+    assert "madrugada ouvi passos pesados" in low_c, cleaned
+
+    print("[8/8 OK] Durações 8-12s, estilo digital painting, variedade vehicle/ações e limpeza meta Reddit validados.")
+
+
 def main() -> None:
     test_outdoor_chapter_context_and_no_unexpected_cars()
     test_long_camera_variety_and_zoompan_exprs()
     test_no_bridge_repetition_across_chapters()
     test_text_and_ass_noise_sanitization()
+    test_long_sound_design_default_silent_sfx()
+    test_long_subpixel_camera_render_1080p()
+    test_generate_long_scenes_reuses_last_valid_image()
+    test_long_config_scene_durations_style_and_meta_cleanup()
     print("\nALL_LONG_PIPELINE_IMPROVEMENTS_TESTS_OK")
 
 

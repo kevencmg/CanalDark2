@@ -11,7 +11,7 @@ from src.apocalypse_series import generate_next_apocalypse_episode, list_active_
 from src.brazilian_legends import get_next_brazilian_legend
 from src.channels import CHANNELS, get_channel
 from src.config import TTS_PROVIDER
-from src.image_generator import generate_lego_scenes, generate_long_scenes
+from src.image_generator import generate_depth25d_short_scenes, generate_lego_scenes, generate_long_scenes
 from src.long_script_generator import (
     build_manifest_from_audio,
     generate_long_draft_script,
@@ -86,7 +86,14 @@ def run_long_pipeline(
     profile = get_channel(channel_key)
     ffmpeg_bin, ffprobe_bin = find_ffmpeg_binaries()
 
-    style_tag = "3D Low-Poly PS1" if visual_style == "lowpoly3d" else ("Flat 2.5D" if visual_style == "flat25d" else "Ilustração 2D")
+    if visual_style == "lowpoly3d":
+        style_tag = "3D Low-Poly PS1"
+    elif visual_style == "flat25d":
+        style_tag = "Flat 2.5D"
+    elif visual_style == "depth25d":
+        style_tag = "Depth 2.5D (ModernGL)"
+    else:
+        style_tag = "Ilustração 2D"
     theme_tag = f" | TEMA: {theme.upper()}" if channel_key == "terror" else ""
     print(f"\n=== CANAL: {profile.display_name} ({profile.handle}) | MODO: LONGO 16:9 (8–12 MIN) | ESTILO: {style_tag}{theme_tag} ===")
 
@@ -261,6 +268,8 @@ def run_pipeline(
         style_label = "3D Low-Poly / Terror PS1 (OpenGL Procedural)"
     elif visual_style == "flat25d":
         style_label = "Flat Design 2.5D + Puppet Rigging"
+    elif visual_style == "depth25d":
+        style_label = "Depth 2.5D (Ilustração + Mapa de Profundidade + Paralaxe ModernGL)"
     else:
         style_label = "Lego 3D Brickfilm"
     print(f"\n=== CANAL: {profile.display_name} ({profile.handle}) | ESTILO: {style_label} ===")
@@ -320,6 +329,10 @@ def run_pipeline(
     elif visual_style == "flat25d":
         script.hashtags = ["#animacao" if t.lower() == "#lego" else t for t in script.hashtags]
         script.youtube_title = script.youtube_title.replace("🧱", "🎬")
+    elif visual_style == "depth25d":
+        tag_rep = "#animacao" if channel_key == "relatos" else "#terror"
+        script.hashtags = [tag_rep if t.lower() == "#lego" else t for t in script.hashtags]
+        script.youtube_title = script.youtube_title.replace("🧱", "🌫️")
 
     folder_slug = output_folder_name or f"{script.story_id}_{visual_style}_{_slugify(script.hook_title_pt)}"
     work_dir = profile.output_dir / folder_slug
@@ -358,6 +371,10 @@ def run_pipeline(
         print("[4/5] Gerando ilustrações 9:16 no estilo Lego 3D...")
         scenes_dir = work_dir / "scenes"
         scene_images = generate_lego_scenes(script, scenes_dir=scenes_dir, force=force_images)
+    elif visual_style == "depth25d":
+        print("[4/5] Gerando ilustrações 9:16 sob medida para Depth 2.5D (ModernGL)...")
+        scenes_dir = work_dir / "scenes"
+        scene_images = generate_depth25d_short_scenes(script, scenes_dir=scenes_dir, force=force_images)
     elif visual_style == "lowpoly3d":
         print("[4/5] Preparando motor 3D Low-Poly PS1 (360x640 -> 1080x1920 NEAREST) & sintetizando ativos faltantes...")
         directives = plan_3d_directives_for_script(script, channel_key=channel_key)
@@ -455,9 +472,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--style",
-        choices=["flat25d", "lowpoly3d", "lego"],
+        choices=["flat25d", "depth25d", "lowpoly3d", "lego"],
         default="flat25d",
-        help="Estilo visual de animação (padrão: flat25d = Flat Design 2.5D; ou lowpoly3d / lego)",
+        help="Estilo visual de animação (padrão: flat25d; opções: flat25d, depth25d, lowpoly3d, lego)",
     )
     parser.add_argument(
         "--mode",

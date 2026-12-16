@@ -13,6 +13,8 @@ import unicodedata
 import wave
 from pathlib import Path
 
+from PIL import Image
+
 from src.config import (
     LONG_CROSSFADE_SEC,
     LONG_VIDEO_FPS,
@@ -329,6 +331,91 @@ def compose_final_video(
             ffmpeg_bin=ffmpeg_bin,
             channel_key=channel_key,
         )
+    elif visual_style == "depth25d":
+        if not scene_images:
+            raise ValueError("scene_images é obrigatório quando visual_style='depth25d'.")
+        from src.depth25d_animator import (
+            choose_depth_camera_motion,
+            estimate_depth_map,
+            render_depth25d_clip,
+        )
+
+        clips_dir = work_dir / "scene_clips"
+        depths_dir = work_dir / "depths"
+        clips_dir.mkdir(parents=True, exist_ok=True)
+        depths_dir.mkdir(parents=True, exist_ok=True)
+
+        n_sc = len(scene_images)
+        xfade_short = 0.25 if n_sc > 1 else 0.0
+        is_horror = channel_key in ("terror", "lendas", "apocalipse")
+        clip_paths = []
+        display_durations: list[float] = []
+        prev_motion = ""
+
+        for idx, (img_path, dur) in enumerate(zip(scene_images, narration.scene_durations), start=1):
+            depth_path = estimate_depth_map(img_path, depths_dir / f"depth_{idx:02d}.png")
+            motion = choose_depth_camera_motion(scene_idx=idx, prev_motion=prev_motion)
+            prev_motion = motion
+            extra_tail = xfade_short if (n_sc > 1 and idx < n_sc) else 0.0
+            render_dur = round(float(dur) + extra_tail, 3)
+
+            clip_out = clips_dir / f"clip_depth_{idx:02d}.mp4"
+            print(f"  -> Renderizando Depth 2.5D cena {idx}/{n_sc} ({dur:.1f}s | {motion})...")
+            render_depth25d_clip(
+                ffmpeg_bin=ffmpeg_bin,
+                image_path=img_path,
+                depth_path=depth_path,
+                duration_sec=render_dur,
+                camera_motion=motion,
+                scene_idx=idx,
+                out_clip=clip_out,
+                width=VIDEO_WIDTH,
+                height=VIDEO_HEIGHT,
+                fps=VIDEO_FPS,
+                is_horror=is_horror,
+            )
+            clip_paths.append(clip_out)
+            display_durations.append(float(dur))
+
+        if n_sc == 1:
+            shutil.copy2(clip_paths[0], raw_slideshow)
+        elif n_sc <= 12:
+            _xfade_clip_batch(
+                ffmpeg_bin=ffmpeg_bin,
+                clip_paths=clip_paths,
+                display_durations=display_durations,
+                crossfade_sec=xfade_short,
+                out_mp4=raw_slideshow,
+                script_path=clips_dir / "xfade_short_depth.txt",
+                fps=VIDEO_FPS,
+            )
+        else:
+            batch_outputs: list[Path] = []
+            batch_durations: list[float] = []
+            for b_idx, start in enumerate(range(0, n_sc, 12), start=1):
+                sub_clips = clip_paths[start : start + 12]
+                sub_durs = display_durations[start : start + 12]
+                b_out = clips_dir / f"short_depth_batch_{b_idx:02d}.mp4"
+                _xfade_clip_batch(
+                    ffmpeg_bin=ffmpeg_bin,
+                    clip_paths=sub_clips,
+                    display_durations=sub_durs,
+                    crossfade_sec=xfade_short,
+                    out_mp4=b_out,
+                    script_path=clips_dir / f"xfade_short_batch_{b_idx:02d}.txt",
+                    fps=VIDEO_FPS,
+                )
+                batch_outputs.append(b_out)
+                batch_durations.append(round(sum(sub_durs), 3))
+            _xfade_clip_batch(
+                ffmpeg_bin=ffmpeg_bin,
+                clip_paths=batch_outputs,
+                display_durations=batch_durations,
+                crossfade_sec=xfade_short,
+                out_mp4=raw_slideshow,
+                script_path=clips_dir / "xfade_short_master.txt",
+                fps=VIDEO_FPS,
+            )
     else:
         if not scene_images:
             raise ValueError("scene_images é obrigatório quando visual_style='lego'.")
@@ -555,6 +642,75 @@ def build_long_camera_zoompan_exprs(
     return z_expr, x_expr, y_expr
 
 
+def compute_long_camera_frame_box(
+    camera_motion: str,
+    prog: float,
+    src_w: int,
+    src_h: int,
+    target_w: int,
+    target_h: int,
+    scene_idx: int = 1,
+) -> tuple[float, float, float, float]:
+    """Calcula a caixa de recorte subpixel (x0, y0, x1, y1) em ponto flutuante com smoothstep."""
+    sw = max(1.0, float(src_w))
+    sh = max(1.0, float(src_h))
+    tw = max(1.0, float(target_w))
+    th = max(1.0, float(target_h))
+    target_ratio = tw / th
+    src_ratio = sw / sh
+
+    if src_ratio > target_ratio:
+        base_h = sh
+        base_w = base_h * target_ratio
+        base_x = (sw - base_w) * 0.5
+        base_y = 0.0
+    else:
+        base_w = sw
+        base_h = base_w / target_ratio
+        base_x = 0.0
+        base_y = (sh - base_h) * 0.5
+
+    p = max(0.0, min(1.0, float(prog)))
+    ease = p * p * (3.0 - 2.0 * p)
+    motion = str(camera_motion or "slow_zoom_in").strip().lower()
+    if motion == "pan_horizontal":
+        motion = "pan_right" if scene_idx % 2 == 0 else "pan_left"
+
+    if motion == "slow_zoom_out":
+        zoom = 1.14 - 0.12 * ease
+        fx = 0.5
+        fy = 0.5
+    elif motion == "pan_right":
+        zoom = 1.10 + 0.03 * ease
+        fx = 0.12 + 0.76 * ease
+        fy = 0.5
+    elif motion == "pan_left":
+        zoom = 1.10 + 0.03 * ease
+        fx = 0.88 - 0.76 * ease
+        fy = 0.5
+    elif motion == "drift_up_zoom":
+        zoom = 1.06 + 0.10 * ease
+        fx = 0.5
+        fy = 0.72 - 0.44 * ease
+    elif motion == "drift_down_zoom":
+        zoom = 1.06 + 0.10 * ease
+        fx = 0.5
+        fy = 0.28 + 0.44 * ease
+    else:
+        # slow_zoom_in (padrão)
+        zoom = 1.02 + 0.12 * ease
+        fx = 0.5
+        fy = 0.5
+
+    crop_w = base_w / zoom
+    crop_h = base_h / zoom
+    x0 = base_x + (base_w - crop_w) * fx
+    y0 = base_y + (base_h - crop_h) * fy
+    x0 = max(0.0, min(sw - crop_w, x0))
+    y0 = max(0.0, min(sh - crop_h, y0))
+    return (x0, y0, x0 + crop_w, y0 + crop_h)
+
+
 def render_long_scene_clip(
     ffmpeg_bin: str,
     image_path: Path,
@@ -566,51 +722,87 @@ def render_long_scene_clip(
     height: int = LONG_VIDEO_HEIGHT,
     fps: int = LONG_VIDEO_FPS,
 ) -> Path:
-    """Renderiza cena 16:9 estática com movimento suave de câmera e easing smoothstep."""
+    """Renderiza cena 16:9 com movimento subpixel real em float (AFFINE + BICUBIC) sem tremor do zoompan."""
     out_clip.parent.mkdir(parents=True, exist_ok=True)
     frames = max(15, int(round(duration_sec * fps)))
-    up_w = int(width * 1.5)
-    up_h = int(height * 1.5)
+    denom = max(1, frames - 1)
 
-    z_expr, x_expr, y_expr = build_long_camera_zoompan_exprs(
-        camera_motion=camera_motion,
-        frames=frames,
-        scene_idx=scene_idx,
-    )
-
-    vf = (
-        f"scale={up_w}:{up_h},"
-        f"zoompan=z='{z_expr}':x='{x_expr}':y='{y_expr}':"
-        f"d={frames}:s={width}x{height}:fps={fps},"
-        "eq=contrast=1.03:saturation=0.98,"
-        "format=yuv420p"
-    )
+    with Image.open(image_path) as im:
+        src_img = im.convert("RGB")
+        src_img.load()
+    src_w, src_h = src_img.size
 
     cmd = [
         ffmpeg_bin,
         "-y",
-        "-loop",
-        "1",
-        "-i",
-        str(image_path),
-        "-vf",
-        vf,
-        "-t",
-        f"{duration_sec:.3f}",
+        "-v",
+        "error",
+        "-f",
+        "rawvideo",
+        "-vcodec",
+        "rawvideo",
+        "-pix_fmt",
+        "rgb24",
+        "-s",
+        f"{width}x{height}",
         "-r",
         str(fps),
+        "-i",
+        "pipe:0",
+        "-vf",
+        "eq=contrast=1.03:saturation=0.98,format=yuv420p",
         "-c:v",
         "libx264",
         "-preset",
         "veryfast",
         "-crf",
         "19",
+        "-pix_fmt",
+        "yuv420p",
         "-an",
         str(out_clip),
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    if res.returncode != 0:
-        raise RuntimeError(f"Erro ao animar cena longa {scene_idx}: {res.stderr[-1000:]}")
+    proc = subprocess.Popen(
+        cmd,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+    )
+    assert proc.stdin is not None
+    assert proc.stderr is not None
+
+    try:
+        for idx in range(frames):
+            x0, y0, x1, y1 = compute_long_camera_frame_box(
+                camera_motion=camera_motion,
+                prog=idx / denom,
+                src_w=src_w,
+                src_h=src_h,
+                target_w=width,
+                target_h=height,
+                scene_idx=scene_idx,
+            )
+            sx = (x1 - x0) / width
+            sy = (y1 - y0) / height
+            frame = src_img.transform(
+                (width, height),
+                Image.Transform.AFFINE,
+                (sx, 0.0, x0, 0.0, sy, y0),
+                resample=Image.Resampling.BICUBIC,
+            )
+            proc.stdin.write(frame.tobytes())
+    except BrokenPipeError:
+        pass
+    finally:
+        try:
+            proc.stdin.close()
+        except Exception:
+            pass
+        stderr_out = proc.stderr.read().decode("utf-8", errors="replace")
+        ret = proc.wait()
+
+    if ret != 0:
+        raise RuntimeError(f"Erro ao animar cena longa {scene_idx}: {stderr_out[-1000:]}")
     return out_clip
 
 
@@ -706,6 +898,62 @@ def compose_long_video(
             ffmpeg_bin=ffmpeg_bin,
             force_clips=force_clips,
         )
+    elif active_style == "depth25d":
+        from src.depth25d_animator import (
+            choose_depth_camera_motion,
+            estimate_depth_map,
+            render_depth25d_clip,
+        )
+
+        depths_dir = work_dir / "depths"
+        depths_dir.mkdir(parents=True, exist_ok=True)
+        is_horror = manifest.video_config.channel_key in ("terror", "lendas", "apocalipse")
+        clip_paths = []
+        display_durations = []
+        prev_motion = ""
+
+        for idx, sc in enumerate(manifest.scenes):
+            img_rel = Path(sc.image_path) if sc.image_path else Path(f"scenes/scene_{sc.scene_id:03d}.png")
+            img_path = img_rel if img_rel.is_absolute() else (work_dir / img_rel)
+            if not img_path.exists():
+                raise FileNotFoundError(f"Imagem da cena {sc.scene_id} não encontrada: {img_path}")
+
+            extra_tail = xfade_sec if (n_scenes > 1 and idx < n_scenes - 1) else 0.0
+            render_dur = round(sc.duration_sec + extra_tail, 3)
+
+            depth_path = estimate_depth_map(
+                img_path,
+                depths_dir / f"depth_{sc.scene_id:03d}.png",
+                force=force_clips,
+            )
+            motion = choose_depth_camera_motion(
+                scene_idx=sc.scene_id,
+                prev_motion=prev_motion,
+                requested=sc.camera_motion,
+            )
+            prev_motion = motion
+
+            clip_out = clips_dir / f"clip_{sc.scene_id:03d}.mp4"
+            if not clip_out.exists() or force_clips:
+                print(
+                    f"  -> Animando Depth 2.5D cena {sc.scene_id}/{n_scenes} "
+                    f"({sc.duration_sec:.1f}s | {motion})..."
+                )
+                render_depth25d_clip(
+                    ffmpeg_bin=ffmpeg_bin,
+                    image_path=img_path,
+                    depth_path=depth_path,
+                    duration_sec=render_dur,
+                    camera_motion=motion,
+                    scene_idx=sc.scene_id,
+                    out_clip=clip_out,
+                    width=width,
+                    height=height,
+                    fps=fps,
+                    is_horror=is_horror,
+                )
+            clip_paths.append(clip_out)
+            display_durations.append(sc.duration_sec)
     else:
         clip_paths = []
         display_durations = []

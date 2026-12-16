@@ -1,0 +1,102 @@
+{
+  "story_id": "1yi0rop",
+  "subreddit": "Paranormal",
+  "author": "mothloverr_",
+  "upvotes_display": "487",
+  "comments_display": "221",
+  "hook_title_pt": "Tem um fantasma na minha casa... e eu perdi totalmente a paciência!",
+  "protagonist_lego": "A  male student with tired eyes, wearing blue pajamas, holding a flashlight in a dark cozy bedroom.",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Tem algo estranho morando comigo... mas minha raiva já superou qualquer medo.",
+      "lego_prompt": "Dark atmospheric horror digital painting, vertical 9:16 composition, cinematic lighting, rich environmental detail, eerie suspense storytelling, no text, no watermark. man lying wide awake in bed at night, hearing strange noises from above, atmospheric storytelling scene matching the narrative moment, eerie nocturnal moonlight and deep atmospheric shadows, cinematic medium wide framing.",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 2,
+      "narration": "De dia é suportável... xícaras deslizam sozinhas no balcão e objetos mudam de lugar. Eu até achava tranquilo dividir a casa...",
+      "lego_prompt": "Dark atmospheric horror digital painting, vertical 9:16 composition, cinematic lighting, rich environmental detail, eerie suspense storytelling, no text, no watermark. mug sliding on a kitchen table by itself with subtle motion lines, atmospheric storytelling scene matching the narrative moment, cold pale daylight with muted atmospheric haze, over-the-shoulder perspective.",
+      "shot_config": {
+        "scene_template": "cup_sliding_kitchen"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 3,
+      "narration": "Contanto que cada um ficasse na sua só que ultimamente essa entidade perdeu o respeito... e ficou insuportável durante a madrugada.",
+      "lego_prompt": "Dark atmospheric horror digital painting, vertical 9:16 composition, cinematic lighting, rich environmental detail, eerie suspense storytelling, no text, no watermark. mug sliding on a kitchen table by itself with subtle motion lines, atmospheric storytelling scene matching the narrative moment, cold pale daylight with muted atmospheric haze, over-the-shoulder perspective.",
+      "shot_config": {
+        "scene_template": "cup_sliding_kitchen"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 4,
+      "narration": "Eu já tenho uma insônia terrível... e exames desgastantes da faculdade para fazer.",
+      "lego_prompt": "Dark atmospheric horror digital painting, vertical 9:16 composition, cinematic lighting, rich environmental detail, eerie suspense storytelling, no text, no watermark. character sitting up in bed at night looking exhausted with open eyes, atmospheric storytelling scene matching the narrative moment, eerie nocturnal moonlight and deep atmospheric shadows, cinematic medium wide framing.",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 5,
+      "narration": "Mas dá duas da manhã... e a maçaneta do meu quarto começa a chacoalhar.",
+      "lego_prompt": "Dark atmospheric horror digital painting, vertical 9:16 composition, cinematic lighting, rich environmental detail, eerie suspense storytelling, no text, no watermark. door handle in a shadowy hallway visibly vibrating violently, quiet residential house interior with moody window light and deep shadows, cold pale daylight with muted atmospheric haze, over-the-shoulder perspective.",
+      "shot_config": {
+        "scene_template": "door_handle_shaking_hallway"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 6,
+      "narration": "Na cozinha... ouço o som horrendo de pratos e panelas sendo arrastados. Passos pesados sobem e descem as escadas... fazendo o chão de madeira ranger alto.",
+      "lego_prompt": "Dark atmospheric horror digital painting, vertical 9:16 composition, cinematic lighting, rich environmental detail, eerie suspense storytelling, no text, no watermark. kitchen counters with pots vibrating and sliding across the surface, quiet residential house interior with moody window light and deep shadows, eerie nocturnal moonlight and deep atmospheric shadows, low-angle dramatic composition.",
+      "shot_config": {
+        "scene_template": "cup_sliding_kitchen"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 7,
+      "narration": "Eu tenho que me levantar possesso de raiva... mandando aquela coisa calar a boca.",
+      "lego_prompt": "Dark atmospheric horror digital painting, vertical 9:16 composition, cinematic lighting, rich environmental detail, eerie suspense storytelling, no text, no watermark. character angrily stepping out of bed into the dark bedroom, atmospheric storytelling scene matching the narrative moment, eerie nocturnal moonlight and deep atmospheric shadows, cinematic medium wide framing.",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 8,
+      "narration": "Eu só preciso dormir um pouco... o que você faria no meu lugar?",
+      "lego_prompt": "Dark atmospheric horror digital painting, vertical 9:16 composition, cinematic lighting, rich environmental detail, eerie suspense storytelling, no text, no watermark. character looking out the window into a dark backyard at night, atmospheric storytelling scene matching the narrative moment, eerie nocturnal moonlight and deep atmospheric shadows, over-the-shoulder perspective.",
+      "shot_config": {
+        "scene_template": "looking_out_window_at_yard"
+      },
+      "entity_appearance": ""
+    }
+  ],
+  "youtube_title": "Minha Casa É Assombrada e Eu Não Aguento Mais!",
+  "caption_text": "O fantasma da minha casa não me deixa dormir por nada! O que você faria se estivesse no meu lugar? Conte nos comentários! @HistorinhasAssombradas",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "assombracao",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "casual_home",
+    "character_type": "male_casual"
+  }
+}

@@ -73,6 +73,7 @@ class StoryCast:
     has_under_bed_threat: bool = False
     has_baby_crib: bool = False
     is_child_bed_story: bool = False
+    has_companion: bool = False
 
 
 @dataclass
@@ -291,10 +292,11 @@ def _seed_int(key: str) -> int:
 
 
 _FEMALE_NAMES = {
-    "alyssa", "alice", "ana", "anna", "amanda", "beatriz", "bruna", "camila", "carla", "chloe", "claire",
-    "emily", "emma", "fernanda", "gabriela", "hannah", "isabela", "jessica", "julia", "júlia", "juliana",
-    "laura", "larissa", "lisa", "luiza", "maria", "mariana", "mia", "olivia", "rachel", "sarah", "sara",
-    "sophia", "sofia", "susie", "vitória", "aliya", "kate", "katie", "megan", "lily", "grace", "ellie",
+    "alyssa", "alice", "ana", "anna", "amanda", "beatriz", "bruna", "camila", "carla", "charlotte", "chloe",
+    "claire", "clara", "elena", "emily", "emma", "fernanda", "gabriela", "hannah", "helena", "isabela",
+    "jessica", "julia", "júlia", "juliana", "laura", "larissa", "lisa", "luiza", "maria", "mariana", "mia",
+    "olivia", "paula", "rachel", "rebeca", "rebecca", "sarah", "sara", "sophia", "sofia", "susie",
+    "valentina", "vanessa", "vitória", "aliya", "kate", "katie", "megan", "lily", "grace", "ellie",
 }
 
 
@@ -332,6 +334,19 @@ def _detect_protagonist_female(full_text: str, explicit_gender: str = "") -> boo
         if name.lower() in _FEMALE_NAMES:
             f_score += 3
     return f_score > m_score
+
+
+_COMPANION_EXPLICIT_RE = re.compile(
+    r"\b(?:meu\s+amigo|minha\s+amiga|um\s+amigo|uma\s+amiga|o\s+amigo|a\s+amiga|"
+    r"meu\s+colega|minha\s+colega|um\s+colega|uma\s+colega|o\s+colega|a\s+colega|"
+    r"companheir[oa]|meu\s+primo|minha\s+prima|parceir[oa])\b",
+    re.IGNORECASE,
+)
+_COMPANION_PLURAL_RE = re.compile(
+    r"\b(?:n[óo]s|fomos|vimos|corremos|voltamos|olhamos|est[áa]vamos|caminh[áa]vamos|"
+    r"and[áa]vamos|ouvimos|entramos|sa[íi]mos|ficamos|paramos|decidimos|seguimos|congelamos)\b",
+    re.IGNORECASE,
+)
 
 
 def _story_facts(script: AdaptedScript) -> dict:
@@ -417,6 +432,7 @@ def _story_facts(script: AdaptedScript) -> dict:
     has_under_bed_threat = bool(re.search(r"\b(?:debaixo da cama|sob a cama|embaixo da cama)\b", low))
     has_baby_crib = bool(re.search(r"\b(?:berço|bebê chorando|novo irmãozinho|novo bebê)\b", low))
     is_child_bed_story = bool(has_under_bed_threat and re.search(r"\b(?:minha filha|a menina|mamãe e papai)\b", low))
+    has_companion = bool(_COMPANION_EXPLICIT_RE.search(low)) or (len(_COMPANION_PLURAL_RE.findall(low)) >= 2)
 
     return {
         "is_fem": is_fem,
@@ -442,6 +458,7 @@ def _story_facts(script: AdaptedScript) -> dict:
         "has_under_bed_threat": has_under_bed_threat,
         "has_baby_crib": has_baby_crib,
         "is_child_bed_story": is_child_bed_story,
+        "has_companion": has_companion,
     }
 
 
@@ -490,8 +507,28 @@ def build_story_cast(script: AdaptedScript, channel_key: str) -> StoryCast:
         is_female=is_fem,
     )
 
-    # Coadjuvante genérico (mãe/idosa, chefe, amigo) — mantém compatibilidade com Relatos
-    sec_fem = any(k in low for k in ("minha mãe", "sua mãe", "a mãe", "esposa", "namorada", "ex-noiva", "ex noiva", "senhora", "irmã"))
+    # Coadjuvante genérico (mãe/idosa, chefe, amigo/amiga/colega) — mantém compatibilidade com Relatos
+    has_named_fem_companion = any(
+        re.search(rf"\b(?:amig[oa]|colega|prima|companheir[oa])\s+{re.escape(fn)}\b", low)
+        or re.search(rf"\b{re.escape(fn)}\b", low)
+        for fn in _FEMALE_NAMES
+        if re.search(r"\b(?:amig[oa]|colega|prima|companheir[oa])\b", low)
+    )
+    has_colega_fem_ctx = bool(
+        re.search(r"\b(?:minha|a|uma)\s+colega\b", low)
+        or (re.search(r"\bcolega\b", low) and re.search(r"\b(?:ela|dela|amiga)\b", low))
+    )
+    sec_fem = (
+        any(
+            k in low
+            for k in (
+                "minha mãe", "sua mãe", "a mãe", "esposa", "namorada", "ex-noiva", "ex noiva", "senhora", "irmã",
+                "minha amiga", "a amiga", "uma amiga", "amiga", "minha prima", "a prima", "companheira",
+            )
+        )
+        or has_colega_fem_ctx
+        or has_named_fem_companion
+    )
     sec_older = any(k in low for k in ("mãe", "pai", "sogra", "senhora", "chefe", "mais velho"))
     sec_hair_rgb = (0.48, 0.50, 0.54) if sec_older else _HAIR_PALETTES[(h // 13 + 1) % len(_HAIR_PALETTES)]
     sec_hair_style = (
@@ -696,6 +733,7 @@ def build_story_cast(script: AdaptedScript, channel_key: str) -> StoryCast:
         has_under_bed_threat=facts["has_under_bed_threat"],
         has_baby_crib=facts["has_baby_crib"],
         is_child_bed_story=facts["is_child_bed_story"],
+        has_companion=facts["has_companion"],
     )
 
 
@@ -755,6 +793,62 @@ def _extract_clock_time(text: str, default_horror: str = "03:15", default_relato
     if "madrugada" in low:
         return "03:30"
     return default_horror if default_horror else default_relatos
+
+
+_ALONE_EXPLICIT_RE = re.compile(
+    r"\b(?:eu\s+estava\s+sozinh[oa]|fiquei\s+sozinh[oa]|voltei\s+sozinh[oa]|"
+    r"sozinh[oa]\s+em\s+casa|sozinh[oa]\s+no\s+quarto|estava\s+sozinh[oa]\s+ali)\b",
+    re.IGNORECASE,
+)
+
+
+def apply_companion_persistence(
+    directives: list[SceneDirective],
+    scenes: list[Any],
+    has_companion: bool,
+) -> list[SceneDirective]:
+    """Mantém `'companion'` em `d.extras` quando a história tem amigo/amiga/plural, exceto quando explicitamente sozinho."""
+    if not has_companion or not directives:
+        return directives
+
+    companion_active = False
+    prev_env = ""
+    for idx, d in enumerate(directives):
+        sc = scenes[idx] if idx < len(scenes) else None
+        narr_low = str(getattr(sc, "narration", "") or "").lower()
+        explicit_alone = bool(_ALONE_EXPLICIT_RE.search(narr_low))
+        mentions_comp = bool(_COMPANION_EXPLICIT_RE.search(narr_low)) or bool(_COMPANION_PLURAL_RE.search(narr_low))
+        has_comp_already = "companion" in d.extras
+
+        if explicit_alone and not mentions_comp:
+            companion_active = False
+            if has_comp_already:
+                d.extras = tuple(e for e in d.extras if e != "companion")
+            prev_env = d.env_id
+            continue
+
+        if mentions_comp or has_comp_already:
+            companion_active = True
+        elif idx == 0 and has_companion:
+            companion_active = True
+        elif companion_active and (
+            d.env_id == prev_env
+            or d.action_beat in (
+                "flee_escape",
+                "investigate_darkness",
+                "hear_strange_sound",
+                "search_look",
+                "monster_or_stalker_reveal",
+                "panic_lock_door",
+            )
+        ):
+            companion_active = True
+
+        if companion_active and not has_comp_already:
+            d.extras = tuple(d.extras) + ("companion",)
+        prev_env = d.env_id
+
+    return directives
 
 
 def _plan_legacy_directives(script: AdaptedScript, channel_key: str) -> list[SceneDirective]:
@@ -1011,7 +1105,12 @@ def _plan_legacy_directives(script: AdaptedScript, channel_key: str) -> list[Sce
         prev_beat = action_beat
         prev_cam = cam
 
-    return apply_entity_pacing(apply_prop_persistence(directives, script.scenes), script.scenes)
+    facts = _story_facts(script)
+    return apply_companion_persistence(
+        apply_entity_pacing(apply_prop_persistence(directives, script.scenes), script.scenes),
+        script.scenes,
+        has_companion=facts["has_companion"],
+    )
 
 
 # ------------------------------------------------------------------------------
@@ -1829,7 +1928,11 @@ def _plan_horror_directives(script: AdaptedScript, channel_key: str) -> list[Sce
         )
         prev_beat, prev_cam, prev_prop = beat, cam, prop
 
-    return apply_entity_pacing(apply_prop_persistence(directives, script.scenes), script.scenes)
+    return apply_companion_persistence(
+        apply_entity_pacing(apply_prop_persistence(directives, script.scenes), script.scenes),
+        script.scenes,
+        has_companion=facts["has_companion"],
+    )
 
 
 _VALID_25D_ENV_IDS: frozenset[str] = frozenset(
@@ -1857,7 +1960,7 @@ _VALID_25D_PROPS: frozenset[str] = frozenset(
 _VALID_25D_EXTRAS: frozenset[str] = frozenset(
     {
         "spouse", "children", "entity", "cat", "lights_on",
-        "dawn", "house_dark", "abandoned_yard", "crib", "threat_present",
+        "dawn", "house_dark", "abandoned_yard", "crib", "threat_present", "companion",
     }
 )
 _VALID_25D_ACTION_BEATS: frozenset[str] = frozenset(
@@ -2112,7 +2215,12 @@ def _plan_25d_directives_with_gemini(script: AdaptedScript, channel_key: str) ->
             prev_cam = camera_mode
             prev_beat = action_beat
             prev_env = env_id
-        return apply_entity_pacing(apply_prop_persistence(out, script.scenes), script.scenes)
+        facts = _story_facts(script)
+        return apply_companion_persistence(
+            apply_entity_pacing(apply_prop_persistence(out, script.scenes), script.scenes),
+            script.scenes,
+            has_companion=facts["has_companion"],
+        )
     except Exception as exc:
         print(f"[Aviso] Diretor 2.5D Gemini indisponível ({exc}); usando storyboard determinístico.")
         return None
@@ -5008,9 +5116,43 @@ _EXTRA_FRIENDLY_BEATS = {
 _EXTRAS_ENTITY_ALLOWED_BEATS: frozenset[str] = frozenset({"hear_strange_sound", "investigate_darkness"})
 
 
+_COMPANION_SELF_HANDLED_BEATS: frozenset[str] = frozenset(
+    {
+        "tense_dialogue", "heated_confrontation", "stranger_confront_dialogue",
+        "memory_flashback_friends", "spouse_dialogue", "doorstep_visitors",
+    }
+)
+
+
 def _draw_scene_extras(ctx: cairo.Context, d: SceneDirective, cast: StoryCast, prog: float, t: float, cam_x: float, floor_y: float) -> None:
-    """Coloca em cena o cônjuge/filhos citados na frase quando o plano principal é individual."""
-    if d.env_id == "car_road_night" or d.action_beat not in _EXTRA_FRIENDLY_BEATS:
+    """Coloca em cena o coadjuvante (`companion`), cônjuge/filhos citados e entidades sutis de fundo."""
+    if d.env_id in ("car_road_night", "car_driving_night"):
+        return
+
+    if "companion" in d.extras and d.action_beat not in _COMPANION_SELF_HANDLED_BEATS:
+        if d.action_beat == "flee_escape":
+            comp_x = 465 - cam_x * 0.74
+            comp_facing = -1
+            comp_pose = "run_panic"
+            comp_emotion = "terrified"
+        elif d.action_beat in ("monster_or_stalker_reveal", "intruder_on_couch_reveal", "bed_intruder_reveal", "ring_bell_door_opens_reveal"):
+            comp_x = 245 - cam_x * 0.74
+            comp_facing = 1
+            comp_pose = "step_back"
+            comp_emotion = "terrified"
+        elif d.action_beat in ("investigate_darkness", "search_look"):
+            comp_x = 250 - cam_x * 0.74
+            comp_facing = 1
+            comp_pose = "walk"
+            comp_emotion = "worried"
+        else:
+            comp_x = 265 - cam_x * 0.74
+            comp_facing = 1
+            comp_pose = "stand_watch"
+            comp_emotion = "worried" if d.is_horror else "calm"
+        _draw_char(ctx, cast.secondary, comp_x, floor_y + 42, 0.96, comp_facing, comp_pose, comp_emotion, t * 0.92)
+
+    if d.action_beat not in _EXTRA_FRIENDLY_BEATS:
         return
     if "spouse" in d.extras and cast.spouse is not None:
         _draw_char(ctx, cast.spouse, 820 - cam_x * 0.74, floor_y + 36, 0.96, -1, "arms_crossed", "calm", t * 0.7)
@@ -5291,12 +5433,11 @@ def compute_camera_transform(
     t: float,
     duration_sec: float = 5.0,
 ) -> dict[str, float]:
-    """Calcula zoom Ken Burns, foco dinâmico, camera shake em screen-space e overscan seguro."""
+    """Calcula zoom Ken Burns e pan/drift cinematográfico liso e estável (sem shake/oscilação)."""
     p = max(0.0, min(1.0, float(prog)))
     smooth = p * p * (3.0 - 2.0 * p)
     long_boost = max(0.0, min(1.5, (float(duration_sec) - 5.0) / 4.5))
     long_k = min(1.0, long_boost)
-    phase2 = max(0.0, (p - 0.48) / 0.52)
 
     beat = directive.action_beat
     mode = directive.camera_mode
@@ -5309,35 +5450,35 @@ def compute_camera_transform(
     if beat in _CAM_TENSION_ZOOM_BEATS or mode == "push_in":
         zoom = 1.04 + (0.20 + 0.04 * long_k) * smooth
         cam_x = -22.0 + 52.0 * smooth
-        cam_y = -14.0 * phase2 * min(1.0, 0.55 + long_boost)
+        cam_y = -12.0 * smooth
         tilt = 0.0
         pivot_y = H * 0.51
         pivot_x = W * (0.50 + 0.045 * smooth) if entity_right else W * 0.50
     elif mode == "medium_two":
         zoom = 1.08 + (0.09 + 0.03 * long_k) * smooth
-        cam_x = 12.0 + 36.0 * smooth - 18.0 * phase2 * long_k
-        cam_y = math.sin(t * 1.1) * 3.5
+        cam_x = 12.0 + 30.0 * smooth
+        cam_y = -6.0 * smooth
         tilt = 0.0
         pivot_x = W * 0.50
         pivot_y = H * 0.52
     elif mode == "handheld_tense":
-        zoom = 1.08 + (0.10 + 0.04 * long_k) * smooth
+        zoom = 1.06 + (0.10 + 0.04 * long_k) * smooth
         cam_x = -20.0 + 55.0 * smooth
-        cam_y = -10.0 * phase2
+        cam_y = -8.0 * smooth
         tilt = 0.0
         pivot_x = W * 0.50
         pivot_y = H * 0.51
     elif mode == "over_shoulder":
         zoom = 1.04 + (0.10 + 0.04 * long_k) * smooth
         cam_x = -60.0 + 120.0 * smooth
-        cam_y = -10.0 * phase2
+        cam_y = -8.0 * smooth
         tilt = 0.0
         pivot_x = W * 0.50
         pivot_y = H * 0.51
     else:  # wide_pan
         zoom = 1.02 + (0.09 + 0.03 * long_k) * smooth
         cam_x = -52.0 + 104.0 * smooth
-        cam_y = -8.0 * phase2
+        cam_y = -6.0 * smooth
         tilt = 0.0
         pivot_x = W * 0.50
         pivot_y = H * 0.52
@@ -5345,44 +5486,15 @@ def compute_camera_transform(
     shake_x = 0.0
     shake_y = 0.0
     shake_rot = 0.0
-    if beat in _CAM_FLEE_SHAKE_BEATS or mode == "handheld_tense":
-        amp_xy = 12.5 if beat in _CAM_FLEE_SHAKE_BEATS else 9.0
-        amp_rot = 0.012 if beat in _CAM_FLEE_SHAKE_BEATS else 0.009
-        shake_x = amp_xy * (0.65 * math.sin(t * 11.3 + 0.4) + 0.35 * math.cos(t * 17.7 + 1.1))
-        shake_y = amp_xy * (0.60 * math.cos(t * 9.7 + 0.3) + 0.40 * math.sin(t * 15.1 + 2.0))
-        shake_rot = amp_rot * (0.65 * math.sin(t * 7.3 + 0.5) + 0.35 * math.cos(t * 13.9))
-    elif beat in _CAM_IMPACT_SHAKE_BEATS and p >= 0.14:
-        ramp_in = min(1.0, (p - 0.14) / 0.04)
-        impact = ramp_in * math.exp(-max(0.0, p - 0.18) / 0.085)
-        micro = ramp_in * 0.22
-        shake_x = (13.0 * impact + 2.4 * micro) * (0.65 * math.sin(t * 24.3 + 0.7) + 0.35 * math.cos(t * 37.1))
-        shake_y = (11.5 * impact + 2.0 * micro) * (0.60 * math.cos(t * 21.7 + 0.4) + 0.40 * math.sin(t * 31.9))
-        shake_rot = (0.012 * impact + 0.002 * micro) * math.sin(t * 19.3 + 0.5)
 
-    # Overscan: garante que nenhum canto da tela exponha borda vazia sob shake/rotação/translação
-    has_screen_shake = any(abs(v) > 1e-6 for v in (shake_x, shake_y, tilt, shake_rot))
-    if has_screen_shake or abs(cam_y) > 1e-6:
-        theta = tilt + shake_rot
-        cos_t = math.cos(theta)
-        sin_t = math.sin(theta)
+    # Overscan estático apenas para garantir que cam_y nunca exponha borda sem pulsar zoom
+    if abs(cam_y) > 1e-6:
         req_zoom = 1.0
-        for sx, sy in ((0.0, 0.0), (float(W), 0.0), (0.0, float(H)), (float(W), float(H))):
-            dx = sx - (pivot_x + shake_x)
-            dy = sy - (pivot_y + cam_y + shake_y)
-            rx = dx * cos_t + dy * sin_t
-            ry = -dx * sin_t + dy * cos_t
-            if rx > 0.0 and W > pivot_x:
-                req_zoom = max(req_zoom, rx / (W - pivot_x))
-            elif rx < 0.0 and pivot_x > 0.0:
-                req_zoom = max(req_zoom, (-rx) / pivot_x)
-            if ry > 0.0 and H > pivot_y:
-                req_zoom = max(req_zoom, ry / (H - pivot_y))
-            elif ry < 0.0 and pivot_y > 0.0:
-                req_zoom = max(req_zoom, (-ry) / pivot_y)
-        if has_screen_shake:
-            zoom = max(zoom, 1.06, req_zoom + 0.005)
-        else:
-            zoom = max(zoom, req_zoom + 0.002)
+        if cam_y > 0.0 and pivot_y > 0.0:
+            req_zoom = max(req_zoom, (pivot_y + cam_y) / pivot_y)
+        elif cam_y < 0.0 and H > pivot_y:
+            req_zoom = max(req_zoom, (H - pivot_y - cam_y) / (H - pivot_y))
+        zoom = max(zoom, req_zoom + 0.002)
 
     return {
         "zoom": float(zoom),

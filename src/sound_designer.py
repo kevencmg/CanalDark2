@@ -417,12 +417,16 @@ def build_sfx_track(
     manifest: ProjectManifest,
     out_wav: Path,
     ffmpeg_bin: str,
+    enable_sfx: bool = False,
 ) -> Path:
-    """Posiciona SFX pontuais exatamente em `scene.start_sec + cue.offset_sec` (0.5s antes da ação)."""
+    """Posiciona SFX pontuais exatamente em `scene.start_sec + cue.offset_sec` (silencioso por padrão)."""
     total_dur = max(1.0, manifest.video_config.total_duration_sec)
     total_samples = int(round(total_dur * SR))
     left = np.zeros(total_samples, dtype=np.float32)
     right = np.zeros(total_samples, dtype=np.float32)
+
+    if not enable_sfx:
+        return _write_stereo_wav(out_wav, left, right)
 
     for sc in manifest.scenes:
         for idx, cue in enumerate(sc.sfx):
@@ -494,6 +498,7 @@ def build_long_sound_design(
     narration_raw_audio: Path,
     work_dir: Path,
     ffmpeg_bin: str,
+    enable_sfx: bool = False,
 ) -> SoundDesignResult:
     """Executa o pipeline completo de Sound Design em 3 trilhas e retorna os caminhos gerados."""
     tracks_dir = work_dir / "audio_tracks"
@@ -520,6 +525,7 @@ def build_long_sound_design(
         manifest=manifest,
         out_wav=sfx_wav,
         ffmpeg_bin=ffmpeg_bin,
+        enable_sfx=enable_sfx,
     )
     mix_three_tracks(
         ffmpeg_bin=ffmpeg_bin,

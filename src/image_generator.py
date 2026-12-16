@@ -15,6 +15,7 @@ from src.config import (
     LONG_HORROR_STYLE_PREFIX,
     LONG_VIDEO_HEIGHT,
     LONG_VIDEO_WIDTH,
+    SHORT_HORROR_DEPTH_STYLE_PREFIX,
     VIDEO_HEIGHT,
     VIDEO_WIDTH,
 )
@@ -175,6 +176,91 @@ def generate_lego_scenes(script: AdaptedScript, scenes_dir: Path, force: bool = 
     return paths
 
 
+def generate_depth25d_short_scenes(
+    script: AdaptedScript,
+    scenes_dir: Path,
+    force: bool = False,
+    skip_remote_api: bool = False,
+) -> list[Path]:
+    """Gera ilustrações verticais 9:16 (1080x1920) para `depth25d` reutilizando imagem válida em falhas."""
+    scenes_dir.mkdir(parents=True, exist_ok=True)
+    prefix = SHORT_HORROR_DEPTH_STYLE_PREFIX
+    base_seed = random.randint(10000, 99999)
+    paths: list[Path] = []
+    last_valid_img: Image.Image | None = None
+
+    for scene in script.scenes:
+        raw_prompt = (scene.lego_prompt or scene.narration or "").strip()
+        if not raw_prompt.startswith(prefix):
+            clean_desc = raw_prompt
+            for lego_kw in ("3D miniature LEGO", "LEGO minifigure", "LEGO bricks", "brickfilm"):
+                clean_desc = clean_desc.replace(lego_kw, "").strip(" ,.")
+            scene.lego_prompt = f"{prefix} {clean_desc}".strip()
+
+        out_path = scenes_dir / f"scene_{scene.index:02d}.png"
+        if out_path.exists() and not force:
+            img = _fit_vertical_9_16(Image.open(out_path))
+            img.save(out_path, "PNG")
+            last_valid_img = img.copy()
+            paths.append(out_path)
+            continue
+
+        print(f"  -> Gerando cena 9:16 (depth25d) {scene.index}/{len(script.scenes)}...")
+        img: Image.Image | None = None
+        if not skip_remote_api:
+            img = _generate_with_gemini_imagen(scene.lego_prompt, aspect_ratio="9:16")
+            if img is None:
+                img = _generate_with_pollinations(
+                    scene.lego_prompt,
+                    seed=base_seed + scene.index,
+                    width=832,
+                    height=1472,
+                    max_prompt_chars=750,
+                    delay_sec=4.5,
+                )
+            if img is None:
+                time.sleep(6.0)
+                img = _generate_with_pollinations(
+                    scene.lego_prompt,
+                    seed=base_seed + scene.index + 500,
+                    width=832,
+                    height=1472,
+                    max_prompt_chars=750,
+                    delay_sec=4.5,
+                )
+
+        if img is not None:
+            final_img = _fit_vertical_9_16(img)
+            last_valid_img = final_img.copy()
+        elif last_valid_img is not None:
+            print(
+                f"  [Aviso] API indisponível na cena {scene.index}; "
+                "reutilizando última imagem válida com novo enquadramento."
+            )
+            final_img = _reframe_cached_scene_image(
+                last_valid_img,
+                scene_id=scene.index,
+                target_w=VIDEO_WIDTH,
+                target_h=VIDEO_HEIGHT,
+            )
+        else:
+            if not skip_remote_api:
+                print(f"  [Aviso] API indisponível na cena {scene.index}; usando fallback atmosférico 9:16.")
+            final_img = _fit_vertical_9_16(
+                _render_procedural_horror_16_9_fallback(
+                    scene_id=scene.index,
+                    prompt=scene.lego_prompt,
+                    width=LONG_VIDEO_WIDTH,
+                    height=LONG_VIDEO_HEIGHT,
+                )
+            )
+
+        final_img.save(out_path, "PNG")
+        paths.append(out_path)
+
+    return paths
+
+
 def _render_procedural_horror_16_9_fallback(
     scene_id: int,
     prompt: str,
@@ -239,6 +325,29 @@ def _render_procedural_horror_16_9_fallback(
     return img
 
 
+def _reframe_cached_scene_image(
+    src_img: Image.Image,
+    scene_id: int,
+    target_w: int,
+    target_h: int,
+) -> Image.Image:
+    """Reutiliza uma imagem real válida aplicando recorte sutil (~90%) e espelhamento leve para manter coesão visual."""
+    base = _fit_aspect_ratio(src_img, target_w, target_h)
+    if scene_id % 2 == 1:
+        base = base.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    scale = 0.90
+    cw = max(1, int(round(base.width * scale)))
+    ch = max(1, int(round(base.height * scale)))
+    max_dx = max(0, base.width - cw)
+    max_dy = max(0, base.height - ch)
+    offsets = ((0.15, 0.25), (0.85, 0.30), (0.25, 0.75), (0.75, 0.70))
+    fx, fy = offsets[(scene_id - 1) % len(offsets)]
+    x0 = int(round(max_dx * fx))
+    y0 = int(round(max_dy * fy))
+    cropped = base.crop((x0, y0, x0 + cw, y0 + ch))
+    return cropped.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+
 def generate_long_scenes(
     manifest: ProjectManifest,
     scenes_dir: Path,
@@ -252,6 +361,7 @@ def generate_long_scenes(
     target_h = manifest.video_config.height or LONG_VIDEO_HEIGHT
     base_seed = random.randint(10000, 99999)
     paths: list[Path] = []
+    last_valid_img: Image.Image | None = None
 
     for scene in manifest.scenes:
         if not scene.visual_prompt.strip().startswith(prefix):
@@ -263,6 +373,7 @@ def generate_long_scenes(
         if out_path.exists() and not force:
             img = _fit_aspect_ratio(Image.open(out_path), target_w, target_h)
             img.save(out_path, "PNG")
+            last_valid_img = img.copy()
             paths.append(out_path)
             continue
 
@@ -290,17 +401,34 @@ def generate_long_scenes(
                     delay_sec=4.5,
                 )
 
-        if img is None:
+        if img is not None:
+            final_img = _fit_aspect_ratio(img, target_w, target_h)
+            last_valid_img = final_img.copy()
+        elif last_valid_img is not None:
+            print(
+                f"  [Aviso] API indisponível na cena {scene.scene_id}; "
+                "reutilizando última imagem válida com novo enquadramento."
+            )
+            final_img = _reframe_cached_scene_image(
+                last_valid_img,
+                scene_id=scene.scene_id,
+                target_w=target_w,
+                target_h=target_h,
+            )
+        else:
             if not skip_remote_api:
                 print(f"  [Aviso] API indisponível na cena {scene.scene_id}; usando vetor 2D procedural 16:9.")
-            img = _render_procedural_horror_16_9_fallback(
-                scene_id=scene.scene_id,
-                prompt=scene.visual_prompt,
-                width=target_w,
-                height=target_h,
+            final_img = _fit_aspect_ratio(
+                _render_procedural_horror_16_9_fallback(
+                    scene_id=scene.scene_id,
+                    prompt=scene.visual_prompt,
+                    width=target_w,
+                    height=target_h,
+                ),
+                target_w,
+                target_h,
             )
 
-        final_img = _fit_aspect_ratio(img, target_w, target_h)
         final_img.save(out_path, "PNG")
         paths.append(out_path)
 

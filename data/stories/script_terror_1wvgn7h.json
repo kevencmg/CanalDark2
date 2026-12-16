@@ -1,0 +1,120 @@
+{
+  "story_id": "1wvgn7h",
+  "subreddit": "BackwoodsCreepy",
+  "author": "IPoopIFart",
+  "upvotes_display": "120",
+  "comments_display": "120",
+  "hook_title_pt": "Uma mulher brilhante me chamou para a escuridão da mata...",
+  "protagonist_lego": "Male runner minifigure with athletic clothing and dark hair, standing in a dim, misty forest.",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "A chuva caía forte na trilha escura quando algo brilhante... me fez parar.",
+      "lego_prompt": "Male runner minifigure running on a muddy forest trail at dusk with heavy rain and mist., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 2,
+      "narration": "Eu costumava correr naquele caminho isolado ao entardecer... para tentar cuidar da saúde.",
+      "lego_prompt": "A misty forest path at twilight with tall dark trees bordering the empty trail., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 3,
+      "narration": "Às seis da tarde, a névoa cobriu os galhos... e a escuridão tomou conta.",
+      "lego_prompt": "Foggy forest path at night illuminated by dim light with rain puddles., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 4,
+      "narration": "Olhei para a frente e paralisei... vi uma mulher inteiramente branca e reluzente.",
+      "lego_prompt": "A mysterious glowing white ghostly female figure standing between dark forest trees ahead., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 5,
+      "narration": "Ela fez um sinal com a mão... chamando para entrar na mata fechada.",
+      "lego_prompt": "The glowing white female figure gesturing with her hand toward a dark slope., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 6,
+      "narration": "Tomado pela curiosidade, entrei na escuridão atrás daquele vulto misterioso...",
+      "lego_prompt": "Lego male runner cautiously walking off-trail into dark dense trees and mud., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 7,
+      "narration": "Do fundo do barranco, comecei a ouvir sussurros... e pedidos desesperados de socorro.",
+      "lego_prompt": "Dark muddy forest slope leading down into a foggy ravine at night., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 8,
+      "narration": "Desci no lamaçal até um riacho... e o choro parou instantaneamente.",
+      "lego_prompt": "A small forest creek surrounded by mud and eerie mist under dark night skies., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 9,
+      "narration": "Um pavor absoluto tomou meu corpo... percebi que aquilo era uma armadilha.",
+      "lego_prompt": "The male runner looking panicked near the dark stream, looking around frantically., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 10,
+      "narration": "Corri desesperado de volta ao carro, sem olhar para trás... o que seria aquilo?",
+      "lego_prompt": "Car headlights shining bright on a dark, wet forest road in pouring rain., Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "car_headlights_empty_road"
+      },
+      "entity_appearance": ""
+    }
+  ],
+  "youtube_title": "A Figura Brilhante na Trilha Escura",
+  "caption_text": "Você teria coragem de seguir essa voz na escuridão da floresta? Deixe seu relato nos comentários! @HistorinhasAssombradas",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "skinwalker",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "explorer_night",
+    "character_type": "explorer_hiker"
+  }
+}

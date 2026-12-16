@@ -1,0 +1,120 @@
+{
+  "story_id": "1ygekwn",
+  "subreddit": "Ghosts",
+  "author": "EntranceAgreeable177",
+  "upvotes_display": "120",
+  "comments_display": "120",
+  "hook_title_pt": "O ritual com cartas na floresta acordou uma criatura assustadora",
+  "protagonist_lego": "Lego teenage boy wearing a dark hoodie and backpack, holding a flashlight with a worried expression",
+  "scenes": [
+    {
+      "index": 1,
+      "narration": "Aquela brincadeira com cartas ao redor da fogueira... libertou uma presença maligna na floresta.",
+      "lego_prompt": "Lego minifigures sitting around a campfire in a dark forest late at night with playing cards on a log, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "campsite_friends_fire"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 2,
+      "narration": "As cartas responderam que a entidade tinha três metros de altura... e precisava de carne humana.",
+      "lego_prompt": "Lego minifigures looking terrified at a deck of cards spread out near the dark campfire, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "campsite_friends_fire"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 3,
+      "narration": "Naquela mesma madrugada, vários garotos no alojamento... acordaram assustados após o mesmo pesadelo.",
+      "lego_prompt": "Lego teen sitting up in a dark wooden cabin bunk bed looking scared in the middle of the night, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 4,
+      "narration": "Ao desenharem o que viram, todos retrataram a mesma figura alta... usando um crânio de cervo.",
+      "lego_prompt": "Lego teen holding a paper drawing near a dark cabin window at night, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "looking_out_window_at_yard"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 5,
+      "narration": "Ao caminharmos pela trilha à noite, nossa lanterna ficou vermelha... e apagou sem explicação.",
+      "lego_prompt": "Lego teen holding a glowing red flashlight on a dark woodland trail at night, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 6,
+      "narration": "Segundos depois, um dos garotos foi agarrado com força... por algo totalmente invisível no escuro.",
+      "lego_prompt": "Lego teen falling backward on a dark forest path as if grabbed by an unseen force, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "walking_forest_flashlight"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 7,
+      "narration": "Entre as árvores fechadas, avistamos um vulto imenso... com um único ponto de luz brilhando.",
+      "lego_prompt": "A tall dark shadowy humanoid Lego figure peeking from behind pine trees with a glowing yellow eye at night, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "creature_peeking_trees"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 8,
+      "narration": "Um pavor sufocante tomou conta da cabana... enquanto ouvíamos passos pesados do lado de fora.",
+      "lego_prompt": "Lego teen standing near a dark wooden porch peering nervously into the pitch black night forest, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "porch_night_watch"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 9,
+      "narration": "O nosso monitor teve paralisia do sono... e viu uma sombra monstruosa parada sobre sua cama.",
+      "lego_prompt": "Lego adult counselor paralyzed in bed with a tall shadowy silhouette looming beside him in the dark, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "protagonist_in_bed_hearing_noise"
+      },
+      "entity_appearance": ""
+    },
+    {
+      "index": 10,
+      "narration": "Anos se passaram, mas sinto que aquilo que invocamos... ainda me espreita no escuro.",
+      "lego_prompt": "Lego protagonist looking out of a dimly lit window into a dark yard with a tall distant shadow, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "shot_config": {
+        "scene_template": "backyard_night_watch"
+      },
+      "entity_appearance": ""
+    }
+  ],
+  "youtube_title": "O Ritual no Acampamento Acordou Algo na Floresta",
+  "caption_text": "Você já sentiu que libertou algo assustador sem querer? Conte sua experiência nos comentários! @HistorinhasAssombradas",
+  "hashtags": [
+    "#terrordoreddit",
+    "#historiasdeterror",
+    "#medo",
+    "#nosleepbrasil",
+    "#lego",
+    "#shorts",
+    "#terror"
+  ],
+  "protagonist_gender": "male",
+  "horror_theme": "assombracao",
+  "protagonist_profile": {
+    "gender": "male",
+    "hair": "short",
+    "outfit": "explorer_night",
+    "character_type": "explorer_hiker"
+  }
+}
