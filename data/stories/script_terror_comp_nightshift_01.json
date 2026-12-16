@@ -9,7 +9,7 @@
   "scenes": [
     {
       "index": 1,
-      "narration": "Assumi o turno da madrugada na guarita de segurança observando os monitores CFTV piscando na tela.",
+      "narration": "Assumi o turno da madrugada na guarita de segurança observando os monitores CFTV piscando na tela. De repente o telefone na mesa começou a vibrar sem parar na sala de monitoramento.",
       "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, standing alone in a dimly lit LEGO room at night with eerie long shadows, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
       "shot_config": {
         "scene_template": "security_monitors_shift",
@@ -23,7 +23,8 @@
         "camera_mode": "action_focus",
         "focus_prop": "monitor",
         "required_props": [
-          "monitor"
+          "monitor",
+          "phone"
         ],
         "prop_action": "power_on_flicker",
         "has_backpack": true,
@@ -32,50 +33,23 @@
         "group_mode": false,
         "characters": [],
         "storyboard_source": "offline_fallback"
-      }
+      },
+      "entity_appearance": ""
     },
     {
       "index": 2,
-      "narration": "De repente o telefone na mesa começou a vibrar sem parar na sala de monitoramento.",
-      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, noticing an unsettling detail in silence under cold blue moonlight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
-      "shot_config": {
-        "scene_template": "security_monitors_shift",
-        "environment_type": "night_shift_facility",
-        "location_context": "night_shift_facility",
-        "character_outfit": "explorer_night",
-        "camera_action": "look_around",
-        "camera_shot": "pov_look",
-        "lighting_mood": "cold_moonlight",
-        "entity": "none",
-        "camera_mode": "pov_look",
-        "focus_prop": "monitor",
-        "required_props": [
-          "phone",
-          "monitor"
-        ],
-        "prop_action": "power_on_flicker",
-        "has_backpack": true,
-        "has_exit_sign": true,
-        "npc_count": 0,
-        "group_mode": false,
-        "characters": [],
-        "storyboard_source": "offline_fallback"
-      }
-    },
-    {
-      "index": 3,
       "narration": "Saí pelo corredor comercial escuro e encontrei uma cadeira de rodas enferrujada parada sob a placa de saída.",
-      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, approaching a half-open door with rising suspense, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, noticing an unsettling detail in silence under cold blue moonlight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
       "shot_config": {
         "scene_template": "hallway_transition_casual",
         "environment_type": "commercial_hallway",
         "location_context": "commercial_hallway",
         "character_outfit": "explorer_night",
         "camera_action": "creep_zoom",
-        "camera_shot": "action_focus",
+        "camera_shot": "medium_character",
         "lighting_mood": "fluorescent_flicker",
         "entity": "none",
-        "camera_mode": "action_focus",
+        "camera_mode": "medium_character",
         "focus_prop": "rusty_wheelchair",
         "required_props": [
           "door",
@@ -98,22 +72,23 @@
           }
         ],
         "storyboard_source": "offline_fallback"
-      }
+      },
+      "entity_appearance": ""
     },
     {
-      "index": 4,
+      "index": 3,
       "narration": "Quando cheguei à garagem subterrânea, os faróis de um carro acenderam sozinhos piscando na minha direção...",
-      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, freezing in shock at a terrifying unexpected sight, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, approaching a half-open door with rising suspense, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
       "shot_config": {
         "scene_template": "hallway_transition_casual",
         "environment_type": "underground_garage",
         "location_context": "underground_garage",
         "character_outfit": "explorer_night",
         "camera_action": "walk_forward",
-        "camera_shot": "medium_character",
+        "camera_shot": "action_focus",
         "lighting_mood": "emergency_red",
         "entity": "none",
-        "camera_mode": "medium_character",
+        "camera_mode": "action_focus",
         "focus_prop": "headlights",
         "required_props": [
           "headlights",
@@ -136,12 +111,13 @@
           }
         ],
         "storyboard_source": "offline_fallback"
-      }
+      },
+      "entity_appearance": ""
     },
     {
-      "index": 5,
+      "index": 4,
       "narration": "Pelo vidro da guarita vi um invasor mascarado batendo na janela com um sorriso imóvel...",
-      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, backing away in panic with pounding heart, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, freezing in shock at a humanoid shadow figure in the hallway, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
       "shot_config": {
         "scene_template": "security_monitors_shift",
         "environment_type": "night_shift_facility",
@@ -169,12 +145,13 @@
           }
         ],
         "storyboard_source": "offline_fallback"
-      }
+      },
+      "entity_appearance": ""
     },
     {
-      "index": 6,
-      "narration": "Corri pela escada de emergência tentando escapar antes que a porta se fechasse. E você...",
-      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, lingering haunting aftermath under flickering streetlamp light, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
+      "index": 5,
+      "narration": "Corri pela escada de emergência tentando escapar antes que a porta se fechasse. E você... o que teria feito se visse isso?",
+      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, backing away in panic toward the bedroom door, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
       "shot_config": {
         "scene_template": "hallway_transition_casual",
         "environment_type": "security_room",
@@ -206,45 +183,8 @@
           }
         ],
         "storyboard_source": "offline_fallback"
-      }
-    },
-    {
-      "index": 7,
-      "narration": "O que teria feito se visse isso?",
-      "lego_prompt": "a frightened yellow LEGO minifigure wearing a dark grey plastic jacket, holding a glowing miniature LEGO flashlight, lingering haunting aftermath under flickering streetlamp light, Dark eerie 3D miniature LEGO horror brickfilm scene, frightened expressive yellow LEGO minifigure, everything built from glossy ABS plastic LEGO bricks and studs, creepy cold moonlight and dramatic flashlight shadows, subtle low volumetric fog over LEGO studs, macro tilt-shift photography, cinematic suspense lighting, vertical 9:16 composition, no text, no watermark",
-      "shot_config": {
-        "scene_template": "hallway_transition_casual",
-        "environment_type": "bedroom_night",
-        "location_context": "bedroom_night",
-        "character_outfit": "casual_home",
-        "camera_action": "walk_forward",
-        "camera_shot": "action_focus",
-        "lighting_mood": "cold_moonlight",
-        "entity": "none",
-        "camera_mode": "action_focus",
-        "focus_prop": "door",
-        "required_props": [
-          "door"
-        ],
-        "prop_action": "creak_open",
-        "has_backpack": false,
-        "has_exit_sign": false,
-        "npc_count": 0,
-        "group_mode": false,
-        "characters": [
-          {
-            "type": "male_casual",
-            "role": "protagonist",
-            "anim": "walk_cautious",
-            "outfit": "casual_home",
-            "hair": "short",
-            "has_backpack": false,
-            "has_flashlight": false
-          }
-        ],
-        "storyboard_source": "offline_fallback",
-        "has_flashlight": false
-      }
+      },
+      "entity_appearance": ""
     }
   ],
   "youtube_title": "O Turno da Madrugada na Ala Fechada",

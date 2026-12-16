@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import random
@@ -13,6 +14,7 @@ import unicodedata
 import wave
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 from src.config import (
@@ -26,7 +28,7 @@ from src.config import (
     VIDEO_WIDTH,
 )
 from src.project_manifest import ProjectManifest
-from src.sound_designer import SoundDesignResult
+from src.sound_designer import SR, SoundDesignResult, _synth_sfx, _write_stereo_wav
 from src.story_adapter import AdaptedScript
 from src.tts_generator import LongNarrationResult, NarrationResult
 
@@ -83,6 +85,7 @@ def sanitize_ass_file(ass_path: Path) -> Path:
                     plain = re.sub(r"\{[^}]*\}", "", plain)
                     plain = re.sub(r"[\\/{}*|]+", "", plain)
                     plain = re.sub(r"-{2,}", "", plain)
+                    plain = plain.replace("_", " ")
                     chunks.append(plain)
                     chunks.append(_normalize_ass_tag_block(m.group(0)))
                     last = m.end()
@@ -92,6 +95,7 @@ def sanitize_ass_file(ass_path: Path) -> Path:
                 tail = re.sub(r"\{[^}]*\}", "", tail)
                 tail = re.sub(r"[\\/{}*|]+", "", tail)
                 tail = re.sub(r"-{2,}", "", tail)
+                tail = tail.replace("_", " ")
                 chunks.append(tail)
                 parts[9] = re.sub(r"\s{2,}", " ", "".join(chunks)).strip()
                 out_lines.append(",".join(parts))
@@ -294,6 +298,169 @@ def render_scene_clip(
     return out_clip
 
 
+_SHORT_FOOTSTEPS_BEATS: frozenset[str] = frozenset(
+    {
+        "investigate_darkness", "flee_escape", "walk_patrol", "descend_flashlight",
+        "search_look", "approach_abandoned_house", "approach_ring_bell",
+        "street_stalker_following", "handover_and_flee_house",
+    }
+)
+_SHORT_ENTITY_REVEAL_BEATS: frozenset[str] = frozenset(
+    {
+        "monster_or_stalker_reveal", "intruder_on_couch_reveal", "bed_intruder_reveal",
+        "ring_bell_door_opens_reveal", "captive_reveal", "mirror_scare",
+        "under_bed_claw_reach", "under_bed_ominous_ending", "bus_driver_turns_climax",
+    }
+)
+_SHORT_OUTDOOR_WIND_ENVS: frozenset[str] = frozenset(
+    {"woods_basement", "roadside_car_night", "house_exterior", "street_night_bus"}
+)
+_SHORT_FOOTSTEPS_RE = re.compile(
+    r"\b(?:passos|caminh\w*|andando|corri|correndo|fugi\w*|desci|escada)\b",
+    re.IGNORECASE,
+)
+_SHORT_DOOR_CREAK_RE = re.compile(
+    r"\b(?:rang\w*|porta\s+(?:abriu|se\s+abriu|fechou|bateu)|entreaberta)\b",
+    re.IGNORECASE,
+)
+_SHORT_WIND_RE = re.compile(
+    r"\b(?:vento|ventania|neblina|floresta|mata|tempestade|frio|escuro)\b",
+    re.IGNORECASE,
+)
+_SHORT_WHISPER_RE = re.compile(r"\b(?:sussurr\w*|sibilou)\b", re.IGNORECASE)
+_SHORT_GLASS_RE = re.compile(
+    r"\b(?:vidro\s+quebr\w*|estilha[çc]\w*|quebrou\s+a\s+janela)\b",
+    re.IGNORECASE,
+)
+_SHORT_STATIC_RE = re.compile(
+    r"\b(?:est[áa]tica|chiado|televis[ãa]o|tv\s+pisc\w*)\b",
+    re.IGNORECASE,
+)
+
+
+def _mix_short_sfx_event(
+    left: np.ndarray,
+    right: np.ndarray,
+    total_samples: int,
+    sfx_type: str,
+    abs_time_sec: float,
+    gain: float,
+    seed: int,
+) -> bool:
+    s0 = int(round(max(0.0, abs_time_sec) * SR))
+    if s0 >= total_samples:
+        return False
+    sfx_l, sfx_r = _synth_sfx(sfx_type, seed=seed)
+    pk = max(float(np.max(np.abs(sfx_l))), float(np.max(np.abs(sfx_r))), 1e-4)
+    scale = gain / pk
+    end = min(total_samples, s0 + len(sfx_l))
+    span = end - s0
+    if span <= 0:
+        return False
+    left[s0:end] += sfx_l[:span] * scale
+    right[s0:end] += sfx_r[:span] * scale
+    return True
+
+
+def build_short_sfx_track(
+    script: AdaptedScript,
+    scene_durations: list[float],
+    total_duration: float,
+    out_wav: Path,
+    directives: list[dict] | None = None,
+    channel_key: str = "relatos",
+    hook_duration: float = 0.0,
+) -> Path | None:
+    """Sintetiza faixa estéreo de SFX pontuais para Shorts sincronizada com `overlay_cue` e eventos da cena."""
+    total_dur = max(0.5, float(total_duration))
+    total_samples = int(round(total_dur * SR))
+    left = np.zeros(total_samples, dtype=np.float32)
+    right = np.zeros(total_samples, dtype=np.float32)
+
+    is_horror = channel_key in ("terror", "lendas", "apocalipse")
+    gain_mult = 1.0 if is_horror else 0.75
+    dir_list = directives or []
+    triggered = 0
+    last_drone_t = -10.0
+    last_wind_t = -10.0
+    cursor = 0.0
+
+    for idx, sc in enumerate(script.scenes):
+        dur = float(scene_durations[idx]) if idx < len(scene_durations) else 4.0
+        scene_start = cursor
+        if idx == 0 and hook_duration > 0.0 and dur > hook_duration + 0.6:
+            action_base = scene_start + min(hook_duration * 0.5, 0.8)
+        else:
+            action_base = scene_start
+
+        d_item = dir_list[idx] if idx < len(dir_list) and isinstance(dir_list[idx], dict) else {}
+        cfg = sc.shot_config if isinstance(sc.shot_config, dict) else {}
+        env_id = str(d_item.get("env_id") or cfg.get("env_id") or "")
+        beat = str(d_item.get("action_beat") or cfg.get("action_beat") or "")
+        overlay_cue = str(d_item.get("overlay_cue") or cfg.get("overlay_cue") or "")
+        door_state = str(d_item.get("door_state") or cfg.get("door_state") or "")
+        weather = str(d_item.get("weather") or cfg.get("weather") or "")
+        extras = set(d_item.get("extras") or cfg.get("extras") or ())
+        narr = str(getattr(sc, "narration", "") or "")
+
+        seed_base = (idx + 1) * 97
+        scene_events: list[tuple[str, float, float]] = []
+
+        if overlay_cue == "heartbeat":
+            scene_events.append(("heartbeat", action_base + 0.10, 0.26 * gain_mult))
+        has_knock = overlay_cue == "sound_knock" or door_state == "pounding"
+        if has_knock:
+            scene_events.append(("knock", action_base + 0.15, 0.30 * gain_mult))
+
+        has_entity_appearance = (
+            is_horror
+            and (
+                beat in _SHORT_ENTITY_REVEAL_BEATS
+                or "entity" in extras
+                or "threat_present" in extras
+            )
+        )
+        if has_entity_appearance:
+            scene_events.append(("stinger", action_base + 0.05, 0.26 * gain_mult))
+
+        if beat in _SHORT_FOOTSTEPS_BEATS or _SHORT_FOOTSTEPS_RE.search(narr):
+            scene_events.append(("footsteps", action_base + 0.25, 0.22 * gain_mult))
+
+        if not has_knock and (door_state in ("creaking", "open_dark") or _SHORT_DOOR_CREAK_RE.search(narr)):
+            scene_events.append(("door_creak", action_base + 0.20, 0.20 * gain_mult))
+
+        if _SHORT_WHISPER_RE.search(narr) and is_horror:
+            scene_events.append(("whisper", action_base + 0.22, 0.18))
+        if _SHORT_GLASS_RE.search(narr):
+            scene_events.append(("glass_break", action_base + 0.18, 0.24 * gain_mult))
+        if _SHORT_STATIC_RE.search(narr):
+            scene_events.append(("static", action_base + 0.12, 0.18 * gain_mult))
+
+        has_wind_ctx = (
+            env_id in _SHORT_OUTDOOR_WIND_ENVS
+            or weather in ("fog", "rain")
+            or bool(_SHORT_WIND_RE.search(narr))
+        )
+        if has_wind_ctx and (scene_start - last_wind_t) >= 3.5:
+            scene_events.append(("wind", scene_start, 0.15 * gain_mult))
+            last_wind_t = scene_start
+        if is_horror and (has_wind_ctx or has_entity_appearance) and (scene_start - last_drone_t) >= 4.0:
+            scene_events.append(("low_drone", scene_start + 0.15, 0.16))
+            last_drone_t = scene_start
+
+        for ev_i, (sfx_t, t_sec, g_val) in enumerate(scene_events):
+            if _mix_short_sfx_event(left, right, total_samples, sfx_t, t_sec, g_val, seed=seed_base + ev_i):
+                triggered += 1
+
+        cursor += dur
+
+    if triggered == 0:
+        return None
+    left = np.clip(left, -0.95, 0.95)
+    right = np.clip(right, -0.95, 0.95)
+    return _write_stereo_wav(out_wav, left, right)
+
+
 def compose_final_video(
     script: AdaptedScript,
     scene_images: list[Path] | None,
@@ -480,6 +647,26 @@ def compose_final_video(
     final_mp4 = work_dir / "video_final.mp4"
     sanitize_ass_file(work_dir / "captions.ass")
 
+    directives_data: list[dict] | None = None
+    directives_json = work_dir / "directives_25d.json"
+    if directives_json.exists():
+        try:
+            loaded = json.loads(directives_json.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict) and isinstance(loaded.get("directives"), list):
+                directives_data = loaded["directives"]
+        except Exception:
+            directives_data = None
+
+    sfx_file = build_short_sfx_track(
+        script=script,
+        scene_durations=narration.scene_durations,
+        total_duration=narration.total_duration,
+        out_wav=work_dir / "sfx_shorts.wav",
+        directives=directives_data,
+        channel_key=channel_key,
+        hook_duration=narration.hook_duration,
+    )
+
     # Rodamos o FFmpeg com cwd=work_dir para usar nomes relativos sem problemas com ':' ou espaços no Windows
     if visual_style == "lowpoly3d":
         v_filter = (
@@ -501,13 +688,6 @@ def compose_final_video(
             shutil.copy2(bgm_file, local_bgm)
         # Volume encorpado de tensão + Sidechain Ducking suave (música sobe nas pausas/transições e abraça a voz!)
         bgm_vol = 0.56 if channel_key in ("terror", "lendas", "apocalipse") else 0.34
-        filter_complex = (
-            f"{v_filter};"
-            f"[2:a]volume=1.12,asplit=2[voice][sc];"
-            f"[3:a]aloop=loop=-1:size=2e+09,atrim=0:{narration.total_duration:.2f},volume={bgm_vol}[bgm_raw];"
-            f"[bgm_raw][sc]sidechaincompress=threshold=0.035:ratio=2.8:attack=25:release=360[bgm_duck];"
-            f"[voice][bgm_duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a_out]"
-        )
         cmd = [
             ffmpeg_bin,
             "-y",
@@ -519,6 +699,68 @@ def compose_final_video(
             "narration.mp3",
             "-i",
             local_bgm.name,
+        ]
+        if sfx_file is not None:
+            cmd.extend(["-i", sfx_file.name])
+            filter_complex = (
+                f"{v_filter};"
+                f"[2:a]volume=1.12,asplit=2[voice][sc];"
+                f"[3:a]aloop=loop=-1:size=2e+09,atrim=0:{narration.total_duration:.2f},volume={bgm_vol}[bgm_raw];"
+                f"[bgm_raw][sc]sidechaincompress=threshold=0.035:ratio=2.8:attack=25:release=360[bgm_duck];"
+                f"[4:a]atrim=0:{narration.total_duration:.2f},volume=0.85[sfx_a];"
+                f"[voice][bgm_duck][sfx_a]amix=inputs=3:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[a_out]"
+            )
+        else:
+            filter_complex = (
+                f"{v_filter};"
+                f"[2:a]volume=1.12,asplit=2[voice][sc];"
+                f"[3:a]aloop=loop=-1:size=2e+09,atrim=0:{narration.total_duration:.2f},volume={bgm_vol}[bgm_raw];"
+                f"[bgm_raw][sc]sidechaincompress=threshold=0.035:ratio=2.8:attack=25:release=360[bgm_duck];"
+                f"[voice][bgm_duck]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a_out]"
+            )
+        cmd.extend([
+            "-filter_complex",
+            filter_complex,
+            "-map",
+            "[v_out]",
+            "-map",
+            "[a_out]",
+            "-t",
+            f"{narration.total_duration:.2f}",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-crf",
+            "19",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+            "-movflags",
+            "+faststart",
+            "video_final.mp4",
+        ])
+    elif sfx_file is not None:
+        filter_complex = (
+            f"{v_filter};"
+            f"[2:a]volume=1.12[voice];"
+            f"[3:a]atrim=0:{narration.total_duration:.2f},volume=0.85[sfx_a];"
+            f"[voice][sfx_a]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[a_out]"
+        )
+        cmd = [
+            ffmpeg_bin,
+            "-y",
+            "-i",
+            "slideshow_raw.mp4",
+            "-i",
+            "reddit_card.png",
+            "-i",
+            "narration.mp3",
+            "-i",
+            sfx_file.name,
             "-filter_complex",
             filter_complex,
             "-map",

@@ -401,6 +401,22 @@ def _synth_sfx(sfx_type: str, seed: int) -> tuple[np.ndarray, np.ndarray]:
         sig = smooth * env * 1.2
         return sig, np.roll(sig, int(0.02 * SR))
 
+    if sfx_type == "low_drone":
+        dur = 2.4
+        n = int(dur * SR)
+        t = np.arange(n, dtype=np.float32) / SR
+        env = np.sin(math.pi * np.clip(t / dur, 0.0, 1.0)) ** 1.4
+        sub = (
+            np.sin(math.tau * 55.0 * t) * 0.55
+            + np.sin(math.tau * 82.41 * t) * 0.30
+            + np.sin(math.tau * 110.0 * t) * 0.15
+        )
+        raw = rng.normal(0.0, 1.0, n).astype(np.float32)
+        air = np.convolve(raw, np.ones(80, dtype=np.float32) / 80.0, mode="same") * 0.35
+        sig_l = (sub + air) * env * 0.85
+        sig_r = (np.sin(math.tau * 55.2 * t) * 0.55 + np.sin(math.tau * 82.1 * t) * 0.30 + np.roll(air, int(0.018 * SR))) * env * 0.85
+        return sig_l, sig_r
+
     # stinger (default): riser + sub-hit dramático
     dur = 1.45
     n = int(dur * SR)
